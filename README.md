@@ -1,59 +1,130 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# CampusDrop — AI-Powered 3D Campus Merchandise & Custom Bulk-Order Marketplace
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+![CampusDrop](https://images.unsplash.com/photo-1556905055-8f358a7a47b2?w=1200&auto=format&fit=crop&q=80)
 
-## About Laravel
+**CampusDrop** is an AI-powered 3D campus merchandise and custom bulk-order marketplace built for university students, campus clubs, departments, event organizers, designers, and verified apparel manufacturers.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 🌟 Key Features
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### 1. Interactive 3D Product Customizer (Three.js)
+- **3D Garment Models:** T-Shirts, Hoodies (320 GSM French Terry), Caps, and Canvas Totes.
+- **360° Real-time Orbit & Zoom:** Dynamic lighting with ambient and neon rim highlights.
+- **Camera Presets:** Front, Back, Left Side, and Right Side camera snap.
+- **Custom Decals & Text:** Drag, scale, vertical position, rotation, and typography styles.
+- **Dynamic Color & Finish:** Obsidian Black, Electric Violet, Arctic White, Midnight Indigo, Forest Green, and Crimson Ruby with combed cotton, fleece, or dryfit mesh shaders.
+- **Undo / Redo History:** Full state management with snapshot export for factory print packs.
 
-## Learning Laravel
+### 2. AI Merchandise Design Studio
+- **Neural Text-to-Design:** Synthesizes 4 print-ready vector concepts per prompt.
+- **Automatic Silhouette Isolation:** Clean vector borders and balanced negative space for DTF/screenprinting.
+- **Seamless 3D Bridge:** One-click transfer of generated concepts directly onto the 3D model.
+- **AI Club Package Generator:** Generates cohesive merchandise suites for university events and societies.
+- **AI Design Advisor:** Generates slogans, color palettes, and garment print placement tips.
+- **Provider Abstraction:** Supports OpenAI DALL-E 3 with automatic stylized vector fallback if API key is not present.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+### 3. Smart Group & Bulk Ordering
+- **Progressive Volume Tiers:** Milestone discounts (1-9 pcs: standard, 10-29 pcs: 10% off, 30-49 pcs: 18% off, 50+ pcs: 28% off).
+- **Live Progress Tracking:** Dynamic quantity progress bar and deadline countdown.
+- **Participant Manager:** Real-time size, color, and quantity tracking.
+- **Event Merchandise Planner:** Interactive budget forecasting tool for fest organizers.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### 4. Collaborative Club Review Hub
+- **Club Workspace:** Review design proposals, version iterations, and feedback streams.
+- **Member Voting:** Upvote/downvote system with discussion threads.
+- **Verification Workflow:** Club executive review before triggering production.
 
-## Laravel Sponsors
+### 5. Verified Supplier Portal & Production Tracking
+- **Audited Factory Profiles:** Portfolio showcase, MOQ thresholds, lead times, and capacity.
+- **Milestone Stepper:** Order Placed &rarr; Payment Confirmed &rarr; Supplier Assigned &rarr; Production Started &rarr; Quality Check &rarr; Ready for Dispatch &rarr; Shipped &rarr; Delivered.
+- **Courier Integration:** Steadfast Courier tracking number & URL assignment.
+- **Garment Authenticity QR Code:** Unique QR code generated for every order to verify authentic campus apparel.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+### 6. Payments & Business Security
+- **Multi-Gateway Support:** Server-side verification for bKash, Nagad, SSLCommerz, and Cash on Campus Delivery.
+- **Printable Tax Invoice:** Clean printable template with item breakdowns, QR badges, and billing data.
+- **Coupon System:** Percentage and fixed discount codes (e.g. `CAMPUS10`, `FREESHIP`).
 
-### Premium Partners
+---
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## 🛠️ Technology Stack
 
-## Contributing
+- **Backend:** PHP 8.2+ &bull; Laravel 12 &bull; Eloquent ORM &bull; Blade Templates
+- **Database:** MySQL (Relational schema, foreign keys, soft deletes)
+- **Frontend & 3D:** Tailwind CSS 4 &bull; Three.js &bull; GSAP & ScrollTrigger &bull; Chart.js &bull; SweetAlert2 &bull; Alpine.js
+- **Asset Bundler:** Vite
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+---
 
-## Code of Conduct
+## 👥 Evaluator Test Accounts (1-Click Demo Switcher)
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+A persistent demo bar is available at the top of the application to instantly test all roles without re-typing passwords:
 
-## Security Vulnerabilities
+| Role | Email | Password | Primary Portal |
+| :--- | :--- | :--- | :--- |
+| **Super Admin** | `admin@campusdrop.com` | `password123` | `/admin-panel/dashboard` |
+| **Club Representative** | `club@campusdrop.com` | `password123` | `/club/dashboard` |
+| **Supplier / Factory** | `supplier@campusdrop.com` | `password123` | `/supplier-portal` |
+| **Campus Designer** | `designer@campusdrop.com` | `password123` | `/designs` |
+| **Student / Customer** | `student@campusdrop.com` | `password123` | `/customer/dashboard` |
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+---
 
-## License
+## 🚀 Running the Application
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### 1. Start the Laravel Server
+```bash
+php artisan serve
+```
+Access the application at `http://localhost:8000`.
+
+### 2. Run Database Migrations & Seeders (If re-initializing)
+```bash
+php artisan migrate:fresh --seed
+```
+
+### 3. Compile Frontend Assets (Vite)
+```bash
+npm run build
+# Or for live hot module reloading:
+npm run dev
+```
+
+### 4. Run Automated Tests
+```bash
+.\vendor\bin\phpunit
+```
+
+---
+
+## 📂 Core Project Architecture
+
+```
+app/
+├── Http/
+│   ├── Controllers/
+│   │   ├── AiStudioController.php       # AI Design Studio & Vector generation
+│   │   ├── AuthController.php           # Authentication & Demo Role Switcher
+│   │   ├── ClubController.php           # Clubs, Collaborative workspace, Event planner
+│   │   ├── CommunityDesignController.php # Community showcase & voting
+│   │   ├── CustomizerController.php     # 3D Product Customizer Studio
+│   │   ├── DashboardController.php      # Customer, Club & Admin Dashboards
+│   │   ├── HomeController.php           # Landing page & Marketing
+│   │   ├── OrderController.php          # Checkout, Tracking, Invoice & QR
+│   │   ├── ProductController.php        # Catalog, Sizing & Pricing API
+│   │   └── SupplierController.php       # Directory & Supplier Portal
+│   └── Middleware/
+│       └── RoleMiddleware.php           # Role-based access control
+├── Models/                              # Eloquent Models & Relationships
+└── Services/
+    ├── AiDesignService.php              # Neural Vector Synthesis & OpenAI abstraction
+    ├── PaymentService.php               # Gateway simulation & server-side verification
+    ├── PricingService.php               # Volume tier discounts & print breakdown
+    ├── QrCodeService.php                # Garment authenticity QR engine
+    └── SizeRecommendationService.php    # Smart height/weight sizing algorithm
+```
+
+---
+
+*CampusDrop &copy; 2026. Built with precision for university communities.*
