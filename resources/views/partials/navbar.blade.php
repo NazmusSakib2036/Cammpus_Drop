@@ -25,6 +25,10 @@
                 <a href="{{ route('products.index') }}" class="px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/60 transition {{ request()->routeIs('products.*') ? 'text-violet-400 bg-violet-500/10' : '' }}">
                     Explore Products
                 </a>
+                <a href="{{ route('editor.index') }}" class="px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/60 transition flex items-center gap-1.5 {{ request()->routeIs('editor.*') ? 'text-violet-400 bg-violet-500/10' : '' }}">
+                    <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-violet-500/20 text-violet-300 border border-violet-500/30">2D</span>
+                    Design Studio
+                </a>
                 <a href="{{ route('ai-studio.index') }}" class="px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/60 transition flex items-center gap-1.5 {{ request()->routeIs('ai-studio.*') ? 'text-violet-400 bg-violet-500/10' : '' }}">
                     <span class="relative flex h-2 w-2">
                         <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-violet-400 opacity-75"></span>

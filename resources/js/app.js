@@ -5,6 +5,7 @@ import Swal from 'sweetalert2';
 import Chart from 'chart.js/auto';
 import { initHero3D } from './hero-3d.js';
 import { Customizer3D, READY_THEMES } from './customizer-3d.js';
+import { CampusDropEditor } from './editor-2d.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -16,6 +17,7 @@ window.Chart = Chart;
 window.initHero3D = initHero3D;
 window.Customizer3D = Customizer3D;
 window.READY_THEMES = READY_THEMES;
+window.CampusDropEditor = CampusDropEditor;
 
 // Custom Toast Helper
 window.showToast = (icon, title) => {

@@ -9,12 +9,14 @@
     "dependencies": {
         "chart.js": "^4.4.7",
         "cropperjs": "^1.6.2",
+        "fabric": "^5.5.2",
         "gsap": "^3.12.5",
         "sortablejs": "^1.15.6",
         "sweetalert2": "^11.17.2",
         "three": "^0.173.0"
     },
     "devDependencies": {
+        "@rollup/rollup-win32-x64-msvc": "^4.67.4",
         "@tailwindcss/vite": "^4.0.0",
         "axios": "^1.11.0",
         "concurrently": "^9.0.1",

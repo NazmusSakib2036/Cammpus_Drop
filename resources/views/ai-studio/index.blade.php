@@ -151,14 +151,20 @@
 
                             <!-- Actions -->
                             <div class="space-y-2 pt-2">
-                                <a :href="'{{ route('customizer.studio') }}?imported_artwork=' + encodeURIComponent(img) + '&imported_title=' + encodeURIComponent(prompt)" class="w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 font-bold text-white text-xs flex items-center justify-center gap-1.5 shadow-md shadow-violet-600/30 transition">
-                                    <span>Apply in 3D Customizer</span>
+                                <a :href="'{{ route('editor.index') }}?imported_artwork=' + encodeURIComponent(img) + '&imported_title=' + encodeURIComponent(prompt)" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 font-bold text-white text-xs flex items-center justify-center gap-1.5 shadow-md shadow-violet-600/30 transition">
+                                    <span>🎨 Send to 2D Design Studio</span>
                                     <span>&rarr;</span>
                                 </a>
 
-                                <button type="button" @click="publishToCommunity(img)" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 font-semibold text-slate-300 hover:text-white text-xs border border-slate-700 transition">
-                                    🌐 Publish to Community Gallery
-                                </button>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <a :href="'{{ route('customizer.studio') }}?imported_artwork=' + encodeURIComponent(img) + '&imported_title=' + encodeURIComponent(prompt)" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 font-semibold text-slate-300 hover:text-white text-xs border border-slate-700 flex items-center justify-center gap-1 transition text-center">
+                                        <span>👕 3D View</span>
+                                    </a>
+
+                                    <button type="button" @click="publishToCommunity(img)" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 font-semibold text-slate-300 hover:text-white text-xs border border-slate-700 transition">
+                                        🌐 Publish
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </template>

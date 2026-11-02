@@ -68,6 +68,168 @@
                     </p>
                 </div>
 
+                <!-- ======================================================== -->
+                <!-- COLLABORATIVE DESIGN VOTING & LEADERBOARD (PRIORITY 5)   -->
+                <!-- ======================================================== -->
+                <div id="voting" class="glass-panel p-6 sm:p-8 rounded-3xl border border-slate-800 space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-4">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-violet-500/20 text-violet-300 border border-violet-500/30">
+                                    DEMOCRATIC DROP
+                                </span>
+                                <h3 class="font-bold text-white text-base">Collaborative Design Voting</h3>
+                            </div>
+                            <p class="text-xs text-slate-400 mt-1">
+                                Rank your top 3 choices. Points: 1st (+3 pts), 2nd (+2 pts), 3rd (+1 pt). 1 vote per member.
+                            </p>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-xs font-mono text-cyan-400 font-bold">{{ $totalVotesCount }} Total Ballots</span>
+                        </div>
+                    </div>
+
+                    <!-- Live Ranked Leaderboard -->
+                    <div class="space-y-3">
+                        <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
+                            <span>🏆 Live Design Standings</span>
+                        </h4>
+
+                        <div class="grid grid-cols-1 gap-2.5">
+                            @forelse($candidates as $idx => $cand)
+                            @php
+                                $maxScore = max(1, $candidates->first()?->score ?? 1);
+                                $percent = round(($cand->score / $maxScore) * 100);
+                            @endphp
+                            <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800 flex items-center justify-between gap-4 transition hover:border-slate-700">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <div class="w-8 h-8 rounded-xl flex items-center justify-center font-black text-xs shrink-0
+                                        {{ $idx === 0 ? 'bg-amber-500/20 text-amber-400 border border-amber-500/40' : '' }}
+                                        {{ $idx === 1 ? 'bg-slate-300/20 text-slate-200 border border-slate-300/40' : '' }}
+                                        {{ $idx === 2 ? 'bg-amber-700/20 text-amber-600 border border-amber-700/40' : '' }}
+                                        {{ $idx > 2 ? 'bg-slate-800 text-slate-400' : '' }}">
+                                        #{{ $idx + 1 }}
+                                    </div>
+                                    <div class="w-12 h-12 rounded-xl bg-slate-950 border border-slate-800 overflow-hidden shrink-0 flex items-center justify-center">
+                                        <img src="{{ $cand->design->preview_image ?? $campaign->cover_image }}" alt="{{ $cand->design->title }}" class="w-full h-full object-cover">
+                                    </div>
+                                    <div class="min-w-0">
+                                        <div class="text-xs font-bold text-white truncate">{{ $cand->design->title }}</div>
+                                        <div class="text-[11px] text-slate-400">By {{ $cand->design->user->name ?? 'Campus Creator' }}</div>
+                                    </div>
+                                </div>
+
+                                <div class="text-right shrink-0">
+                                    <div class="text-sm font-black text-violet-400">{{ $cand->score }} <span class="text-[10px] font-normal text-slate-400">pts</span></div>
+                                    <div class="text-[10px] text-slate-500">{{ $cand->vote_count }} mentions</div>
+                                </div>
+                            </div>
+                            @empty
+                            <p class="text-xs text-slate-500 italic">No candidate designs registered yet.</p>
+                            @endforelse
+                        </div>
+                    </div>
+
+                    <!-- Voting Action Area -->
+                    <div class="pt-4 border-t border-slate-800">
+                        @if($userVote)
+                        <!-- Already Voted Card -->
+                        <div class="p-4 rounded-2xl bg-emerald-950/20 border border-emerald-500/40 space-y-2">
+                            <div class="flex items-center gap-2 text-emerald-400 font-bold text-xs">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                <span>Your Ranked Ballot Has Been Cast</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-slate-300 pt-1">
+                                <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
+                                    <span class="text-[10px] text-amber-400 font-bold block">1st Choice (+3 pts)</span>
+                                    <strong class="text-white">{{ $userVote->rank1Design->title ?? 'Design #' . $userVote->rank_1_design_id }}</strong>
+                                </div>
+                                <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
+                                    <span class="text-[10px] text-slate-300 font-bold block">2nd Choice (+2 pts)</span>
+                                    <strong class="text-white">{{ $userVote->rank2Design->title ?? ($userVote->rank_2_design_id ? 'Design #' . $userVote->rank_2_design_id : 'None') }}</strong>
+                                </div>
+                                <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
+                                    <span class="text-[10px] text-amber-600 font-bold block">3rd Choice (+1 pt)</span>
+                                    <strong class="text-white">{{ $userVote->rank3Design->title ?? ($userVote->rank_3_design_id ? 'Design #' . $userVote->rank_3_design_id : 'None') }}</strong>
+                                </div>
+                            </div>
+                            <p class="text-[11px] text-slate-400 italic">
+                                * Your vote is sealed. Exactly 1 vote per member is enforced to prevent ballot stuffing.
+                            </p>
+                        </div>
+
+                        @elseif($campaign->isExpired() || in_array($campaign->status, ['in_production', 'completed', 'cancelled']))
+                        <!-- Voting Closed -->
+                        <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 text-xs text-slate-400 text-center">
+                            Voting is closed for this campaign drop as the deadline has passed or production has begun.
+                        </div>
+
+                        @elseif(Auth::check())
+                        <!-- Voting Ballot Form -->
+                        <form action="{{ route('campaigns.vote', $campaign->slug) }}" method="POST" class="space-y-4">
+                            @csrf
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-white uppercase tracking-wider">Cast Your Ranked Ballot</span>
+                                <span class="text-[10px] text-violet-400">1 Vote Limit</span>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <!-- Rank 1 -->
+                                <div>
+                                    <label class="block text-xs font-semibold text-amber-400 mb-1">🥇 1st Choice (Required)</label>
+                                    <select name="rank_1_design_id" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs focus:border-violet-500">
+                                        <option value="">Select #1 Design...</option>
+                                        @foreach($candidates as $cand)
+                                        <option value="{{ $cand->design_id }}">{{ $cand->design->title }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+
+                                <!-- Rank 2 -->
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-300 mb-1">🥈 2nd Choice (Optional)</label>
+                                    <select name="rank_2_design_id" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs focus:border-violet-500">
+                                        <option value="">Select #2 Design...</option>
+                                        @foreach($candidates as $cand)
+                                        <option value="{{ $cand->design_id }}">{{ $cand->design->title }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+
+                                <!-- Rank 3 -->
+                                <div>
+                                    <label class="block text-xs font-semibold text-amber-600 mb-1">🥉 3rd Choice (Optional)</label>
+                                    <select name="rank_3_design_id" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs focus:border-violet-500">
+                                        <option value="">Select #3 Design...</option>
+                                        @foreach($candidates as $cand)
+                                        <option value="{{ $cand->design_id }}">{{ $cand->design->title }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-400 mb-1">Feedback / Suggested Refinements (Optional)</label>
+                                <textarea name="feedback" rows="2" placeholder="e.g. Love the typography, maybe use reflective silver ink..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs focus:border-violet-500 focus:outline-none"></textarea>
+                            </div>
+
+                            <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-bold text-xs shadow-lg shadow-violet-600/30 transition">
+                                🗳️ Submit Ranked Choices (Points Applied Instantly)
+                            </button>
+                        </form>
+
+                        @else
+                        <!-- Guest Call to Action -->
+                        <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-between text-xs">
+                            <span class="text-slate-400">Sign in with your university account to participate in this vote.</span>
+                            <a href="{{ route('login') }}" class="px-3.5 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white font-bold transition">
+                                Sign In &rarr;
+                            </a>
+                        </div>
+                        @endif
+                    </div>
+                </div>
+
                 <!-- Recent Participants Roster -->
                 <div class="glass-panel p-6 rounded-3xl border border-slate-800 space-y-4">
                     <div class="flex items-center justify-between">

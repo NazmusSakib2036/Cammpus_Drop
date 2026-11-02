@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ClubController;
 use App\Http\Controllers\CommunityDesignController;
 use App\Http\Controllers\CustomizerController;
+use App\Http\Controllers\EditorController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OrderController;
@@ -33,7 +34,12 @@ Route::get('/products/{product:slug}', [ProductController::class, 'show'])->name
 Route::post('/api/products/recommend-size', [ProductController::class, 'recommendSize'])->name('api.products.recommend-size');
 Route::post('/api/products/estimate-price', [ProductController::class, 'estimatePrice'])->name('api.products.estimate-price');
 
-// 4. 3D Product Customizer Studio
+// 4. 2D Fabric.js Design Editor & 3D Customizer Studio
+Route::get('/editor', [EditorController::class, 'index'])->name('editor.index');
+Route::post('/editor/save', [EditorController::class, 'save'])->name('editor.save');
+Route::get('/editor/load/{id}', [EditorController::class, 'load'])->name('editor.load');
+Route::post('/api/editor/calculate-cost', [EditorController::class, 'calculateCost'])->name('api.editor.calculate-cost');
+
 Route::get('/customizer', [CustomizerController::class, 'index'])->name('customizer.studio');
 Route::post('/customizer/save', [CustomizerController::class, 'save'])->name('customizer.save');
 
@@ -57,6 +63,7 @@ Route::get('/campaigns/create', [GroupCampaignController::class, 'create'])->nam
 Route::post('/campaigns', [GroupCampaignController::class, 'store'])->name('campaigns.store')->middleware('auth');
 Route::get('/campaigns/{slug}', [GroupCampaignController::class, 'show'])->name('campaigns.show');
 Route::post('/campaigns/{slug}/join', [GroupCampaignController::class, 'join'])->name('campaigns.join');
+Route::post('/campaigns/{slug}/vote', [GroupCampaignController::class, 'vote'])->name('campaigns.vote');
 
 // 8. Clubs Directory & Workspace
 Route::get('/clubs', [ClubController::class, 'index'])->name('clubs.index');

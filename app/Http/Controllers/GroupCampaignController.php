@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CampaignCandidate;
+use App\Models\CampaignVote;
 use App\Models\Club;
 use App\Models\Design;
 use App\Models\GroupCampaign;
@@ -11,6 +13,7 @@ use App\Services\PaymentService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class GroupCampaignController extends Controller
@@ -22,7 +25,7 @@ class GroupCampaignController extends Controller
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         } else {
-            $query->where('status', 'active');
+            $query->whereIn('status', ['active', 'target_reached']);
         }
 
         if ($request->filled('search')) {
@@ -41,16 +44,120 @@ class GroupCampaignController extends Controller
     public function show(string $slug)
     {
         $campaign = GroupCampaign::where('slug', $slug)
-            ->with(['club.university', 'product.variants', 'design', 'creator', 'members.user'])
+            ->with(['club.university', 'product.variants', 'design', 'creator', 'members.user', 'candidates.design.user'])
             ->firstOrFail();
 
+        // If candidates are empty, automatically attach public designs as candidates
+        if ($campaign->candidates->isEmpty()) {
+            $candidateQuery = Design::where('is_public', true);
+            if ($campaign->club_id) {
+                $clubDesigns = (clone $candidateQuery)->where('club_id', $campaign->club_id)->get();
+                $designs = $clubDesigns->isNotEmpty() ? $clubDesigns : $candidateQuery->take(6)->get();
+            } else {
+                $designs = $candidateQuery->take(6)->get();
+            }
+
+            foreach ($designs as $d) {
+                CampaignCandidate::firstOrCreate([
+                    'group_campaign_id' => $campaign->id,
+                    'design_id' => $d->id,
+                ]);
+            }
+
+            $campaign->load('candidates.design.user');
+        }
+
+        // Sort candidates by score descending, then vote_count descending
+        $candidates = $campaign->candidates->sortByDesc(fn($c) => $c->score * 1000 + $c->vote_count)->values();
+
+        $userVote = Auth::check() ? CampaignVote::where('group_campaign_id', $campaign->id)
+            ->where('user_id', Auth::id())
+            ->with(['rank1Design', 'rank2Design', 'rank3Design'])
+            ->first() : null;
+
+        $totalVotesCount = $campaign->votes()->count();
         $participantCount = $campaign->members->count();
         $totalQuantity = $campaign->members->sum('quantity');
 
         // Dynamic price based on tier reached
         $currentTierPrice = $campaign->current_tier_price;
 
-        return view('campaigns.show', compact('campaign', 'participantCount', 'totalQuantity', 'currentTierPrice'));
+        return view('campaigns.show', compact('campaign', 'participantCount', 'totalQuantity', 'currentTierPrice', 'candidates', 'userVote', 'totalVotesCount'));
+    }
+
+    /**
+     * Submit Ranked Choice Vote (Top 3) for Campaign Candidates.
+     */
+    public function vote(Request $request, string $slug)
+    {
+        if (!Auth::check()) {
+            return redirect()->route('login')->with('warning', 'Please sign in to vote on campaign designs.');
+        }
+
+        $campaign = GroupCampaign::where('slug', $slug)->firstOrFail();
+
+        if ($campaign->isExpired() || in_array($campaign->status, ['in_production', 'completed', 'cancelled'])) {
+            return back()->with('error', 'Voting is closed for this campaign as the deadline has passed or production has begun.');
+        }
+
+        // Duplicate vote check
+        $existingVote = CampaignVote::where('group_campaign_id', $campaign->id)
+            ->where('user_id', Auth::id())
+            ->first();
+
+        if ($existingVote) {
+            return back()->with('error', 'You have already cast your vote for this campaign. Duplicate voting is rejected.');
+        }
+
+        $validated = $request->validate([
+            'rank_1_design_id' => 'required|exists:designs,id',
+            'rank_2_design_id' => 'nullable|exists:designs,id|different:rank_1_design_id',
+            'rank_3_design_id' => 'nullable|exists:designs,id|different:rank_1_design_id|different:rank_2_design_id',
+            'feedback' => 'nullable|string|max:500',
+        ], [
+            'rank_2_design_id.different' => 'Rank 2 choice must be different from Rank 1.',
+            'rank_3_design_id.different' => 'Rank 3 choice must be different from Rank 1 and Rank 2.',
+        ]);
+
+        DB::transaction(function () use ($campaign, $validated) {
+            CampaignVote::create([
+                'group_campaign_id' => $campaign->id,
+                'user_id' => Auth::id(),
+                'rank_1_design_id' => $validated['rank_1_design_id'],
+                'rank_2_design_id' => $validated['rank_2_design_id'] ?? null,
+                'rank_3_design_id' => $validated['rank_3_design_id'] ?? null,
+                'feedback' => $validated['feedback'] ?? null,
+            ]);
+
+            // Borda count points: Rank 1 = 3 pts, Rank 2 = 2 pts, Rank 3 = 1 pt
+            $c1 = CampaignCandidate::firstOrCreate([
+                'group_campaign_id' => $campaign->id,
+                'design_id' => $validated['rank_1_design_id'],
+            ]);
+            $c1->increment('score', 3);
+            $c1->increment('vote_count', 1);
+
+            if (!empty($validated['rank_2_design_id'])) {
+                $c2 = CampaignCandidate::firstOrCreate([
+                    'group_campaign_id' => $campaign->id,
+                    'design_id' => $validated['rank_2_design_id'],
+                ]);
+                $c2->increment('score', 2);
+                $c2->increment('vote_count', 1);
+            }
+
+            if (!empty($validated['rank_3_design_id'])) {
+                $c3 = CampaignCandidate::firstOrCreate([
+                    'group_campaign_id' => $campaign->id,
+                    'design_id' => $validated['rank_3_design_id'],
+                ]);
+                $c3->increment('score', 1);
+                $c3->increment('vote_count', 1);
+            }
+        });
+
+        return redirect()->to(route('campaigns.show', $campaign->slug) . '#voting')
+            ->with('success', 'Your ranked votes have been successfully recorded! Live leaderboard updated.');
     }
 
     public function create()
@@ -127,7 +234,7 @@ class GroupCampaignController extends Controller
 
         $campaign = GroupCampaign::where('slug', $slug)->firstOrFail();
 
-        if ($campaign->isExpired() || $campaign->status !== 'active') {
+        if ($campaign->isExpired() || in_array($campaign->status, ['in_production', 'completed', 'cancelled'])) {
             return back()->with('error', 'This campaign is no longer accepting new orders.');
         }
 

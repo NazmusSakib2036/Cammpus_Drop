@@ -1,0 +1,316 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Customization;
+use App\Models\Design;
+use App\Models\Product;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+
+class EditorController extends Controller
+{
+    /**
+     * Display the 2D Fabric.js Design Editor.
+     */
+    public function index(Request $request)
+    {
+        $products = Product::where('is_active', true)
+            ->where('is_customizable', true)
+            ->with(['variants', 'materials'])
+            ->get();
+
+        $selectedProductId = $request->query('product_id', $products->first()?->id);
+        $selectedProduct = Product::with(['variants', 'materials'])->find($selectedProductId) ?? $products->first();
+
+        // Optional preloaded customization
+        $customization = null;
+        if ($request->filled('customization_id')) {
+            $customization = Customization::find($request->customization_id);
+        }
+
+        // Optional preloaded design from catalog
+        $preloadedDesign = null;
+        if ($request->filled('design_id')) {
+            $preloadedDesign = Design::find($request->design_id);
+        }
+
+        // Optional preloaded artwork from AI Studio
+        $importedArtwork = $request->query('imported_artwork');
+        $importedTitle = $request->query('imported_title', 'My Custom Campus Merch');
+
+        return view('editor.index', compact(
+            'products',
+            'selectedProduct',
+            'customization',
+            'preloadedDesign',
+            'importedArtwork',
+            'importedTitle'
+        ));
+    }
+
+    /**
+     * Persist 2D Design configuration in MySQL.
+     */
+    public function save(Request $request)
+    {
+        if (!Auth::check()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Please sign in to save your design.',
+                'redirect' => route('login'),
+            ], 401);
+        }
+
+        if (is_string($request->input('front_canvas'))) {
+            $decoded = json_decode($request->input('front_canvas'), true);
+            if (is_array($decoded)) {
+                $request->merge(['front_canvas' => $decoded]);
+            }
+        }
+        if (is_string($request->input('back_canvas'))) {
+            $decoded = json_decode($request->input('back_canvas'), true);
+            if (is_array($decoded)) {
+                $request->merge(['back_canvas' => $decoded]);
+            }
+        }
+
+        $validated = $request->validate([
+            'product_id' => 'required|exists:products,id',
+            'customization_id' => 'nullable|exists:customizations,id',
+            'title' => 'required|string|max:255',
+            'product_color' => 'required|string|max:20',
+            'garment_size' => 'required|string|max:10',
+            'current_view' => 'required|string|in:front,back',
+            'front_canvas' => 'required|array',
+            'back_canvas' => 'nullable|array',
+            'preview_front' => 'nullable|string',
+            'preview_back' => 'nullable|string',
+        ]);
+
+        DB::beginTransaction();
+        try {
+            $configPayload = [
+                'product_color' => $validated['product_color'],
+                'garment_size' => $validated['garment_size'],
+                'current_view' => $validated['current_view'],
+                'front_canvas' => $validated['front_canvas'],
+                'back_canvas' => $validated['back_canvas'] ?? [],
+            ];
+
+            if (!empty($validated['customization_id'])) {
+                $customization = Customization::where('id', $validated['customization_id'])
+                    ->where('user_id', Auth::id())
+                    ->firstOrFail();
+
+                $customization->update([
+                    'product_id' => $validated['product_id'],
+                    'title' => $validated['title'],
+                    'config_json' => $configPayload,
+                    'preview_front' => $validated['preview_front'] ?? $customization->preview_front,
+                    'preview_back' => $validated['preview_back'] ?? $customization->preview_back,
+                ]);
+            } else {
+                $customization = Customization::create([
+                    'user_id' => Auth::id(),
+                    'product_id' => $validated['product_id'],
+                    'title' => $validated['title'],
+                    'config_json' => $configPayload,
+                    'preview_front' => $validated['preview_front'] ?? null,
+                    'preview_back' => $validated['preview_back'] ?? null,
+                ]);
+            }
+
+            DB::commit();
+
+            return response()->json([
+                'success' => true,
+                'customization_id' => $customization->id,
+                'message' => 'Design saved successfully to your cloud studio!',
+                'redirect' => route('editor.index', ['customization_id' => $customization->id]),
+            ]);
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to save design: ' . $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    /**
+     * Load an existing customization.
+     */
+    public function load($id)
+    {
+        $customization = Customization::with('product')->findOrFail($id);
+
+        // Security check: private designs belong to user or public
+        if ($customization->user_id !== Auth::id()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthorized access to this design.',
+            ], 403);
+        }
+
+        return response()->json([
+            'success' => true,
+            'customization' => $customization,
+        ]);
+    }
+
+    /**
+     * Server-side Print Cost & Compatibility Calculator.
+     */
+    public function calculateCost(Request $request)
+    {
+        $validated = $request->validate([
+            'product_id' => 'required|exists:products,id',
+            'quantity' => 'required|integer|min:1|max:10000',
+            'print_method' => 'required|string|in:screen,dtg,dtf,sublimation,embroidery',
+            'print_locations' => 'required|integer|in:1,2',
+            'product_color' => 'nullable|string',
+            'is_within_bounds' => 'nullable|boolean',
+            'estimated_dpi' => 'nullable|numeric',
+        ]);
+
+        $product = Product::findOrFail($validated['product_id']);
+        $quantity = (int) $validated['quantity'];
+        $locations = (int) $validated['print_locations'];
+        $method = $validated['print_method'];
+        $color = strtolower($validated['product_color'] ?? '#0f172a');
+        $isWithinBounds = $validated['is_within_bounds'] ?? true;
+        $dpi = $validated['estimated_dpi'] ?? 300;
+
+        // Base Garment Cost with Volume Discount
+        $baseUnitGarment = (float) $product->base_price;
+        $volumeDiscountRate = 0.0;
+        if ($quantity >= 100) {
+            $volumeDiscountRate = 0.30;
+        } elseif ($quantity >= 50) {
+            $volumeDiscountRate = 0.22;
+        } elseif ($quantity >= 30) {
+            $volumeDiscountRate = 0.15;
+        } elseif ($quantity >= 10) {
+            $volumeDiscountRate = 0.08;
+        }
+        $discountedGarmentUnit = $baseUnitGarment * (1 - $volumeDiscountRate);
+
+        // Method-specific Printing Cost per Unit
+        $printCostPerUnit = 0;
+        $setupFee = 0;
+
+        switch ($method) {
+            case 'screen':
+                // Screen printing: setup fee split across qty + low per-unit rate
+                $setupFee = $quantity >= 50 ? 300 : 600;
+                $printCostPerUnit = (50 * $locations) + ($setupFee / $quantity);
+                break;
+            case 'dtg':
+                // Direct-to-Garment: ৳160/location
+                $printCostPerUnit = 160 * $locations;
+                break;
+            case 'dtf':
+                // Direct-to-Film: ৳130/location
+                $printCostPerUnit = 130 * $locations;
+                break;
+            case 'sublimation':
+                // Sublimation: ৳110/location
+                $printCostPerUnit = 110 * $locations;
+                break;
+            case 'embroidery':
+                // Embroidery: setup digitizing ৳800 + ৳190/location
+                $setupFee = 800;
+                $printCostPerUnit = (190 * $locations) + ($setupFee / $quantity);
+                break;
+        }
+
+        // Customization handling fee (film, quality check, trimming)
+        $customizationUnitCost = 25.00;
+
+        // Delivery Cost
+        $deliveryCost = $quantity >= 50 ? 0.00 : 120.00;
+
+        // Subtotal before platform margin
+        $subtotal = ($discountedGarmentUnit + $printCostPerUnit + $customizationUnitCost) * $quantity;
+
+        // Platform Fee (5%)
+        $platformMargin = $subtotal * 0.05;
+
+        // Grand Total & Unit Price
+        $totalEstimated = $subtotal + $deliveryCost + $platformMargin;
+        $unitPrice = $totalEstimated / $quantity;
+
+        // Rule-Based Compatibility & Quality Checks
+        $warnings = [];
+        $recommendations = [];
+
+        // 1. Boundary Check
+        if (!$isWithinBounds) {
+            $warnings[] = [
+                'type' => 'critical',
+                'title' => 'Artwork Outside Printable Area',
+                'message' => 'Portions of your design exceed the 12" x 16" chest zone. Bleed edges will be trimmed during cutting and heat pressing.',
+            ];
+        }
+
+        // 2. Sublimation vs Dark/Cotton Fabric
+        $isDarkColor = in_array($color, ['#0f172a', '#1e1b4b', '#064e3b', '#881337', '#374151', 'black', 'navy']);
+        if ($method === 'sublimation' && $isDarkColor) {
+            $warnings[] = [
+                'type' => 'warning',
+                'title' => 'Sublimation Incompatible with Dark Fabric',
+                'message' => 'Sublimation dyes require white or light polyester apparel to bond. For dark cotton hoodies or tees, switch to DTF (Direct to Film) or Screen Printing.',
+            ];
+        }
+
+        // 3. Low Quantity Screen Printing
+        if ($method === 'screen' && $quantity < 20) {
+            $recommendations[] = [
+                'type' => 'tip',
+                'title' => 'Screen Setup Cost Advisory',
+                'message' => 'Screen printing requires physical mesh screens. For orders under 20 units, DTF or DTG provides lower total cost and sharper photographic colors.',
+            ];
+        }
+
+        // 4. Low Resolution Artwork
+        if ($dpi < 180) {
+            $warnings[] = [
+                'type' => 'notice',
+                'title' => 'Image Resolution Advisory',
+                'message' => 'Your artwork resolution is estimated below 180 DPI. For razor-sharp commercial streetwear, we recommend uploading high-res PNG at 300 DPI.',
+            ];
+        }
+
+        // 5. Embroidery Detail
+        if ($method === 'embroidery' && $quantity < 30) {
+            $recommendations[] = [
+                'type' => 'tip',
+                'title' => 'Embroidery Digitizing Setup',
+                'message' => 'Embroidery involves an ৳800 digitizing setup. Ordering 30+ units significantly reduces unit embroidery cost.',
+            ];
+        }
+
+        return response()->json([
+            'success' => true,
+            'calculation' => [
+                'product_name' => $product->name,
+                'quantity' => $quantity,
+                'print_method' => strtoupper($method),
+                'print_locations' => $locations,
+                'garment_base_unit' => round($baseUnitGarment, 2),
+                'volume_discount_percent' => round($volumeDiscountRate * 100),
+                'garment_unit_discounted' => round($discountedGarmentUnit, 2),
+                'printing_unit_cost' => round($printCostPerUnit, 2),
+                'customization_unit_cost' => round($customizationUnitCost, 2),
+                'delivery_cost' => round($deliveryCost, 2),
+                'platform_margin' => round($platformMargin, 2),
+                'total_estimated' => round($totalEstimated, 2),
+                'unit_price' => round($unitPrice, 2),
+            ],
+            'warnings' => $warnings,
+            'recommendations' => $recommendations,
+        ]);
+    }
+}

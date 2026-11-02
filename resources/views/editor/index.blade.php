@@ -1,0 +1,1317 @@
+@extends('layouts.app')
+
+@section('title', '2D Design Studio & T-Shirt Editor — CampusDrop')
+
+@push('styles')
+<style>
+    /* Custom Styling for Canvas Area */
+    .mockup-container {
+        position: relative;
+        width: 620px;
+        height: 680px;
+        background-repeat: no-repeat;
+        background-position: center;
+        background-size: contain;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.2s ease-out;
+    }
+
+    .printable-boundary {
+        position: absolute;
+        width: 360px;
+        height: 460px;
+        top: 130px;
+        left: 130px;
+        border: 2px dashed rgba(167, 139, 250, 0.45);
+        border-radius: 8px;
+        pointer-events: none;
+        z-index: 10;
+        transition: border-color 0.2s ease;
+    }
+
+    .printable-boundary.boundary-warning {
+        border-color: rgba(244, 63, 94, 0.9);
+        box-shadow: 0 0 15px rgba(244, 63, 94, 0.25);
+    }
+
+    .canvas-container {
+        position: absolute !important;
+        top: 130px !important;
+        left: 130px !important;
+        z-index: 15 !important;
+    }
+
+    /* Shading Overlay for Fabric Realism */
+    .mockup-shading {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 5;
+        mix-blend-mode: multiply;
+        opacity: 0.35;
+    }
+</style>
+@endpush
+
+@section('content')
+<!-- Fabric.js Library Direct Script -->
+<script src="{{ asset('js/fabric.min.js') }}"></script>
+
+<div class="h-[calc(100vh-65px)] bg-slate-950 flex flex-col overflow-hidden text-slate-100" x-data="editorApp()">
+    
+    <!-- ======================================================== -->
+    <!-- 1. TOP TOOLBAR -->
+    <!-- ======================================================== -->
+    <header class="h-14 bg-slate-900 border-b border-slate-800 px-4 flex items-center justify-between shrink-0 z-30">
+        <!-- Left: Back & Project Title -->
+        <div class="flex items-center gap-3">
+            <a href="{{ route('products.index') }}" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition" title="Back to Catalog">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+            </a>
+            
+            <div class="h-5 w-px bg-slate-800"></div>
+
+            <div class="flex items-center gap-2">
+                <input type="text" x-model="designTitle" class="bg-transparent border border-transparent hover:border-slate-700 focus:border-violet-500 rounded-lg px-2 py-1 text-sm font-bold text-white focus:outline-none transition w-48 sm:w-64" placeholder="Untitled Campus Design">
+                <span class="hidden sm:inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-violet-500/20 text-violet-300 border border-violet-500/30">
+                    2D Print Studio
+                </span>
+            </div>
+        </div>
+
+        <!-- Center: Undo / Redo / History Controls -->
+        <div class="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
+            <button type="button" @click="undo()" :disabled="!canUndo" title="Undo (Ctrl+Z)" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 disabled:opacity-30 disabled:pointer-events-none transition">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
+            </button>
+            <button type="button" @click="redo()" :disabled="!canRedo" title="Redo (Ctrl+Y)" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 disabled:opacity-30 disabled:pointer-events-none transition">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 10h-10a8 8 0 00-8 8v2M21 10l-6 6m6-6l-6-6"/></svg>
+            </button>
+            <div class="h-4 w-px bg-slate-800 my-auto"></div>
+            <button type="button" @click="resetDesign()" title="Clear Canvas" class="px-2 py-1 text-xs text-slate-400 hover:text-rose-400 transition">
+                Reset
+            </button>
+        </div>
+
+        <!-- Right: Actions (Save, 3D Preview, Cost Checker, Export) -->
+        <div class="flex items-center gap-2">
+            <!-- Cost Checker Trigger -->
+            <button type="button" @click="openCostModal()" class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 transition">
+                <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                <span>Print Cost</span>
+            </button>
+
+            <!-- 3D Preview Trigger -->
+            <button type="button" @click="open3DPreview()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-600/20 hover:bg-cyan-600 border border-cyan-500/30 text-xs font-bold text-cyan-300 hover:text-white transition">
+                <span class="px-1 py-0.2 rounded text-[9px] bg-cyan-500 text-slate-950 font-black">3D</span>
+                <span>Preview</span>
+            </button>
+
+            <!-- Save Design -->
+            <button type="button" @click="saveDesign()" :disabled="saving" class="flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white border border-slate-700 transition">
+                <span x-show="!saving">💾 Save</span>
+                <span x-show="saving">Saving...</span>
+            </button>
+
+            <!-- Export Dropdown -->
+            <div class="relative" x-data="{ exportOpen: false }">
+                <button type="button" @click="exportOpen = !exportOpen" class="flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-xs font-bold text-white shadow-md shadow-violet-600/30 transition">
+                    <span>Export</span>
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                </button>
+
+                <div x-show="exportOpen" @click.outside="exportOpen = false" x-transition class="absolute right-0 mt-2 w-56 rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl py-2 z-50 text-xs">
+                    <div class="px-3 py-1.5 text-[10px] font-bold uppercase text-slate-500">Manufacturing Print Files</div>
+                    <button type="button" @click="exportPrintPNG(); exportOpen = false" class="w-full text-left px-4 py-2 text-slate-200 hover:bg-violet-600/20 hover:text-white flex items-center justify-between">
+                        <span>Print File (PNG 300 DPI)</span>
+                        <span class="text-[10px] text-emerald-400">Transparent</span>
+                    </button>
+                    <button type="button" @click="exportMockupPNG(); exportOpen = false" class="w-full text-left px-4 py-2 text-slate-200 hover:bg-violet-600/20 hover:text-white flex items-center justify-between">
+                        <span>T-Shirt Mockup (JPG)</span>
+                        <span class="text-[10px] text-slate-400">Preview</span>
+                    </button>
+                    <div class="border-t border-slate-800 my-1"></div>
+                    <button type="button" @click="exportJSON(); exportOpen = false" class="w-full text-left px-4 py-2 text-slate-200 hover:bg-violet-600/20 hover:text-white flex items-center justify-between">
+                        <span>Editable Project JSON</span>
+                        <span class="text-[10px] text-violet-400">.json</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ======================================================== -->
+    <!-- 2. MAIN 3-PANEL STUDIO BODY -->
+    <!-- ======================================================== -->
+    <div class="flex-1 flex overflow-hidden">
+        
+        <!-- LEFT: TOOLBAR & ASSET DRAWER -->
+        <div class="w-80 bg-slate-900 border-r border-slate-800 flex flex-col shrink-0">
+            <!-- Sidebar Tab Navigation -->
+            <div class="grid grid-cols-5 p-1.5 bg-slate-950 border-b border-slate-800 text-[11px] font-semibold text-slate-400">
+                <button type="button" @click="activeSidebarTab = 'upload'" :class="activeSidebarTab === 'upload' ? 'bg-violet-600 text-white rounded-lg shadow' : 'hover:text-white'" class="py-2 flex flex-col items-center gap-1 transition">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    <span>Upload</span>
+                </button>
+                <button type="button" @click="activeSidebarTab = 'text'" :class="activeSidebarTab === 'text' ? 'bg-violet-600 text-white rounded-lg shadow' : 'hover:text-white'" class="py-2 flex flex-col items-center gap-1 transition">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h8m-8 6h16"/></svg>
+                    <span>Text</span>
+                </button>
+                <button type="button" @click="activeSidebarTab = 'shapes'" :class="activeSidebarTab === 'shapes' ? 'bg-violet-600 text-white rounded-lg shadow' : 'hover:text-white'" class="py-2 flex flex-col items-center gap-1 transition">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z"/></svg>
+                    <span>Shapes</span>
+                </button>
+                <button type="button" @click="activeSidebarTab = 'templates'" :class="activeSidebarTab === 'templates' ? 'bg-violet-600 text-white rounded-lg shadow' : 'hover:text-white'" class="py-2 flex flex-col items-center gap-1 transition">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                    <span>Themes</span>
+                </button>
+                <button type="button" @click="activeSidebarTab = 'layers'" :class="activeSidebarTab === 'layers' ? 'bg-violet-600 text-white rounded-lg shadow' : 'hover:text-white'" class="py-2 flex flex-col items-center gap-1 transition">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2"/></svg>
+                    <span>Layers</span>
+                </button>
+            </div>
+
+            <!-- Tab Content Body -->
+            <div class="flex-1 overflow-y-auto p-4 space-y-4">
+                
+                <!-- TAB 1: UPLOAD IMAGE -->
+                <div x-show="activeSidebarTab === 'upload'" class="space-y-4">
+                    <div>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Upload Custom Image</h3>
+                        
+                        <!-- Drag & Drop Zone -->
+                        <div @dragover.prevent="dragOver = true" @dragleave.prevent="dragOver = false" @drop.prevent="handleDrop($event)"
+                            :class="dragOver ? 'border-violet-400 bg-violet-950/30' : 'border-slate-700 bg-slate-950/60 hover:border-slate-600'"
+                            class="border-2 border-dashed rounded-2xl p-6 text-center cursor-pointer transition flex flex-col items-center justify-center gap-2 group">
+                            
+                            <input type="file" id="file-uploader" accept="image/png,image/jpeg,image/jpg,image/webp,image/svg+xml" @change="handleFileSelect($event)" class="hidden">
+                            
+                            <label for="file-uploader" class="cursor-pointer flex flex-col items-center gap-2">
+                                <div class="w-12 h-12 rounded-full bg-violet-500/10 group-hover:bg-violet-500/20 text-violet-400 flex items-center justify-center transition">
+                                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                                </div>
+                                <span class="text-xs font-bold text-white group-hover:text-violet-300 transition">Click to Browse File</span>
+                                <span class="text-[11px] text-slate-400">or Drag and drop image here</span>
+                                <span class="text-[10px] text-slate-500">PNG, JPG, WEBP, SVG (Max 15MB)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- AI Studio Shortcut -->
+                    <div class="p-3.5 rounded-2xl bg-gradient-to-r from-violet-950/50 to-indigo-950/50 border border-violet-500/30 flex items-center justify-between">
+                        <div>
+                            <div class="text-xs font-bold text-white flex items-center gap-1.5">
+                                <span>✨ AI Design Studio</span>
+                            </div>
+                            <div class="text-[10px] text-slate-400">Generate custom campus art</div>
+                        </div>
+                        <a href="{{ route('ai-studio.index') }}" class="px-2.5 py-1 rounded-lg bg-violet-600 hover:bg-violet-500 text-xs font-bold text-white transition">
+                            Open AI
+                        </a>
+                    </div>
+
+                    <!-- Curated Sample Graphics -->
+                    <div>
+                        <div class="text-[11px] font-bold text-slate-400 mb-2">Sample Graphics (1-Click Insert)</div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <template x-for="(sample, key) in sampleGraphics" :key="key">
+                                <button type="button" @click="insertGraphic(sample.svg)" class="p-2 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 hover:border-violet-500/50 flex flex-col items-center gap-1.5 transition group">
+                                    <img :src="sample.svg" :alt="sample.name" class="w-10 h-10 object-contain group-hover:scale-105 transition">
+                                    <span class="text-[9px] text-slate-400 truncate w-full text-center" x-text="sample.name"></span>
+                                </button>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: TEXT TYPOGRAPHY -->
+                <div x-show="activeSidebarTab === 'text'" class="space-y-4">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Add Typography</h3>
+                    
+                    <div class="space-y-2">
+                        <button type="button" @click="addText('heading')" class="w-full p-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-left transition flex items-center justify-between group">
+                            <div>
+                                <div class="text-lg font-black text-white group-hover:text-violet-300 font-display">Add Heading</div>
+                                <div class="text-[10px] text-slate-500">Bold statement text (48px)</div>
+                            </div>
+                            <span class="text-xs text-violet-400 font-bold">+</span>
+                        </button>
+
+                        <button type="button" @click="addText('subheading')" class="w-full p-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-left transition flex items-center justify-between group">
+                            <div>
+                                <div class="text-sm font-bold text-slate-200 group-hover:text-violet-300">Add Subheading</div>
+                                <div class="text-[10px] text-slate-500">Department / Event tag (28px)</div>
+                            </div>
+                            <span class="text-xs text-violet-400 font-bold">+</span>
+                        </button>
+
+                        <button type="button" @click="addText('body')" class="w-full p-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-left transition flex items-center justify-between group">
+                            <div>
+                                <div class="text-xs text-slate-300 group-hover:text-violet-300">Add Body Text</div>
+                                <div class="text-[10px] text-slate-500">Motto / Details (20px)</div>
+                            </div>
+                            <span class="text-xs text-violet-400 font-bold">+</span>
+                        </button>
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-400">
+                        💡 <em>Tip: Double-click any text on the T-shirt to edit directly on canvas, or adjust formatting in the right properties panel.</em>
+                    </div>
+                </div>
+
+                <!-- TAB 3: SHAPES -->
+                <div x-show="activeSidebarTab === 'shapes'" class="space-y-4">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Insert Shapes & Badges</h3>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" @click="addShape('rect')" class="p-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 flex flex-col items-center gap-2 transition group">
+                            <div class="w-10 h-7 rounded bg-violet-600 group-hover:scale-105 transition"></div>
+                            <span class="text-xs font-semibold text-slate-300">Rectangle</span>
+                        </button>
+
+                        <button type="button" @click="addShape('circle')" class="p-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 flex flex-col items-center gap-2 transition group">
+                            <div class="w-8 h-8 rounded-full bg-cyan-500 group-hover:scale-105 transition"></div>
+                            <span class="text-xs font-semibold text-slate-300">Circle</span>
+                        </button>
+
+                        <button type="button" @click="addShape('triangle')" class="p-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 flex flex-col items-center gap-2 transition group">
+                            <div class="w-0 h-0 border-l-[16px] border-l-transparent border-r-[16px] border-r-transparent border-b-[28px] border-b-amber-500 group-hover:scale-105 transition"></div>
+                            <span class="text-xs font-semibold text-slate-300">Triangle</span>
+                        </button>
+
+                        <button type="button" @click="addShape('star')" class="p-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 flex flex-col items-center gap-2 transition group">
+                            <svg class="w-8 h-8 text-yellow-400 group-hover:scale-105 transition" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                            <span class="text-xs font-semibold text-slate-300">Star Badge</span>
+                        </button>
+
+                        <button type="button" @click="addShape('line')" class="p-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 flex flex-col items-center gap-2 transition group col-span-2">
+                            <div class="w-24 h-1.5 bg-slate-300 rounded group-hover:scale-105 transition"></div>
+                            <span class="text-xs font-semibold text-slate-300">Divider Line</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- TAB 4: TEMPLATES -->
+                <div x-show="activeSidebarTab === 'templates'" class="space-y-3">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Ready Campus Themes</h3>
+                    
+                    <div class="space-y-2">
+                        <template x-for="(theme, key) in readyThemes" :key="key">
+                            <button type="button" @click="applyTemplate(key)" class="w-full p-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 hover:border-violet-500/50 text-left transition flex items-center gap-3 group">
+                                <div class="w-10 h-10 rounded-lg p-1 bg-slate-900 border border-slate-800 shrink-0 flex items-center justify-center">
+                                    <img :src="theme.graphicSvg" :alt="theme.name" class="w-full h-full object-contain">
+                                </div>
+                                <div class="flex-1 truncate">
+                                    <div class="text-xs font-bold text-white group-hover:text-violet-300 transition" x-text="theme.name"></div>
+                                    <div class="text-[10px] text-slate-400 truncate" x-text="theme.subtitle"></div>
+                                </div>
+                                <span class="w-3.5 h-3.5 rounded-full border border-slate-600" :style="'background-color:' + theme.color"></span>
+                            </button>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- TAB 5: LAYERS -->
+                <div x-show="activeSidebarTab === 'layers'" class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Canvas Layers</h3>
+                        <span class="text-[11px] text-slate-500" x-text="layersList.length + ' objects'"></span>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <template x-if="layersList.length === 0">
+                            <div class="p-6 text-center text-xs text-slate-500">
+                                No objects on canvas.<br>Add an image, text, or shape.
+                            </div>
+                        </template>
+
+                        <template x-for="(layer, rIdx) in layersList" :key="rIdx">
+                            <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-2 text-xs">
+                                <div class="flex items-center gap-2 truncate cursor-pointer flex-1" @click="selectLayer(rIdx)">
+                                    <span class="text-slate-500 text-[10px] font-mono" x-text="'#' + (layersList.length - rIdx)"></span>
+                                    <span class="font-semibold text-slate-200 truncate" x-text="layer.name"></span>
+                                </div>
+
+                                <div class="flex items-center gap-1">
+                                    <!-- Visibility Toggle -->
+                                    <button type="button" @click="toggleLayerVisibility(rIdx)" :class="layer.visible ? 'text-slate-400 hover:text-white' : 'text-slate-600 hover:text-slate-400'" class="p-1 rounded hover:bg-slate-800 transition">
+                                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                    </button>
+                                    <!-- Lock Toggle -->
+                                    <button type="button" @click="toggleLayerLock(rIdx)" :class="layer.locked ? 'text-amber-400' : 'text-slate-400 hover:text-white'" class="p-1 rounded hover:bg-slate-800 transition">
+                                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                                    </button>
+                                    <!-- Delete Layer -->
+                                    <button type="button" @click="deleteLayer(rIdx)" class="p-1 rounded text-slate-500 hover:text-rose-400 hover:bg-rose-950/40 transition">
+                                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- CENTER: WORKSPACE & T-SHIRT MOCKUP -->
+        <div class="flex-1 bg-slate-950 flex flex-col relative overflow-hidden bg-grid-pattern">
+            
+            <!-- Viewport Top Bar: Front / Back Switcher & Garment Color/Size -->
+            <div class="h-12 border-b border-slate-800/80 px-6 flex items-center justify-between shrink-0 bg-slate-900/40 backdrop-blur-md z-20">
+                <!-- Front / Back Switcher -->
+                <div class="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
+                    <button type="button" @click="switchView('front')" :class="activeView === 'front' ? 'bg-violet-600 text-white font-bold' : 'text-slate-400 hover:text-white'" class="px-3 py-1 rounded-lg text-xs transition">
+                        Front View
+                    </button>
+                    <button type="button" @click="switchView('back')" :class="activeView === 'back' ? 'bg-violet-600 text-white font-bold' : 'text-slate-400 hover:text-white'" class="px-3 py-1 rounded-lg text-xs transition">
+                        Back View
+                    </button>
+                </div>
+
+                <!-- Product Color Swatches -->
+                <div class="flex items-center gap-2">
+                    <span class="text-xs text-slate-400 hidden sm:inline">Fabric Color:</span>
+                    <div class="flex items-center gap-1.5">
+                        <template x-for="c in colorOptions" :key="c.hex">
+                            <button type="button" @click="setProductColor(c.hex)" :class="productColor === c.hex ? 'scale-110 ring-2 ring-violet-400 shadow-md' : 'opacity-80 hover:opacity-100'" class="w-6 h-6 rounded-full border border-slate-700 transition" :style="'background-color:' + c.hex" :title="c.name"></button>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- Garment Size Selector (Distinct from artwork size) -->
+                <div class="flex items-center gap-1.5">
+                    <span class="text-xs text-slate-400 hidden sm:inline">Garment Size:</span>
+                    <select x-model="garmentSize" class="px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-violet-500">
+                        <option value="XS">XS (Chest 36")</option>
+                        <option value="S">S (Chest 38")</option>
+                        <option value="M">M (Chest 40")</option>
+                        <option value="L">L (Chest 42")</option>
+                        <option value="XL">XL (Chest 44")</option>
+                        <option value="XXL">XXL (Chest 46")</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Warning Banner: Artwork Outside Print Area -->
+            <div x-show="!isWithinBounds" x-transition class="absolute top-14 left-6 right-6 z-30 p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/40 text-rose-300 text-xs flex items-center justify-between shadow-xl">
+                <div class="flex items-center gap-2">
+                    <svg class="w-4 h-4 text-rose-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                    <span><strong>Warning:</strong> Artwork elements extend outside the 12" x 16" printable chest area! They will be clipped during production.</span>
+                </div>
+                <button type="button" @click="fitArtworkWithinBounds()" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold transition">
+                    Auto-Fit Inside
+                </button>
+            </div>
+
+            <!-- Center Mockup Stage -->
+            <div class="flex-1 flex items-center justify-center p-6 overflow-auto">
+                
+                <!-- Mockup Wrapper (Scales with Zoom) -->
+                <div class="mockup-container shadow-2xl" :style="'transform: scale(' + zoomLevel + ')'">
+                    
+                    <!-- SVG T-Shirt Garment Mockup Silhouette -->
+                    <svg class="w-full h-full drop-shadow-2xl" viewBox="0 0 620 680" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- T-Shirt Body Base with Reactive Color -->
+                        <path :fill="productColor" d="M200,60 C230,110 390,110 420,60 L570,140 L500,260 L440,230 L440,640 L180,640 L180,230 L120,260 L50,140 Z" stroke="#334155" stroke-width="2" />
+                        
+                        <!-- Collar Ribbing -->
+                        <path d="M200,60 C230,115 390,115 420,60 C390,95 230,95 200,60 Z" fill="rgba(0,0,0,0.25)" stroke="#475569" stroke-width="2" />
+                        
+                        <!-- Sleeve Seams -->
+                        <line x1="180" y1="230" x2="165" y2="120" stroke="rgba(255,255,255,0.12)" stroke-width="2" />
+                        <line x1="440" y1="230" x2="455" y2="120" stroke="rgba(255,255,255,0.12)" stroke-width="2" />
+
+                        <!-- Subtle Hem Lines -->
+                        <line x1="180" y1="620" x2="440" y2="620" stroke="rgba(0,0,0,0.18)" stroke-width="2" />
+                    </svg>
+
+                    <!-- Fabric Realism Lighting & Fold Gradient Overlay -->
+                    <div class="mockup-shading">
+                        <svg class="w-full h-full" viewBox="0 0 620 680" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="fabricShading" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#000000" stop-opacity="0.3" />
+                                    <stop offset="25%" stop-color="#FFFFFF" stop-opacity="0.1" />
+                                    <stop offset="50%" stop-color="#000000" stop-opacity="0.05" />
+                                    <stop offset="75%" stop-color="#FFFFFF" stop-opacity="0.1" />
+                                    <stop offset="100%" stop-color="#000000" stop-opacity="0.3" />
+                                </linearGradient>
+                            </defs>
+                            <path fill="url(#fabricShading)" d="M200,60 C230,110 390,110 420,60 L570,140 L500,260 L440,230 L440,640 L180,640 L180,230 L120,260 L50,140 Z" />
+                        </svg>
+                    </div>
+
+                    <!-- Dashed Printable Area Boundary Box -->
+                    <div class="printable-boundary" :class="{'boundary-warning': !isWithinBounds}">
+                        <div class="absolute -top-6 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded text-[9px] font-bold bg-slate-900/90 text-violet-300 border border-violet-500/40 whitespace-nowrap shadow">
+                            Printable Area &bull; 12" x 16"
+                        </div>
+                    </div>
+
+                    <!-- Fabric.js Canvas Mount Point -->
+                    <canvas id="fabric-canvas" width="360" height="460"></canvas>
+
+                </div>
+            </div>
+
+            <!-- Viewport Bottom Controls: Zoom & View Helper -->
+            <div class="h-12 border-t border-slate-800/80 px-6 flex items-center justify-between shrink-0 bg-slate-900/40 backdrop-blur-md z-20">
+                <div class="text-xs text-slate-400 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    <span>Product: <strong class="text-white">{{ $selectedProduct->name ?? 'Quantum Heavyweight Tee' }}</strong></span>
+                    <span class="text-slate-600">|</span>
+                    <span class="capitalize" x-text="activeView + ' view active'"></span>
+                </div>
+
+                <!-- Zoom Controls -->
+                <div class="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs text-slate-400">
+                    <button type="button" @click="zoomOut()" title="Zoom Out" class="p-1 hover:text-white rounded transition">
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"/></svg>
+                    </button>
+                    <span class="px-2 font-mono text-[11px]" x-text="Math.round(zoomLevel * 100) + '%'">100%</span>
+                    <button type="button" @click="zoomIn()" title="Zoom In" class="p-1 hover:text-white rounded transition">
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                    </button>
+                    <button type="button" @click="resetZoom()" class="px-2 py-0.5 text-[10px] hover:text-white border-l border-slate-800 transition">
+                        Fit
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- RIGHT: TRANSFORMATION & PROPERTIES PANEL -->
+        <div class="w-80 bg-slate-900 border-l border-slate-800 flex flex-col shrink-0 overflow-y-auto p-4 space-y-4">
+            
+            <!-- Dynamic Properties Header -->
+            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                <div>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Properties Panel</h3>
+                    <div class="text-[11px] font-semibold text-violet-400 capitalize" x-text="selectedProps ? selectedProps.name : 'No Selection'"></div>
+                </div>
+                <template x-if="selectedProps">
+                    <div class="flex items-center gap-1">
+                        <button type="button" @click="duplicateSelected()" title="Duplicate" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition">
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                        </button>
+                        <button type="button" @click="deleteSelected()" title="Delete" class="p-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900 text-rose-300 transition">
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                        </button>
+                    </div>
+                </template>
+            </div>
+
+            <!-- WHEN AN OBJECT IS SELECTED -->
+            <template x-if="selectedProps">
+                <div class="space-y-4">
+                    
+                    <!-- TEXT SPECIFIC CONTROLS -->
+                    <template x-if="selectedProps.type === 'text'">
+                        <div class="space-y-3 pb-3 border-b border-slate-800">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Text Content</label>
+                                <textarea x-model="selectedProps.text" @input="updateTextContent()" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs focus:outline-none focus:border-violet-500 resize-none"></textarea>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">Font Family</label>
+                                    <select x-model="selectedProps.fontFamily" @change="updateTextProperty('fontFamily', selectedProps.fontFamily)" class="w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+                                        <option value="'Space Grotesk', sans-serif">Space Grotesk</option>
+                                        <option value="'Plus Jakarta Sans', sans-serif">Jakarta Sans</option>
+                                        <option value="'Courier New', monospace">Monospace</option>
+                                        <option value="'Times New Roman', serif">Varsity Serif</option>
+                                        <option value="Impact, sans-serif">Streetwear Impact</option>
+                                        <option value="Arial, sans-serif">Clean Arial</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">Font Size</label>
+                                    <input type="number" min="12" max="140" x-model="selectedProps.fontSize" @input="updateTextProperty('fontSize', parseInt(selectedProps.fontSize, 10))" class="w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+                                </div>
+                            </div>
+
+                            <!-- Formatting Buttons & Text Color -->
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-1 bg-slate-950 p-1 rounded-lg border border-slate-800">
+                                    <button type="button" @click="toggleBold()" :class="selectedProps.fontWeight === 'bold' ? 'bg-violet-600 text-white font-black' : 'text-slate-400 hover:text-white'" class="w-7 h-7 rounded text-xs transition">B</button>
+                                    <button type="button" @click="toggleItalic()" :class="selectedProps.fontStyle === 'italic' ? 'bg-violet-600 text-white italic' : 'text-slate-400 hover:text-white'" class="w-7 h-7 rounded text-xs transition">I</button>
+                                    <button type="button" @click="toggleUnderline()" :class="selectedProps.underline ? 'bg-violet-600 text-white underline' : 'text-slate-400 hover:text-white'" class="w-7 h-7 rounded text-xs transition">U</button>
+                                </div>
+
+                                <div class="flex items-center gap-2">
+                                    <input type="color" x-model="selectedProps.fill" @input="updateTextProperty('fill', selectedProps.fill)" class="w-8 h-8 rounded-lg bg-slate-950 border border-slate-700 cursor-pointer">
+                                    <span class="text-xs font-mono text-slate-400" x-text="selectedProps.fill"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+
+                    <!-- SHAPE SPECIFIC CONTROLS -->
+                    <template x-if="selectedProps.type === 'shape'">
+                        <div class="space-y-3 pb-3 border-b border-slate-800">
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">Fill Color</label>
+                                    <div class="flex items-center gap-2">
+                                        <input type="color" x-model="selectedProps.fill" @input="updateShapeProperty('fill', selectedProps.fill)" class="w-8 h-8 rounded-lg bg-slate-950 border border-slate-700 cursor-pointer">
+                                        <span class="text-xs font-mono text-slate-400 uppercase" x-text="selectedProps.fill"></span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">Stroke Width</label>
+                                    <input type="number" min="0" max="20" x-model="selectedProps.strokeWidth" @input="updateShapeProperty('strokeWidth', selectedProps.strokeWidth)" class="w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+
+                    <!-- SIZE & POSITION INPUTS -->
+                    <div class="space-y-3 pb-3 border-b border-slate-800">
+                        <div class="text-[11px] font-bold text-slate-400 uppercase">Dimensions & Position</div>
+                        
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[10px] text-slate-500 mb-0.5">Width (px)</label>
+                                <input type="number" min="10" max="600" x-model="selectedProps.width" @input="updateWidth(selectedProps.width)" class="w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-slate-500 mb-0.5">Height (px)</label>
+                                <input type="number" min="10" max="600" x-model="selectedProps.height" @input="updateHeight(selectedProps.height)" class="w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+                            </div>
+                        </div>
+
+                        <!-- Aspect Ratio Lock Checkbox -->
+                        <div class="flex items-center gap-2 pt-1">
+                            <input type="checkbox" id="aspectLock" x-model="aspectRatioLocked" class="rounded bg-slate-950 border-slate-700 text-violet-600 focus:ring-violet-500">
+                            <label for="aspectLock" class="text-xs text-slate-300 cursor-pointer">Lock Proportions (Aspect Ratio)</label>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 pt-1">
+                            <div>
+                                <label class="block text-[10px] text-slate-500 mb-0.5">Position X</label>
+                                <input type="number" x-model="selectedProps.left" @input="updateLeft(selectedProps.left)" class="w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-slate-500 mb-0.5">Position Y</label>
+                                <input type="number" x-model="selectedProps.top" @input="updateTop(selectedProps.top)" class="w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ROTATION & OPACITY SLIDERS -->
+                    <div class="space-y-3 pb-3 border-b border-slate-800">
+                        <div>
+                            <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
+                                <span>Rotation</span>
+                                <span x-text="selectedProps.angle + '°'">0°</span>
+                            </div>
+                            <input type="range" min="0" max="360" step="1" x-model="selectedProps.angle" @input="updateAngle(selectedProps.angle)" class="w-full accent-violet-500 cursor-pointer">
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
+                                <span>Opacity</span>
+                                <span x-text="selectedProps.opacity + '%'">100%</span>
+                            </div>
+                            <input type="range" min="10" max="100" step="5" x-model="selectedProps.opacity" @input="updateOpacity(selectedProps.opacity)" class="w-full accent-violet-500 cursor-pointer">
+                        </div>
+                    </div>
+
+                    <!-- QUICK ALIGNMENT -->
+                    <div class="space-y-2 pb-3 border-b border-slate-800">
+                        <div class="text-[11px] font-bold text-slate-400 uppercase">Alignment</div>
+                        <div class="grid grid-cols-3 gap-1.5 text-xs">
+                            <button type="button" @click="align('center_h')" class="p-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 transition">Center H</button>
+                            <button type="button" @click="align('center_v')" class="p-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 transition">Center V</button>
+                            <button type="button" @click="align('left')" class="p-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 transition">Left</button>
+                            <button type="button" @click="align('right')" class="p-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 transition">Right</button>
+                            <button type="button" @click="align('top')" class="p-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 transition">Top</button>
+                            <button type="button" @click="align('bottom')" class="p-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 transition">Bottom</button>
+                        </div>
+                    </div>
+
+                    <!-- LAYER ORDERING -->
+                    <div class="space-y-2">
+                        <div class="text-[11px] font-bold text-slate-400 uppercase">Layer Stacking</div>
+                        <div class="grid grid-cols-2 gap-1.5 text-xs">
+                            <button type="button" @click="bringForward()" class="p-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 transition">Bring Forward</button>
+                            <button type="button" @click="sendBackward()" class="p-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 transition">Send Backward</button>
+                            <button type="button" @click="bringToFront()" class="p-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 transition">Bring to Front</button>
+                            <button type="button" @click="sendToBack()" class="p-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 transition">Send to Back</button>
+                        </div>
+                    </div>
+
+                </div>
+            </template>
+
+            <!-- WHEN NOTHING IS SELECTED -->
+            <template x-if="!selectedProps">
+                <div class="space-y-4 text-xs text-slate-400">
+                    <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2 text-center">
+                        <div class="w-10 h-10 mx-auto rounded-xl bg-violet-500/10 text-violet-400 flex items-center justify-center">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"/></svg>
+                        </div>
+                        <div class="font-bold text-white">Select Any Element</div>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">
+                            Click on any uploaded graphic, text, or shape on the T-shirt to adjust position, size, rotation, or typography.
+                        </p>
+                    </div>
+
+                    <!-- Garment Spec Summary -->
+                    <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
+                        <div class="font-bold text-white text-[11px] uppercase tracking-wider">Garment Specifications</div>
+                        <ul class="space-y-1.5 text-[11px]">
+                            <li class="flex justify-between"><span>Fabric:</span> <strong class="text-slate-200">100% Combed Cotton</strong></li>
+                            <li class="flex justify-between"><span>Weight:</span> <strong class="text-slate-200">220 GSM Heavyweight</strong></li>
+                            <li class="flex justify-between"><span>Print Method:</span> <strong class="text-violet-400">DTF & Screen Ready</strong></li>
+                            <li class="flex justify-between"><span>Print Zone:</span> <strong class="text-slate-200">12" x 16" (Front/Back)</strong></li>
+                        </ul>
+                    </div>
+                </div>
+            </template>
+
+        </div>
+
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- 3. MODAL: 3D PRODUCT PREVIEW -->
+    <!-- ======================================================== -->
+    <div x-show="show3DModal" x-transition class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4">
+        <div class="w-full max-w-4xl bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col h-[75vh]">
+            <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">3D REAL-TIME</span>
+                    <h3 class="text-sm font-bold text-white">Three.js Interactive Product Preview</h3>
+                </div>
+                <button type="button" @click="close3DPreview()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            
+            <div id="modal-3d-viewport" class="flex-1 w-full bg-slate-950 relative cursor-grab active:cursor-grabbing">
+                <!-- 3D Canvas mounts here -->
+            </div>
+
+            <div class="px-6 py-3 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+                <span>Drag to Rotate 360° &bull; Scroll to Zoom</span>
+                <button type="button" @click="close3DPreview()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition">
+                    Back to 2D Editor
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- 4. MODAL: PRINT COST & COMPATIBILITY CHECKER -->
+    <!-- ======================================================== -->
+    <div x-show="showCostModal" x-transition class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4">
+        <div class="w-full max-w-2xl bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+            <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="p-1 rounded-lg bg-emerald-500/20 text-emerald-400">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                    </span>
+                    <h3 class="text-sm font-bold text-white">Print Cost & Compatibility Calculator</h3>
+                </div>
+                <button type="button" @click="showCostModal = false" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-5">
+                <!-- Calculator Inputs -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">Order Quantity</label>
+                        <input type="number" min="1" max="10000" x-model="costQty" @input="recalculateCost()" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs focus:border-violet-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">Print Technology</label>
+                        <select x-model="costMethod" @change="recalculateCost()" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs focus:border-violet-500">
+                            <option value="dtf">DTF (Direct to Film)</option>
+                            <option value="screen">Screen Printing (Bulk)</option>
+                            <option value="dtg">DTG (Photographic)</option>
+                            <option value="sublimation">Sublimation (Polyester)</option>
+                            <option value="embroidery">Embroidery Crest</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">Print Locations</label>
+                        <select x-model="costLocations" @change="recalculateCost()" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs focus:border-violet-500">
+                            <option value="1">Front Only (1 Location)</option>
+                            <option value="2">Front & Back (2 Locations)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Cost Breakdown Card -->
+                <template x-if="costCalculation">
+                    <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-3">
+                        <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                            <div>
+                                <span class="text-xs text-slate-400">Total Estimated Cost</span>
+                                <div class="text-2xl font-black text-emerald-400" x-text="'৳' + Number(costCalculation.total_estimated).toLocaleString()"></div>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-xs text-slate-400">Unit Price</span>
+                                <div class="text-lg font-bold text-white" x-text="'৳' + costCalculation.unit_price + ' / unit'"></div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 text-xs text-slate-400">
+                            <div class="flex justify-between"><span>Base Garment:</span> <strong class="text-slate-200" x-text="'৳' + costCalculation.garment_unit_discounted"></strong></div>
+                            <div class="flex justify-between"><span>Print Fee:</span> <strong class="text-slate-200" x-text="'৳' + costCalculation.printing_unit_cost"></strong></div>
+                            <div class="flex justify-between"><span>Handling Fee:</span> <strong class="text-slate-200" x-text="'৳' + costCalculation.customization_unit_cost"></strong></div>
+                            <div class="flex justify-between"><span>Volume Discount:</span> <strong class="text-violet-400" x-text="costCalculation.volume_discount_percent + '% OFF'"></strong></div>
+                            <div class="flex justify-between"><span>Delivery:</span> <strong class="text-slate-200" x-text="costCalculation.delivery_cost > 0 ? '৳' + costCalculation.delivery_cost : 'FREE'"></strong></div>
+                            <div class="flex justify-between"><span>Platform Fee (5%):</span> <strong class="text-slate-200" x-text="'৳' + costCalculation.platform_margin"></strong></div>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- Compatibility Warnings & Recommendations -->
+                <template x-if="costWarnings.length > 0 || costRecommendations.length > 0">
+                    <div class="space-y-2">
+                        <template x-for="w in costWarnings" :key="w.title">
+                            <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300">
+                                <div class="font-bold flex items-center gap-1.5" x-text="'⚠️ ' + w.title"></div>
+                                <div class="mt-0.5 text-[11px]" x-text="w.message"></div>
+                            </div>
+                        </template>
+
+                        <template x-for="r in costRecommendations" :key="r.title">
+                            <div class="p-3 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-xs text-cyan-300">
+                                <div class="font-bold flex items-center gap-1.5" x-text="'💡 ' + r.title"></div>
+                                <div class="mt-0.5 text-[11px]" x-text="r.message"></div>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+            </div>
+
+            <div class="px-6 py-3 border-t border-slate-800 flex items-center justify-between">
+                <button type="button" @click="showCostModal = false" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition">
+                    Close
+                </button>
+                <button type="button" @click="proceedToBulkOrder()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-bold text-xs shadow-lg transition">
+                    Proceed to Order / Group Drop &rarr;
+                </button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+@push('scripts')
+<script>
+function editorApp() {
+    return {
+        productId: '{{ $selectedProduct->id ?? 1 }}',
+        designTitle: '{{ $customization->title ?? ($importedTitle ?? "My Custom Campus Merch") }}',
+        activeSidebarTab: 'upload',
+        activeView: 'front',
+        productColor: '{{ $customization->config_json["product_color"] ?? "#0F172A" }}',
+        garmentSize: '{{ $customization->config_json["garment_size"] ?? "L" }}',
+        aspectRatioLocked: true,
+        zoomLevel: 1.0,
+        dragOver: false,
+        saving: false,
+        canUndo: false,
+        canRedo: false,
+        isWithinBounds: true,
+        selectedProps: null,
+        layersList: [],
+        show3DModal: false,
+        showCostModal: false,
+        costQty: 50,
+        costMethod: 'dtf',
+        costLocations: 1,
+        costCalculation: null,
+        costWarnings: [],
+        costRecommendations: [],
+        editor: null,
+        threeEngine: null,
+
+        // Color Swatches
+        colorOptions: [
+            { name: 'Obsidian Black', hex: '#0F172A' },
+            { name: 'Arctic White', hex: '#F8FAFC' },
+            { name: 'Electric Violet', hex: '#7C3AED' },
+            { name: 'Midnight Indigo', hex: '#1E1B4B' },
+            { name: 'Forest Emerald', hex: '#064E3B' },
+            { name: 'Crimson Ruby', hex: '#881337' },
+            { name: 'Heather Charcoal', hex: '#374151' },
+        ],
+
+        readyThemes: window.READY_THEMES || {},
+
+        sampleGraphics: [
+            { name: 'BUET Robotics', svg: window.READY_THEMES?.cyber_mecha?.graphicSvg },
+            { name: 'DU Heritage', svg: window.READY_THEMES?.du_varsity?.graphicSvg },
+            { name: 'NSU CyberFest', svg: window.READY_THEMES?.nsu_cyberfest?.graphicSvg },
+            { name: 'Apex Esports', svg: window.READY_THEMES?.apex_esports?.graphicSvg },
+            { name: 'Urban Minimal', svg: window.READY_THEMES?.urban_minimal?.graphicSvg },
+            { name: 'CSE Matrix', svg: window.READY_THEMES?.cse_matrix?.graphicSvg },
+        ],
+
+        init() {
+            const startEditor = () => {
+                if (typeof window.fabric === 'undefined' || typeof window.CampusDropEditor === 'undefined') {
+                    setTimeout(startEditor, 40);
+                    return;
+                }
+                if (this.editor) return;
+
+                // Instantiate 2D Fabric Engine
+                this.editor = new window.CampusDropEditor('fabric-canvas', {
+                    width: 360,
+                    height: 460,
+                    productColor: this.productColor,
+                    garmentSize: this.garmentSize,
+                    onSelectionChange: (props) => {
+                        this.selectedProps = props;
+                    },
+                    onHistoryChange: (historyState) => {
+                        this.canUndo = historyState.canUndo;
+                        this.canRedo = historyState.canRedo;
+                    },
+                    onBoundsChange: (withinBounds) => {
+                        this.isWithinBounds = withinBounds;
+                    },
+                    onLayersChange: (layers) => {
+                        this.layersList = layers;
+                    }
+                });
+
+                // Auto-load existing customization if opened for editing
+                @if(!empty($customization) && !empty($customization->config_json))
+                    this.editor.loadDesignJSON(@json($customization->config_json));
+                @elseif(!empty($importedArtwork))
+                    // Auto-load artwork passed from AI Studio
+                    this.editor.addImageFromUrl('{{ $importedArtwork }}');
+                @else
+                    // Load starter template
+                    this.insertGraphic(this.sampleGraphics[0].svg);
+                @endif
+
+                this.recalculateCost();
+            };
+
+            this.$nextTick(() => {
+                startEditor();
+            });
+        },
+
+        /* ==================== WORKSPACE CONTROLS ==================== */
+        switchView(v) {
+            this.activeView = v;
+            if (this.editor) this.editor.switchView(v);
+        },
+
+        setProductColor(hex) {
+            this.productColor = hex;
+            if (this.editor) this.editor.productColor = hex;
+            this.recalculateCost();
+        },
+
+        zoomIn() {
+            this.zoomLevel = Math.min(1.4, this.zoomLevel + 0.1);
+        },
+
+        zoomOut() {
+            this.zoomLevel = Math.max(0.6, this.zoomLevel - 0.1);
+        },
+
+        resetZoom() {
+            this.zoomLevel = 1.0;
+        },
+
+        undo() {
+            if (this.editor) this.editor.undo();
+        },
+
+        redo() {
+            if (this.editor) this.editor.redo();
+        },
+
+        resetDesign() {
+            if (!this.editor) return;
+            this.editor.canvas.clear();
+            this.editor.canvas.backgroundColor = 'transparent';
+            this.editor.canvas.renderAll();
+            this.editor.pushHistory();
+            this.editor.updateLayers();
+            this.editor.checkBounds();
+            this.selectedProps = null;
+        },
+
+        fitArtworkWithinBounds() {
+            if (!this.editor) return;
+            const objects = this.editor.canvas.getObjects();
+            const cw = this.editor.canvas.width;
+            const ch = this.editor.canvas.height;
+
+            objects.forEach(obj => {
+                const bound = obj.getBoundingRect(true, true);
+                if (bound.width > cw - 20) {
+                    obj.scaleToWidth(cw - 30);
+                }
+                if (bound.height > ch - 20) {
+                    obj.scaleToHeight(ch - 30);
+                }
+                obj.center();
+                obj.setCoords();
+            });
+
+            this.editor.canvas.renderAll();
+            this.editor.checkBounds();
+            this.editor.pushHistory();
+        },
+
+        /* ==================== ASSET INSERTION ==================== */
+        handleFileSelect(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            this.uploadFile(file);
+        },
+
+        handleDrop(e) {
+            this.dragOver = false;
+            const file = e.dataTransfer.files[0];
+            if (!file) return;
+            this.uploadFile(file);
+        },
+
+        uploadFile(file) {
+            if (!this.editor) return;
+            this.editor.uploadImage(file)
+                .then(() => {
+                    if (typeof window.showToast === 'function') {
+                        window.showToast('success', 'Image uploaded to canvas successfully!');
+                    }
+                })
+                .catch((err) => {
+                    if (typeof window.showToast === 'function') {
+                        window.showToast('error', err.message || 'Image upload failed');
+                    }
+                });
+        },
+
+        insertGraphic(svgUrl) {
+            if (!this.editor || !svgUrl) return;
+            this.editor.addImageFromUrl(svgUrl);
+        },
+
+        addText(type) {
+            if (this.editor) this.editor.addText(type);
+        },
+
+        addShape(type) {
+            if (this.editor) this.editor.addShape(type);
+        },
+
+        applyTemplate(key) {
+            const theme = this.readyThemes[key];
+            if (!theme || !this.editor) return;
+
+            this.setProductColor(theme.color);
+            this.designTitle = theme.name + ' Edition';
+            this.resetDesign();
+            this.editor.addImageFromUrl(theme.graphicSvg);
+            
+            setTimeout(() => {
+                this.editor.addText('subheading');
+                const activeObj = this.editor.canvas.getActiveObject();
+                if (activeObj) {
+                    activeObj.set({
+                        text: theme.defaultText,
+                        fontFamily: theme.fontFamily,
+                        fill: theme.textColor,
+                        top: 360,
+                    });
+                    this.editor.canvas.renderAll();
+                    this.editor.pushHistory();
+                }
+            }, 100);
+
+            if (typeof window.showToast === 'function') {
+                window.showToast('success', 'Applied template: ' + theme.name);
+            }
+        },
+
+        /* ==================== PROPERTY UPDATES ==================== */
+        updateWidth(val) {
+            if (this.editor) this.editor.setObjectProperty('width', val);
+        },
+
+        updateHeight(val) {
+            if (this.editor) this.editor.setObjectProperty('height', val);
+        },
+
+        updateLeft(val) {
+            if (this.editor) this.editor.setObjectProperty('left', val);
+        },
+
+        updateTop(val) {
+            if (this.editor) this.editor.setObjectProperty('top', val);
+        },
+
+        updateAngle(val) {
+            if (this.editor) this.editor.setObjectProperty('angle', val);
+        },
+
+        updateOpacity(val) {
+            if (this.editor) this.editor.setObjectProperty('opacity', val);
+        },
+
+        align(mode) {
+            if (this.editor) this.editor.alignObject(mode);
+        },
+
+        duplicateSelected() {
+            if (this.editor) this.editor.duplicateSelected();
+        },
+
+        deleteSelected() {
+            if (this.editor) this.editor.deleteSelected();
+        },
+
+        bringForward() {
+            if (this.editor) this.editor.bringForward();
+        },
+
+        sendBackward() {
+            if (this.editor) this.editor.sendBackward();
+        },
+
+        bringToFront() {
+            if (this.editor) this.editor.bringToFront();
+        },
+
+        sendToBack() {
+            if (this.editor) this.editor.sendToBack();
+        },
+
+        updateTextContent() {
+            if (this.editor && this.selectedProps) {
+                this.editor.setTextProperty('text', this.selectedProps.text);
+            }
+        },
+
+        updateTextProperty(prop, val) {
+            if (this.editor) this.editor.setTextProperty(prop, val);
+        },
+
+        toggleBold() {
+            if (!this.selectedProps) return;
+            const isBold = this.selectedProps.fontWeight === 'bold';
+            this.selectedProps.fontWeight = isBold ? 'normal' : 'bold';
+            this.updateTextProperty('fontWeight', this.selectedProps.fontWeight);
+        },
+
+        toggleItalic() {
+            if (!this.selectedProps) return;
+            const isItalic = this.selectedProps.fontStyle === 'italic';
+            this.selectedProps.fontStyle = isItalic ? 'normal' : 'italic';
+            this.updateTextProperty('fontStyle', this.selectedProps.fontStyle);
+        },
+
+        toggleUnderline() {
+            if (!this.selectedProps) return;
+            this.selectedProps.underline = !this.selectedProps.underline;
+            this.updateTextProperty('underline', this.selectedProps.underline);
+        },
+
+        updateShapeProperty(prop, val) {
+            if (this.editor) this.editor.setObjectProperty(prop, val);
+        },
+
+        /* ==================== LAYERS ==================== */
+        selectLayer(idx) {
+            if (this.editor) this.editor.selectLayerByIndex(idx);
+        },
+
+        toggleLayerVisibility(idx) {
+            if (this.editor) this.editor.toggleLayerVisibility(idx);
+        },
+
+        toggleLayerLock(idx) {
+            if (this.editor) this.editor.toggleLayerLock(idx);
+        },
+
+        deleteLayer(idx) {
+            if (this.editor) this.editor.deleteLayerByIndex(idx);
+        },
+
+        /* ==================== SAVE & PERSISTENCE ==================== */
+        async saveDesign() {
+            if (!this.editor) return;
+            this.saving = true;
+
+            const fullConfig = this.editor.exportDesignJSON();
+            const previewFront = this.editor.exportPrintArtwork('png', 1.5);
+
+            try {
+                const res = await fetch("{{ route('editor.save') }}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                        'Accept': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        product_id: this.productId,
+                        customization_id: '{{ $customization->id ?? "" }}',
+                        title: this.designTitle,
+                        product_color: this.productColor,
+                        garment_size: this.garmentSize,
+                        current_view: this.activeView,
+                        front_canvas: fullConfig.front_canvas,
+                        back_canvas: fullConfig.back_canvas,
+                        preview_front: previewFront,
+                    })
+                });
+
+                const data = await res.json();
+                this.saving = false;
+
+                if (data.success) {
+                    window.showToast('success', data.message);
+                } else if (data.redirect) {
+                    window.location.href = data.redirect;
+                } else {
+                    window.showToast('error', data.message || 'Error saving design.');
+                }
+            } catch (err) {
+                this.saving = false;
+                window.showToast('error', 'Network error while saving design.');
+            }
+        },
+
+        /* ==================== EXPORT ENGINE ==================== */
+        exportPrintPNG() {
+            if (!this.editor) return;
+            const dataUrl = this.editor.exportPrintArtwork('png', 3); // 300 DPI high res
+            const a = document.createElement('a');
+            a.href = dataUrl;
+            a.download = (this.designTitle.replace(/\s+/g, '_') || 'campusdrop_design') + '_PRINT_300DPI.png';
+            a.click();
+            window.showToast('info', 'Downloaded print-ready transparent PNG.');
+        },
+
+        exportMockupPNG() {
+            if (!this.editor) return;
+            // Create offscreen canvas composite: Garment mockup background + artwork
+            const composite = document.createElement('canvas');
+            composite.width = 620;
+            composite.height = 680;
+            const ctx = composite.getContext('2d');
+
+            // Draw garment base fill
+            ctx.fillStyle = this.productColor;
+            ctx.fillRect(0, 0, 620, 680);
+
+            // Draw fabric canvas artwork on top
+            const artworkImg = new Image();
+            artworkImg.onload = () => {
+                ctx.drawImage(artworkImg, 130, 130, 360, 460);
+                const a = document.createElement('a');
+                a.href = composite.toDataURL('image/jpeg', 0.95);
+                a.download = (this.designTitle.replace(/\s+/g, '_') || 'campusdrop_mockup') + '_MOCKUP.jpg';
+                a.click();
+                window.showToast('info', 'Downloaded composite T-shirt mockup.');
+            };
+            artworkImg.src = this.editor.canvas.toDataURL({ format: 'png' });
+        },
+
+        exportJSON() {
+            if (!this.editor) return;
+            const fullJson = this.editor.exportDesignJSON();
+            const blob = new Blob([JSON.stringify(fullJson, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = (this.designTitle.replace(/\s+/g, '_') || 'campusdrop') + '.campusdrop.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            window.showToast('info', 'Downloaded editable project JSON.');
+        },
+
+        /* ==================== 3D PREVIEW MODAL ==================== */
+        open3DPreview() {
+            if (!this.editor) return;
+            this.show3DModal = true;
+            this.$nextTick(() => {
+                const container = document.getElementById('modal-3d-viewport');
+                if (!container) return;
+
+                if (!this.threeEngine) {
+                    this.threeEngine = new window.Customizer3D('modal-3d-viewport', {
+                        productType: 'tshirt',
+                        defaultColor: this.productColor,
+                    });
+                } else {
+                    this.threeEngine.setProductColor(this.productColor);
+                }
+
+                // Apply current 2D canvas artwork directly as 3D garment decal!
+                const currentArtworkDataUrl = this.editor.exportPrintArtwork('png', 2);
+                this.threeEngine.setArtwork(currentArtworkDataUrl, this.activeView);
+            });
+        },
+
+        close3DPreview() {
+            this.show3DModal = false;
+        },
+
+        /* ==================== PRINT COST CALCULATOR ==================== */
+        openCostModal() {
+            this.showCostModal = true;
+            this.recalculateCost();
+        },
+
+        async recalculateCost() {
+            try {
+                const res = await fetch("{{ route('api.editor.calculate-cost') }}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                        'Accept': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        product_id: this.productId,
+                        quantity: this.costQty,
+                        print_method: this.costMethod,
+                        print_locations: this.costLocations,
+                        product_color: this.productColor,
+                        is_within_bounds: this.isWithinBounds,
+                        estimated_dpi: 300,
+                    })
+                });
+
+                const data = await res.json();
+                if (data.success) {
+                    this.costCalculation = data.calculation;
+                    this.costWarnings = data.warnings;
+                    this.costRecommendations = data.recommendations;
+                }
+            } catch (err) {
+                console.error('Cost calculation error:', err);
+            }
+        },
+
+        async proceedToBulkOrder() {
+            await this.saveDesign();
+            window.location.href = "{{ route('checkout') }}?product_id=" + this.productId;
+        }
+    };
+}
+</script>
+@endpush
+@endsection
+

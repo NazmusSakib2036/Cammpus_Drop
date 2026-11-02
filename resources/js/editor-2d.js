@@ -1,0 +1,795 @@
+/**
+ * CampusDrop — 2D Fabric.js Design Editor Engine
+ * Professional T-shirt print mockup & vector canvas studio.
+ */
+
+export class CampusDropEditor {
+    constructor(canvasId, options = {}) {
+        this.canvasId = canvasId;
+        this.options = Object.assign({
+            width: 360,
+            height: 460,
+            productColor: '#0F172A',
+            garmentSize: 'L',
+            onSelectionChange: null,
+            onHistoryChange: null,
+            onBoundsChange: null,
+            onLayersChange: null,
+        }, options);
+
+        this.activeView = 'front'; // 'front' | 'back'
+        this.productColor = this.options.productColor;
+        this.garmentSize = this.options.garmentSize;
+
+        // Front & Back Canvas State Cache
+        this.viewsData = {
+            front: {
+                json: null,
+                history: [],
+                historyIndex: -1,
+            },
+            back: {
+                json: null,
+                history: [],
+                historyIndex: -1,
+            }
+        };
+
+        this.aspectRatioLocked = true;
+        this.isHistoryLocked = false;
+        this.isUpdatingProps = false;
+        this.isWithinBounds = true;
+
+        this.init();
+    }
+
+    init() {
+        const fabric = window.fabric;
+        if (!fabric) {
+            console.error('Fabric.js is not loaded on window.');
+            return;
+        }
+
+        // Initialize Fabric Canvas
+        this.canvas = new fabric.Canvas(this.canvasId, {
+            width: this.options.width,
+            height: this.options.height,
+            preserveObjectStacking: true,
+            selection: true,
+            backgroundColor: 'transparent',
+        });
+
+        // Set professional control handles styling
+        fabric.Object.prototype.set({
+            transparentCorners: false,
+            cornerColor: '#7C3AED',
+            cornerStrokeColor: '#FFFFFF',
+            borderColor: '#A78BFA',
+            cornerSize: 10,
+            cornerStyle: 'circle',
+            borderScaleFactor: 2,
+            borderDashArray: [4, 4],
+            padding: 4,
+        });
+
+        this.bindEvents();
+        this.pushHistory();
+        this.updateLayers();
+    }
+
+    bindEvents() {
+        // Selection events
+        this.canvas.on('selection:created', (e) => this.handleSelection(e.selected[0]));
+        this.canvas.on('selection:updated', (e) => this.handleSelection(e.selected[0]));
+        this.canvas.on('selection:cleared', () => this.handleSelection(null));
+
+        // Object modification & transform sync
+        this.canvas.on('object:modified', (e) => {
+            this.handleObjectChange(e.target);
+            this.pushHistory();
+            this.updateLayers();
+            this.checkBounds();
+        });
+
+        this.canvas.on('object:moving', (e) => {
+            this.handleObjectChange(e.target);
+            this.checkBounds();
+        });
+
+        this.canvas.on('object:scaling', (e) => {
+            this.handleObjectChange(e.target);
+            this.checkBounds();
+        });
+
+        this.canvas.on('object:rotating', (e) => {
+            this.handleObjectChange(e.target);
+            this.checkBounds();
+        });
+
+        this.canvas.on('object:added', () => {
+            this.updateLayers();
+            this.checkBounds();
+        });
+
+        this.canvas.on('object:removed', () => {
+            this.updateLayers();
+            this.checkBounds();
+        });
+
+        // Keyboard Shortcuts (Delete, Backspace, Arrow movement)
+        window.addEventListener('keydown', (e) => {
+            const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+            if (activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select') {
+                return;
+            }
+
+            const activeObj = this.canvas.getActiveObject();
+            if (!activeObj) return;
+
+            if (e.key === 'Delete' || e.key === 'Backspace') {
+                // If not currently editing IText
+                if (!activeObj.isEditing) {
+                    e.preventDefault();
+                    this.deleteSelected();
+                }
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                activeObj.set('left', activeObj.left - (e.shiftKey ? 10 : 2));
+                this.canvas.renderAll();
+                this.handleObjectChange(activeObj);
+            } else if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                activeObj.set('left', activeObj.left + (e.shiftKey ? 10 : 2));
+                this.canvas.renderAll();
+                this.handleObjectChange(activeObj);
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                activeObj.set('top', activeObj.top - (e.shiftKey ? 10 : 2));
+                this.canvas.renderAll();
+                this.handleObjectChange(activeObj);
+            } else if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                activeObj.set('top', activeObj.top + (e.shiftKey ? 10 : 2));
+                this.canvas.renderAll();
+                this.handleObjectChange(activeObj);
+            }
+        });
+    }
+
+    handleSelection(target) {
+        if (typeof this.options.onSelectionChange === 'function') {
+            this.options.onSelectionChange(target ? this.serializeObjectProperties(target) : null);
+        }
+    }
+
+    handleObjectChange(target) {
+        if (!target || this.isUpdatingProps) return;
+        if (typeof this.options.onSelectionChange === 'function') {
+            this.options.onSelectionChange(this.serializeObjectProperties(target));
+        }
+    }
+
+    serializeObjectProperties(obj) {
+        if (!obj) return null;
+        const fabric = window.fabric;
+        const isText = obj instanceof fabric.IText || obj instanceof fabric.Textbox;
+        const isImage = obj instanceof fabric.Image;
+
+        return {
+            type: isText ? 'text' : (isImage ? 'image' : 'shape'),
+            left: Math.round(obj.left),
+            top: Math.round(obj.top),
+            width: Math.round(obj.getScaledWidth()),
+            height: Math.round(obj.getScaledHeight()),
+            rawWidth: Math.round(obj.width),
+            rawHeight: Math.round(obj.height),
+            scaleX: parseFloat(obj.scaleX.toFixed(2)),
+            scaleY: parseFloat(obj.scaleY.toFixed(2)),
+            angle: Math.round(obj.angle % 360),
+            opacity: Math.round((obj.opacity ?? 1) * 100),
+            fill: typeof obj.fill === 'string' ? obj.fill : '#FFFFFF',
+            stroke: obj.stroke || '#FFFFFF',
+            strokeWidth: obj.strokeWidth || 0,
+            text: isText ? obj.text : '',
+            fontFamily: isText ? (obj.fontFamily || 'Space Grotesk') : '',
+            fontSize: isText ? obj.fontSize : 48,
+            fontWeight: isText ? (obj.fontWeight === 'bold' || obj.fontWeight >= 700 ? 'bold' : 'normal') : 'normal',
+            fontStyle: isText ? obj.fontStyle : 'normal',
+            underline: isText ? !!obj.underline : false,
+            textAlign: isText ? (obj.textAlign || 'center') : 'center',
+            charSpacing: isText ? (obj.charSpacing || 0) : 0,
+            lineHeight: isText ? (obj.lineHeight || 1.15) : 1.15,
+            name: obj.name || (isText ? 'Text Layer' : (isImage ? 'Artwork Image' : 'Geometric Shape')),
+            visible: obj.visible !== false,
+            locked: !!obj.lockMovementX,
+        };
+    }
+
+    /* ==========================================
+     *  IMAGE UPLOAD & CREATION
+     * ========================================== */
+    uploadImage(file) {
+        return new Promise((resolve, reject) => {
+            if (!file) {
+                reject(new Error('No file provided'));
+                return;
+            }
+
+            const validTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/svg+xml'];
+            if (!validTypes.includes(file.type)) {
+                reject(new Error('Unsupported file type. Please upload PNG, JPG, WEBP, or SVG.'));
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                const dataUrl = event.target.result;
+                this.addImageFromUrl(dataUrl)
+                    .then((img) => resolve(img))
+                    .catch((err) => reject(err));
+            };
+            reader.onerror = () => reject(new Error('Failed to read file from disk.'));
+            reader.readAsDataURL(file);
+        });
+    }
+
+    addImageFromUrl(url) {
+        return new Promise((resolve, reject) => {
+            const fabric = window.fabric;
+            fabric.Image.fromURL(url, (img) => {
+                if (!img || img.width === 0) {
+                    reject(new Error('Invalid image file.'));
+                    return;
+                }
+
+                // Auto-scale to fit within ~70% of printable canvas width
+                const targetWidth = this.canvas.width * 0.70;
+                if (img.width > targetWidth) {
+                    img.scaleToWidth(targetWidth);
+                }
+
+                // Center on printable area
+                img.set({
+                    left: (this.canvas.width - img.getScaledWidth()) / 2,
+                    top: (this.canvas.height - img.getScaledHeight()) / 2 - 30,
+                    name: 'Artwork Image',
+                });
+
+                this.canvas.add(img);
+                this.canvas.setActiveObject(img);
+                this.canvas.renderAll();
+                this.pushHistory();
+                this.updateLayers();
+                this.checkBounds();
+                resolve(img);
+            }, { crossOrigin: 'anonymous' });
+        });
+    }
+
+    /* ==========================================
+     *  TEXT ENGINE
+     * ========================================== */
+    addText(type = 'heading') {
+        const fabric = window.fabric;
+        let defaultText = 'CAMPUS DROP';
+        let fontSize = 48;
+        let fontWeight = 'bold';
+        let fontFamily = "'Space Grotesk', sans-serif";
+
+        if (type === 'subheading') {
+            defaultText = 'EST. 2026 // DHAKA';
+            fontSize = 28;
+            fontWeight = 'bold';
+        } else if (type === 'body') {
+            defaultText = 'Authentic Streetwear Culture';
+            fontSize = 20;
+            fontWeight = 'normal';
+        }
+
+        const textObj = new fabric.IText(defaultText, {
+            left: this.canvas.width / 2,
+            top: this.canvas.height / 2,
+            originX: 'center',
+            originY: 'middle',
+            fontSize: fontSize,
+            fontFamily: fontFamily,
+            fontWeight: fontWeight,
+            fill: '#FFFFFF',
+            textAlign: 'center',
+            name: type === 'heading' ? 'Heading Text' : 'Subtitle Text',
+        });
+
+        this.canvas.add(textObj);
+        this.canvas.setActiveObject(textObj);
+        this.canvas.renderAll();
+        this.pushHistory();
+        this.updateLayers();
+        this.checkBounds();
+    }
+
+    setTextProperty(prop, value) {
+        const obj = this.canvas.getActiveObject();
+        if (!obj || !(obj instanceof window.fabric.IText || obj instanceof window.fabric.Textbox)) return;
+
+        this.isUpdatingProps = true;
+        obj.set(prop, value);
+        this.canvas.renderAll();
+        this.isUpdatingProps = false;
+        this.pushHistory();
+    }
+
+    /* ==========================================
+     *  SHAPES & STICKERS
+     * ========================================== */
+    addShape(type) {
+        const fabric = window.fabric;
+        let shape;
+
+        if (type === 'rect') {
+            shape = new fabric.Rect({
+                width: 140,
+                height: 90,
+                fill: '#7C3AED',
+                rx: 8,
+                ry: 8,
+                name: 'Rectangle',
+            });
+        } else if (type === 'circle') {
+            shape = new fabric.Circle({
+                radius: 50,
+                fill: '#06B6D4',
+                name: 'Circle',
+            });
+        } else if (type === 'triangle') {
+            shape = new fabric.Triangle({
+                width: 120,
+                height: 100,
+                fill: '#F59E0B',
+                name: 'Triangle',
+            });
+        } else if (type === 'line') {
+            shape = new fabric.Line([0, 0, 200, 0], {
+                stroke: '#FFFFFF',
+                strokeWidth: 6,
+                strokeLineCap: 'round',
+                name: 'Divider Line',
+            });
+        } else if (type === 'star') {
+            // 5-Point Star Polygon
+            const points = [
+                { x: 50, y: 0 }, { x: 65, y: 35 }, { x: 100, y: 35 },
+                { x: 72, y: 58 }, { x: 82, y: 92 }, { x: 50, y: 70 },
+                { x: 18, y: 92 }, { x: 28, y: 58 }, { x: 0, y: 35 },
+                { x: 35, y: 35 }
+            ];
+            shape = new fabric.Polygon(points, {
+                fill: '#FBBF24',
+                scaleX: 1.4,
+                scaleY: 1.4,
+                name: 'Star Badge',
+            });
+        }
+
+        if (shape) {
+            shape.set({
+                left: (this.canvas.width - (shape.getScaledWidth())) / 2,
+                top: (this.canvas.height - (shape.getScaledHeight())) / 2,
+            });
+            this.canvas.add(shape);
+            this.canvas.setActiveObject(shape);
+            this.canvas.renderAll();
+            this.pushHistory();
+            this.updateLayers();
+            this.checkBounds();
+        }
+    }
+
+    /* ==========================================
+     *  TRANSFORMATION & PROPERTY CONTROLS
+     * ========================================== */
+    setObjectProperty(prop, value) {
+        const obj = this.canvas.getActiveObject();
+        if (!obj) return;
+
+        this.isUpdatingProps = true;
+
+        if (prop === 'width') {
+            const num = Math.max(10, parseFloat(value) || 10);
+            if (this.aspectRatioLocked && obj.width) {
+                const ratio = obj.height / obj.width;
+                obj.scaleToWidth(num);
+            } else {
+                obj.set('width', num);
+            }
+        } else if (prop === 'height') {
+            const num = Math.max(10, parseFloat(value) || 10);
+            if (this.aspectRatioLocked && obj.height) {
+                obj.scaleToHeight(num);
+            } else {
+                obj.set('height', num);
+            }
+        } else if (prop === 'scale') {
+            const num = Math.max(0.05, Math.min(3.0, parseFloat(value) || 1));
+            obj.scale(num);
+        } else if (prop === 'angle') {
+            obj.set('angle', parseFloat(value) || 0);
+        } else if (prop === 'opacity') {
+            obj.set('opacity', Math.max(0.05, Math.min(1.0, (parseFloat(value) || 100) / 100)));
+        } else if (prop === 'left') {
+            obj.set('left', parseFloat(value) || 0);
+        } else if (prop === 'top') {
+            obj.set('top', parseFloat(value) || 0);
+        } else if (prop === 'fill') {
+            obj.set('fill', value);
+        } else if (prop === 'stroke') {
+            obj.set('stroke', value);
+        } else if (prop === 'strokeWidth') {
+            obj.set('strokeWidth', parseFloat(value) || 0);
+        }
+
+        this.canvas.renderAll();
+        this.isUpdatingProps = false;
+        this.pushHistory();
+        this.checkBounds();
+    }
+
+    alignObject(mode) {
+        const obj = this.canvas.getActiveObject();
+        if (!obj) return;
+
+        const cw = this.canvas.width;
+        const ch = this.canvas.height;
+        const ow = obj.getScaledWidth();
+        const oh = obj.getScaledHeight();
+
+        switch (mode) {
+            case 'center_h':
+                obj.centerH();
+                break;
+            case 'center_v':
+                obj.centerV();
+                break;
+            case 'left':
+                obj.set('left', 8);
+                break;
+            case 'right':
+                obj.set('left', cw - ow - 8);
+                break;
+            case 'top':
+                obj.set('top', 8);
+                break;
+            case 'bottom':
+                obj.set('top', ch - oh - 8);
+                break;
+        }
+
+        this.canvas.renderAll();
+        this.handleObjectChange(obj);
+        this.pushHistory();
+        this.checkBounds();
+    }
+
+    duplicateSelected() {
+        const obj = this.canvas.getActiveObject();
+        if (!obj) return;
+
+        obj.clone((cloned) => {
+            cloned.set({
+                left: obj.left + 24,
+                top: obj.top + 24,
+                name: (obj.name || 'Object') + ' (Copy)',
+            });
+            this.canvas.add(cloned);
+            this.canvas.setActiveObject(cloned);
+            this.canvas.renderAll();
+            this.pushHistory();
+            this.updateLayers();
+            this.checkBounds();
+        });
+    }
+
+    deleteSelected() {
+        const obj = this.canvas.getActiveObject();
+        if (!obj) return;
+
+        this.canvas.remove(obj);
+        this.canvas.discardActiveObject();
+        this.canvas.renderAll();
+        this.handleSelection(null);
+        this.pushHistory();
+        this.updateLayers();
+        this.checkBounds();
+    }
+
+    /* ==========================================
+     *  LAYER ORDER & MANAGEMENT
+     * ========================================== */
+    bringForward() {
+        const obj = this.canvas.getActiveObject();
+        if (!obj) return;
+        this.canvas.bringForward(obj);
+        this.canvas.renderAll();
+        this.updateLayers();
+        this.pushHistory();
+    }
+
+    sendBackward() {
+        const obj = this.canvas.getActiveObject();
+        if (!obj) return;
+        this.canvas.sendBackwards(obj);
+        this.canvas.renderAll();
+        this.updateLayers();
+        this.pushHistory();
+    }
+
+    bringToFront() {
+        const obj = this.canvas.getActiveObject();
+        if (!obj) return;
+        this.canvas.bringToFront(obj);
+        this.canvas.renderAll();
+        this.updateLayers();
+        this.pushHistory();
+    }
+
+    sendToBack() {
+        const obj = this.canvas.getActiveObject();
+        if (!obj) return;
+        this.canvas.sendToBack(obj);
+        this.canvas.renderAll();
+        this.updateLayers();
+        this.pushHistory();
+    }
+
+    updateLayers() {
+        const objects = this.canvas.getObjects();
+        const layers = objects.map((obj, index) => {
+            const isText = obj instanceof window.fabric.IText || obj instanceof window.fabric.Textbox;
+            const isImage = obj instanceof window.fabric.Image;
+            return {
+                index: index,
+                name: obj.name || (isText ? 'Text: ' + obj.text.substring(0, 15) : (isImage ? 'Artwork Image' : 'Shape')),
+                type: isText ? 'text' : (isImage ? 'image' : 'shape'),
+                visible: obj.visible !== false,
+                locked: !!obj.lockMovementX,
+            };
+        }).reverse(); // Front-to-back order
+
+        if (typeof this.options.onLayersChange === 'function') {
+            this.options.onLayersChange(layers);
+        }
+    }
+
+    selectLayerByIndex(reverseIndex) {
+        const objects = this.canvas.getObjects();
+        const actualIndex = (objects.length - 1) - reverseIndex;
+        if (objects[actualIndex]) {
+            this.canvas.setActiveObject(objects[actualIndex]);
+            this.canvas.renderAll();
+        }
+    }
+
+    toggleLayerVisibility(reverseIndex) {
+        const objects = this.canvas.getObjects();
+        const actualIndex = (objects.length - 1) - reverseIndex;
+        const obj = objects[actualIndex];
+        if (obj) {
+            obj.set('visible', !obj.visible);
+            this.canvas.renderAll();
+            this.updateLayers();
+            this.pushHistory();
+        }
+    }
+
+    toggleLayerLock(reverseIndex) {
+        const objects = this.canvas.getObjects();
+        const actualIndex = (objects.length - 1) - reverseIndex;
+        const obj = objects[actualIndex];
+        if (obj) {
+            const isLocked = !obj.lockMovementX;
+            obj.set({
+                lockMovementX: isLocked,
+                lockMovementY: isLocked,
+                lockRotation: isLocked,
+                lockScalingX: isLocked,
+                lockScalingY: isLocked,
+                hasControls: !isLocked,
+            });
+            this.canvas.renderAll();
+            this.updateLayers();
+            this.pushHistory();
+        }
+    }
+
+    deleteLayerByIndex(reverseIndex) {
+        const objects = this.canvas.getObjects();
+        const actualIndex = (objects.length - 1) - reverseIndex;
+        const obj = objects[actualIndex];
+        if (obj) {
+            this.canvas.remove(obj);
+            this.canvas.renderAll();
+            this.updateLayers();
+            this.pushHistory();
+            this.checkBounds();
+        }
+    }
+
+    /* ==========================================
+     *  CONTROLLED UNDO & REDO
+     * ========================================== */
+    pushHistory() {
+        if (this.isHistoryLocked) return;
+        const view = this.activeView;
+        const json = this.canvas.toJSON(['id', 'name', 'locked', 'lockMovementX', 'lockMovementY', 'lockRotation', 'lockScalingX', 'lockScalingY']);
+
+        const stateData = this.viewsData[view];
+        stateData.history = stateData.history.slice(0, stateData.historyIndex + 1);
+        stateData.history.push(JSON.stringify(json));
+        stateData.historyIndex++;
+
+        // Keep maximum 40 history states to prevent memory bloat
+        if (stateData.history.length > 40) {
+            stateData.history.shift();
+            stateData.historyIndex--;
+        }
+
+        this.notifyHistoryState();
+    }
+
+    undo() {
+        const stateData = this.viewsData[this.activeView];
+        if (stateData.historyIndex > 0) {
+            stateData.historyIndex--;
+            this.loadHistoryState(stateData.history[stateData.historyIndex]);
+        }
+    }
+
+    redo() {
+        const stateData = this.viewsData[this.activeView];
+        if (stateData.historyIndex < stateData.history.length - 1) {
+            stateData.historyIndex++;
+            this.loadHistoryState(stateData.history[stateData.historyIndex]);
+        }
+    }
+
+    loadHistoryState(jsonStr) {
+        this.isHistoryLocked = true;
+        this.canvas.loadFromJSON(jsonStr, () => {
+            this.canvas.renderAll();
+            this.isHistoryLocked = false;
+            this.notifyHistoryState();
+            this.updateLayers();
+            this.checkBounds();
+            this.handleSelection(this.canvas.getActiveObject());
+        });
+    }
+
+    notifyHistoryState() {
+        const stateData = this.viewsData[this.activeView];
+        if (typeof this.options.onHistoryChange === 'function') {
+            this.options.onHistoryChange({
+                canUndo: stateData.historyIndex > 0,
+                canRedo: stateData.historyIndex < stateData.history.length - 1,
+            });
+        }
+    }
+
+    /* ==========================================
+     *  VIEW SWITCHER (FRONT & BACK)
+     * ========================================== */
+    switchView(newView) {
+        if (newView === this.activeView) return;
+
+        // 1. Cache current view canvas
+        this.viewsData[this.activeView].json = this.canvas.toJSON(['id', 'name', 'locked', 'lockMovementX', 'lockMovementY', 'lockRotation', 'lockScalingX', 'lockScalingY']);
+
+        // 2. Switch active view pointer
+        this.activeView = newView;
+
+        // 3. Load or restore target view
+        this.isHistoryLocked = true;
+        const targetState = this.viewsData[newView];
+
+        if (targetState.json) {
+            this.canvas.loadFromJSON(targetState.json, () => {
+                this.canvas.renderAll();
+                this.isHistoryLocked = false;
+                this.notifyHistoryState();
+                this.updateLayers();
+                this.checkBounds();
+                this.handleSelection(null);
+            });
+        } else {
+            // First time switching to this view — start with clean canvas
+            this.canvas.clear();
+            this.canvas.backgroundColor = 'transparent';
+            this.canvas.renderAll();
+            this.isHistoryLocked = false;
+            this.pushHistory();
+            this.updateLayers();
+            this.checkBounds();
+            this.handleSelection(null);
+        }
+    }
+
+    /* ==========================================
+     *  PRINT AREA BOUNDS VALIDATION
+     * ========================================== */
+    checkBounds() {
+        const objects = this.canvas.getObjects();
+        let allWithin = true;
+        const cw = this.canvas.width;
+        const ch = this.canvas.height;
+
+        for (const obj of objects) {
+            if (!obj.visible) continue;
+            const bound = obj.getBoundingRect(true, true);
+            if (bound.left < -5 || bound.top < -5 || (bound.left + bound.width) > cw + 5 || (bound.top + bound.height) > ch + 5) {
+                allWithin = false;
+                break;
+            }
+        }
+
+        this.isWithinBounds = allWithin;
+        if (typeof this.options.onBoundsChange === 'function') {
+            this.options.onBoundsChange(allWithin);
+        }
+    }
+
+    /* ==========================================
+     *  EXPORT ENGINE
+     * ========================================== */
+    exportPrintArtwork(format = 'png', multiplier = 3) {
+        // High resolution 300 DPI transparent export of artwork within print zone
+        return this.canvas.toDataURL({
+            format: format === 'jpg' ? 'jpeg' : 'png',
+            quality: 1.0,
+            multiplier: multiplier,
+        });
+    }
+
+    exportDesignJSON() {
+        // Save current view first
+        this.viewsData[this.activeView].json = this.canvas.toJSON(['id', 'name', 'locked', 'lockMovementX', 'lockMovementY', 'lockRotation', 'lockScalingX', 'lockScalingY']);
+
+        return {
+            generator: 'CampusDrop 2D Design Studio',
+            version: '2.0.0',
+            exported_at: new Date().toISOString(),
+            product_color: this.productColor,
+            garment_size: this.garmentSize,
+            front_canvas: this.viewsData.front.json || this.canvas.toJSON(),
+            back_canvas: this.viewsData.back.json || null,
+        };
+    }
+
+    loadDesignJSON(fullConfig) {
+        if (!fullConfig) return;
+
+        if (fullConfig.product_color) {
+            this.productColor = fullConfig.product_color;
+        }
+        if (fullConfig.garment_size) {
+            this.garmentSize = fullConfig.garment_size;
+        }
+
+        if (fullConfig.front_canvas) {
+            this.viewsData.front.json = fullConfig.front_canvas;
+        }
+        if (fullConfig.back_canvas) {
+            this.viewsData.back.json = fullConfig.back_canvas;
+        }
+
+        const targetJson = this.activeView === 'back' ? (this.viewsData.back.json || this.viewsData.front.json) : this.viewsData.front.json;
+        if (targetJson) {
+            this.isHistoryLocked = true;
+            this.canvas.loadFromJSON(targetJson, () => {
+                this.canvas.renderAll();
+                this.isHistoryLocked = false;
+                this.pushHistory();
+                this.updateLayers();
+                this.checkBounds();
+            });
+        }
+    }
+}
+

@@ -1,0 +1,104 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Customization;
+use App\Models\Product;
+use App\Models\User;
+use Tests\TestCase;
+
+class EditorWorkflowTest extends TestCase
+{
+    public function test_can_view_2d_editor_page(): void
+    {
+        $response = $this->get('/editor');
+        $response->assertStatus(200);
+        $response->assertSee('2D Design Studio');
+        $response->assertSee('fabric-canvas');
+        $response->assertSee('Obsidian Black');
+    }
+
+    public function test_can_calculate_print_cost_via_api(): void
+    {
+        $product = Product::where('is_active', true)->where('is_customizable', true)->first();
+        $this->assertNotNull($product);
+
+        $response = $this->postJson('/api/editor/calculate-cost', [
+            'product_id' => $product->id,
+            'quantity' => 100,
+            'print_method' => 'screen',
+            'print_locations' => 2,
+            'product_color' => '#0F172A',
+            'is_within_bounds' => true,
+            'estimated_dpi' => 300,
+        ]);
+
+        $response->assertStatus(200);
+        $response->assertJson([
+            'success' => true,
+        ]);
+
+        $data = $response->json();
+        $this->assertArrayHasKey('calculation', $data);
+        $this->assertArrayHasKey('warnings', $data);
+        $this->assertArrayHasKey('recommendations', $data);
+        $this->assertGreaterThan(0, $data['calculation']['total_estimated']);
+        $this->assertEquals(100, $data['calculation']['quantity']);
+    }
+
+    public function test_cost_calculation_warns_when_artwork_overflows_boundary(): void
+    {
+        $product = Product::first();
+
+        $response = $this->postJson('/api/editor/calculate-cost', [
+            'product_id' => $product->id,
+            'quantity' => 25,
+            'print_method' => 'dtf',
+            'print_locations' => 1,
+            'product_color' => '#F8FAFC',
+            'is_within_bounds' => false,
+            'estimated_dpi' => 150,
+        ]);
+
+        $response->assertStatus(200);
+        $data = $response->json();
+        $this->assertNotEmpty($data['warnings']);
+        $warningTitles = array_column($data['warnings'], 'title');
+        $this->assertTrue(in_array('Artwork Outside Printable Area', $warningTitles));
+    }
+
+    public function test_authenticated_user_can_save_and_load_customization(): void
+    {
+        $user = User::where('role', 'customer')->first();
+        $product = Product::first();
+
+        $saveResponse = $this->actingAs($user)->postJson('/editor/save', [
+            'product_id' => $product->id,
+            'title' => 'BUET RoboCarnival Official Crew Tee',
+            'product_color' => '#7C3AED',
+            'garment_size' => 'XL',
+            'current_view' => 'front',
+            'front_canvas' => json_encode(['objects' => [['type' => 'i-text', 'text' => 'BUET Robotics']]]),
+            'back_canvas' => json_encode(['objects' => []]),
+            'preview_front' => 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+        ]);
+
+        $saveResponse->assertStatus(200);
+        $saveData = $saveResponse->json();
+        $this->assertTrue($saveData['success']);
+        $this->assertArrayHasKey('customization_id', $saveData);
+
+        $customizationId = $saveData['customization_id'];
+        $customization = Customization::find($customizationId);
+        $this->assertNotNull($customization);
+        $this->assertEquals('BUET RoboCarnival Official Crew Tee', $customization->title);
+
+        // Test loading
+        $loadResponse = $this->getJson("/editor/load/{$customizationId}");
+        $loadResponse->assertStatus(200);
+        $loadData = $loadResponse->json();
+        $this->assertTrue($loadData['success']);
+        $this->assertEquals('BUET RoboCarnival Official Crew Tee', $loadData['customization']['title']);
+        $this->assertEquals('#7C3AED', $loadData['customization']['config_json']['product_color']);
+    }
+}

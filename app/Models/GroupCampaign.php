@@ -72,6 +72,16 @@ class GroupCampaign extends Model
         return $this->hasMany(GroupCampaignMember::class);
     }
 
+    public function candidates(): HasMany
+    {
+        return $this->hasMany(CampaignCandidate::class);
+    }
+
+    public function votes(): HasMany
+    {
+        return $this->hasMany(CampaignVote::class);
+    }
+
     public function quotations(): HasMany
     {
         return $this->hasMany(SupplierQuotation::class);
