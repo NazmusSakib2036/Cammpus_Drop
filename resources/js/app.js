@@ -1,0 +1,106 @@
+import './bootstrap';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Swal from 'sweetalert2';
+import Chart from 'chart.js/auto';
+import { initHero3D } from './hero-3d.js';
+import { Customizer3D } from './customizer-3d.js';
+
+gsap.registerPlugin(ScrollTrigger);
+
+// Expose globals for Blade views
+window.gsap = gsap;
+window.ScrollTrigger = ScrollTrigger;
+window.Swal = Swal;
+window.Chart = Chart;
+window.initHero3D = initHero3D;
+window.Customizer3D = Customizer3D;
+
+// Custom Toast Helper
+window.showToast = (icon, title) => {
+    Swal.fire({
+        toast: true,
+        position: 'top-end',
+        showConfirmButton: false,
+        timer: 3500,
+        timerProgressBar: true,
+        icon: icon,
+        title: title,
+        background: '#0F172A',
+        color: '#F8FAFC',
+        customClass: {
+            popup: 'border border-slate-700/60 shadow-2xl rounded-2xl',
+        }
+    });
+};
+
+// Dark / Light Theme Toggle Engine
+window.toggleTheme = () => {
+    const html = document.documentElement;
+    const isDark = html.classList.contains('dark');
+    if (isDark) {
+        html.classList.remove('dark');
+        localStorage.setItem('theme', 'light');
+    } else {
+        html.classList.add('dark');
+        localStorage.setItem('theme', 'dark');
+    }
+};
+
+// Initialize Theme on Page Load
+document.addEventListener('DOMContentLoaded', () => {
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'light') {
+        document.documentElement.classList.remove('dark');
+    } else {
+        document.documentElement.classList.add('dark');
+    }
+
+    // Hero Entry Animation if hero elements exist
+    const heroHeadline = document.getElementById('hero-headline');
+    if (heroHeadline) {
+        gsap.from('#hero-headline', {
+            opacity: 0,
+            y: 40,
+            duration: 1,
+            ease: 'power3.out',
+        });
+        gsap.from('#hero-subtext', {
+            opacity: 0,
+            y: 30,
+            duration: 1,
+            delay: 0.2,
+            ease: 'power3.out',
+        });
+        gsap.from('#hero-cta-group', {
+            opacity: 0,
+            y: 20,
+            duration: 0.8,
+            delay: 0.4,
+            ease: 'power3.out',
+        });
+    }
+
+    // Interactive 3D Card Hover Tilt Effects
+    document.querySelectorAll('.card-tilt').forEach((card) => {
+        card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+            const rotateX = ((y - centerY) / centerY) * -7;
+            const rotateY = ((x - centerX) / centerX) * 7;
+            card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`;
+        });
+
+        card.addEventListener('mouseleave', () => {
+            card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+        });
+    });
+
+    // Auto-init hero 3D canvas if present
+    if (document.getElementById('hero-3d-canvas')) {
+        initHero3D('hero-3d-canvas');
+    }
+});

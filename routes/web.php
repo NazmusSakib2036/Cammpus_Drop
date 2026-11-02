@@ -1,0 +1,109 @@
+<?php
+
+use App\Http\Controllers\AiStudioController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ClubController;
+use App\Http\Controllers\CommunityDesignController;
+use App\Http\Controllers\CustomizerController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\OrderController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\SupplierController;
+use Illuminate\Support\Facades\Route;
+
+// 1. Public & Marketing Pages
+Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/about', [HomeController::class, 'about'])->name('about');
+Route::get('/contact', [HomeController::class, 'contact'])->name('contact');
+Route::get('/terms', [HomeController::class, 'terms'])->name('terms');
+Route::get('/privacy', [HomeController::class, 'privacy'])->name('privacy');
+Route::get('/faq', [HomeController::class, 'faq'])->name('faq');
+
+// 2. Authentication & Demo Roles
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+Route::post('/register', [AuthController::class, 'register'])->name('register.post');
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+Route::get('/demo/login-as/{role}', [AuthController::class, 'quickLoginAs'])->name('demo.switch-role');
+
+// 3. Products Catalog & Sizing/Pricing API
+Route::get('/products', [ProductController::class, 'index'])->name('products.index');
+Route::get('/products/{product:slug}', [ProductController::class, 'show'])->name('products.show');
+Route::post('/api/products/recommend-size', [ProductController::class, 'recommendSize'])->name('api.products.recommend-size');
+Route::post('/api/products/estimate-price', [ProductController::class, 'estimatePrice'])->name('api.products.estimate-price');
+
+// 4. 3D Product Customizer Studio
+Route::get('/customizer', [CustomizerController::class, 'index'])->name('customizer.studio');
+Route::post('/customizer/save', [CustomizerController::class, 'save'])->name('customizer.save');
+
+// 5. AI Design Studio
+Route::get('/ai-studio', [AiStudioController::class, 'index'])->name('ai-studio.index');
+Route::post('/api/ai-studio/generate', [AiStudioController::class, 'generate'])->name('api.ai-studio.generate');
+Route::post('/api/ai-studio/advice', [AiStudioController::class, 'getAdvice'])->name('api.ai-studio.advice');
+Route::post('/api/ai-studio/club-package', [AiStudioController::class, 'generateClubPackage'])->name('api.ai-studio.club-package');
+Route::post('/api/ai-studio/publish', [AiStudioController::class, 'publishAsDesign'])->name('api.ai-studio.publish');
+
+// 6. Community Designs
+Route::get('/designs', [CommunityDesignController::class, 'index'])->name('designs.index');
+Route::get('/designs/{slug}', [CommunityDesignController::class, 'show'])->name('designs.show');
+Route::post('/designs/{design}/vote', [ClubController::class, 'vote'])->name('designs.vote');
+Route::post('/designs/{design}/comment', [ClubController::class, 'addComment'])->name('designs.comment');
+
+// 7. Group & Bulk Order Campaigns
+use App\Http\Controllers\GroupCampaignController;
+Route::get('/campaigns', [GroupCampaignController::class, 'index'])->name('campaigns.index');
+Route::get('/campaigns/create', [GroupCampaignController::class, 'create'])->name('campaigns.create')->middleware('auth');
+Route::post('/campaigns', [GroupCampaignController::class, 'store'])->name('campaigns.store')->middleware('auth');
+Route::get('/campaigns/{slug}', [GroupCampaignController::class, 'show'])->name('campaigns.show');
+Route::post('/campaigns/{slug}/join', [GroupCampaignController::class, 'join'])->name('campaigns.join');
+
+// 8. Clubs Directory & Workspace
+Route::get('/clubs', [ClubController::class, 'index'])->name('clubs.index');
+Route::get('/clubs/{slug}', [ClubController::class, 'show'])->name('clubs.show');
+Route::get('/clubs/{slug}/workspace', [ClubController::class, 'workspace'])->name('clubs.workspace')->middleware('auth');
+Route::get('/event-merchandise-planner', [ClubController::class, 'eventPlanner'])->name('clubs.event-planner');
+
+// 9. Suppliers Directory & Quotations
+Route::get('/suppliers', [SupplierController::class, 'index'])->name('suppliers.index');
+Route::get('/suppliers/{slug}', [SupplierController::class, 'show'])->name('suppliers.show');
+
+// 10. Orders, Checkout, Payment Gateway & Tracking
+Route::get('/checkout', [OrderController::class, 'checkout'])->name('checkout');
+Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
+Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show')->middleware('auth');
+Route::get('/orders/{order}/invoice', [OrderController::class, 'invoice'])->name('orders.invoice')->middleware('auth');
+Route::get('/checkout/gateway/{order}', [OrderController::class, 'gateway'])->name('checkout.gateway');
+Route::post('/checkout/gateway/{order}/callback', [OrderController::class, 'gatewayCallback'])->name('checkout.gateway.callback');
+Route::get('/verify-order/{number}', [OrderController::class, 'verifyQr'])->name('orders.verify');
+
+// 11. Dashboards & Role Portals
+Route::middleware('auth')->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // Customer
+    Route::get('/customer/dashboard', [DashboardController::class, 'customerDashboard'])->name('customer.dashboard');
+    Route::get('/customer/customizations', [DashboardController::class, 'customerCustomizations'])->name('dashboard.customizations');
+    Route::get('/customer/orders', [DashboardController::class, 'customerOrders'])->name('dashboard.orders');
+
+    // Club Representative
+    Route::get('/club/dashboard', [DashboardController::class, 'clubDashboard'])->name('club.dashboard');
+
+    // Supplier Portal
+    Route::middleware('role:supplier,admin,super_admin')->prefix('supplier-portal')->name('supplier.')->group(function () {
+        Route::get('/', [SupplierController::class, 'dashboard'])->name('portal');
+        Route::post('/quotations', [SupplierController::class, 'submitQuotation'])->name('submit-quotation');
+        Route::post('/orders/{order}/status', [SupplierController::class, 'updateProductionStatus'])->name('update-order-status');
+    });
+
+    // Admin Portal
+    Route::middleware('role:admin,super_admin')->prefix('admin-panel')->name('admin.')->group(function () {
+        Route::get('/dashboard', [DashboardController::class, 'adminDashboard'])->name('dashboard');
+        Route::post('/suppliers/{supplier}/verify', [DashboardController::class, 'verifySupplier'])->name('verify-supplier');
+        Route::get('/products', [DashboardController::class, 'adminProducts'])->name('products');
+        Route::get('/users', [DashboardController::class, 'adminUsers'])->name('users');
+        Route::get('/coupons', [DashboardController::class, 'adminCoupons'])->name('coupons');
+        Route::post('/coupons', [DashboardController::class, 'storeCoupon'])->name('store-coupon');
+    });
+});
