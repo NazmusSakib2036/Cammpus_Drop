@@ -20,13 +20,12 @@ Route::get('/terms', [HomeController::class, 'terms'])->name('terms');
 Route::get('/privacy', [HomeController::class, 'privacy'])->name('privacy');
 Route::get('/faq', [HomeController::class, 'faq'])->name('faq');
 
-// 2. Authentication & Demo Roles
+// 2. Authentication
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
 Route::post('/register', [AuthController::class, 'register'])->name('register.post');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-Route::get('/demo/login-as/{role}', [AuthController::class, 'quickLoginAs'])->name('demo.switch-role');
 
 // 3. Products Catalog & Sizing/Pricing API
 Route::get('/products', [ProductController::class, 'index'])->name('products.index');

@@ -1,4 +1,4 @@
-<header class="sticky top-[33px] z-40 bg-slate-950/80 backdrop-blur-xl border-b border-slate-800/80 transition-colors">
+<header class="sticky top-0 z-40 bg-slate-950/80 backdrop-blur-xl border-b border-slate-800/80 transition-colors">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between h-16">
             <!-- Brand Logo -->

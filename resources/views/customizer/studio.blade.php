@@ -26,7 +26,7 @@
                 </button>
             </div>
 
-            <!-- Undo / Redo / Reset -->
+            <!-- Undo / Redo / Reset Camera -->
             <div class="pointer-events-auto flex items-center gap-1.5 p-1.5 rounded-2xl glass-panel shadow-xl">
                 <button type="button" @click="undo()" title="Undo" class="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
@@ -44,7 +44,7 @@
         <div id="customizer-3d-viewport" class="w-full h-full cursor-grab active:cursor-grabbing flex items-center justify-center relative">
             <div class="text-center text-xs text-slate-500 space-y-2 pointer-events-none">
                 <div class="w-8 h-8 mx-auto border-2 border-violet-500 border-t-transparent rounded-full animate-spin"></div>
-                <div>Loading 3D Canvas Studio...</div>
+                <div>Loading Interactive 3D Canvas...</div>
             </div>
         </div>
 
@@ -52,22 +52,22 @@
         <div class="absolute bottom-4 left-4 z-20 pointer-events-none">
             <div class="glass-panel px-3.5 py-1.5 rounded-xl text-xs text-slate-400 backdrop-blur-md shadow-lg flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                <span>Active Model: <strong class="text-white capitalize" x-text="productType">Hoodie</strong></span>
+                <span>Model: <strong class="text-white capitalize" x-text="productType">Hoodie</strong></span>
                 <span class="text-slate-600">|</span>
-                <span>Scroll to Zoom &bull; Drag to Rotate 360°</span>
+                <span>Drag to Rotate 360° &bull; Scroll to Zoom</span>
             </div>
         </div>
     </div>
 
     <!-- RIGHT: CUSTOMIZATION CONTROL PANEL -->
-    <div class="w-full lg:w-[460px] xl:w-[500px] flex flex-col bg-slate-900/90 border-l border-slate-800 overflow-y-auto max-h-[85vh] lg:max-h-[calc(100vh-140px)] p-6 space-y-6">
+    <div class="w-full lg:w-[480px] xl:w-[520px] flex flex-col bg-slate-900/90 border-l border-slate-800 overflow-y-auto max-h-[85vh] lg:max-h-[calc(100vh-140px)] p-6 space-y-6">
         
         <!-- Header & Product Switcher -->
         <div class="space-y-3 pb-4 border-b border-slate-800">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold uppercase tracking-wider text-violet-400">Interactive Studio</span>
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-500/20 text-violet-300">
-                    Real-Time 3D
+                    Real-Time 3D Engine
                 </span>
             </div>
             
@@ -80,6 +80,104 @@
                     <option value="cap">Heritage 6-Panel Structured Snapback</option>
                     <option value="tote">Campus Minimalist Heavy Canvas Tote (16 oz)</option>
                 </select>
+            </div>
+        </div>
+
+        <!-- 🎨 READY THEME DESIGNS (1-CLICK PRESETS) -->
+        <div class="space-y-3 pb-4 border-b border-slate-800">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-1.5">
+                    <span class="text-xs font-bold text-white">🎨 Ready Theme Designs</span>
+                    <span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">1-Click Apply</span>
+                </div>
+                <span class="text-[11px] text-slate-400" x-text="activeThemeName">Select Theme</span>
+            </div>
+
+            <!-- Ready Themes Cards Grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <!-- Theme 1: Cyber Mecha -->
+                <button type="button" @click="applyTheme('cyber_mecha')" 
+                    :class="selectedThemeKey === 'cyber_mecha' ? 'border-cyan-400 bg-cyan-950/40 shadow-lg shadow-cyan-500/20 ring-1 ring-cyan-400' : 'border-slate-800 bg-slate-950/80 hover:border-slate-700 hover:bg-slate-800/60'"
+                    class="p-2.5 rounded-xl border text-left transition flex flex-col justify-between group">
+                    <div class="flex items-center justify-between w-full mb-1">
+                        <span class="w-3.5 h-3.5 rounded-full bg-[#0F172A] border border-cyan-400"></span>
+                        <span class="text-[10px] font-mono text-cyan-400 font-bold">BUET</span>
+                    </div>
+                    <div>
+                        <div class="text-xs font-bold text-white group-hover:text-cyan-300 transition">Cyber Mecha</div>
+                        <div class="text-[10px] text-slate-400 truncate">Robotics // 2026</div>
+                    </div>
+                </button>
+
+                <!-- Theme 2: DU 1921 Varsity -->
+                <button type="button" @click="applyTheme('du_varsity')" 
+                    :class="selectedThemeKey === 'du_varsity' ? 'border-rose-400 bg-rose-950/40 shadow-lg shadow-rose-500/20 ring-1 ring-rose-400' : 'border-slate-800 bg-slate-950/80 hover:border-slate-700 hover:bg-slate-800/60'"
+                    class="p-2.5 rounded-xl border text-left transition flex flex-col justify-between group">
+                    <div class="flex items-center justify-between w-full mb-1">
+                        <span class="w-3.5 h-3.5 rounded-full bg-[#881337] border border-rose-300"></span>
+                        <span class="text-[10px] font-mono text-rose-300 font-bold">DU</span>
+                    </div>
+                    <div>
+                        <div class="text-xs font-bold text-white group-hover:text-rose-300 transition">DU Heritage</div>
+                        <div class="text-[10px] text-slate-400 truncate">Varsity // 1921</div>
+                    </div>
+                </button>
+
+                <!-- Theme 3: NSU CyberFest -->
+                <button type="button" @click="applyTheme('nsu_cyberfest')" 
+                    :class="selectedThemeKey === 'nsu_cyberfest' ? 'border-purple-400 bg-purple-950/40 shadow-lg shadow-purple-500/20 ring-1 ring-purple-400' : 'border-slate-800 bg-slate-950/80 hover:border-slate-700 hover:bg-slate-800/60'"
+                    class="p-2.5 rounded-xl border text-left transition flex flex-col justify-between group">
+                    <div class="flex items-center justify-between w-full mb-1">
+                        <span class="w-3.5 h-3.5 rounded-full bg-[#1E1B4B] border border-purple-400"></span>
+                        <span class="text-[10px] font-mono text-purple-400 font-bold">NSU</span>
+                    </div>
+                    <div>
+                        <div class="text-xs font-bold text-white group-hover:text-purple-300 transition">NSU CyberFest</div>
+                        <div class="text-[10px] text-slate-400 truncate">ACM // Hackathon</div>
+                    </div>
+                </button>
+
+                <!-- Theme 4: Apex Esports -->
+                <button type="button" @click="applyTheme('apex_esports')" 
+                    :class="selectedThemeKey === 'apex_esports' ? 'border-amber-400 bg-amber-950/40 shadow-lg shadow-amber-500/20 ring-1 ring-amber-400' : 'border-slate-800 bg-slate-950/80 hover:border-slate-700 hover:bg-slate-800/60'"
+                    class="p-2.5 rounded-xl border text-left transition flex flex-col justify-between group">
+                    <div class="flex items-center justify-between w-full mb-1">
+                        <span class="w-3.5 h-3.5 rounded-full bg-[#172033] border border-amber-400"></span>
+                        <span class="text-[10px] font-mono text-amber-400 font-bold">PRO</span>
+                    </div>
+                    <div>
+                        <div class="text-xs font-bold text-white group-hover:text-amber-300 transition">Apex Esports</div>
+                        <div class="text-[10px] text-slate-400 truncate">Gaming // Crest</div>
+                    </div>
+                </button>
+
+                <!-- Theme 5: Urban Minimal -->
+                <button type="button" @click="applyTheme('urban_minimal')" 
+                    :class="selectedThemeKey === 'urban_minimal' ? 'border-slate-200 bg-slate-800/80 shadow-lg shadow-slate-500/20 ring-1 ring-slate-200' : 'border-slate-800 bg-slate-950/80 hover:border-slate-700 hover:bg-slate-800/60'"
+                    class="p-2.5 rounded-xl border text-left transition flex flex-col justify-between group">
+                    <div class="flex items-center justify-between w-full mb-1">
+                        <span class="w-3.5 h-3.5 rounded-full bg-[#F8FAFC] border border-slate-400"></span>
+                        <span class="text-[10px] font-mono text-slate-300 font-bold">URBAN</span>
+                    </div>
+                    <div>
+                        <div class="text-xs font-bold text-white group-hover:text-slate-200 transition">AeroDrop Minimal</div>
+                        <div class="text-[10px] text-slate-400 truncate">Studio // Barcode</div>
+                    </div>
+                </button>
+
+                <!-- Theme 6: CSE Matrix -->
+                <button type="button" @click="applyTheme('cse_matrix')" 
+                    :class="selectedThemeKey === 'cse_matrix' ? 'border-emerald-400 bg-emerald-950/40 shadow-lg shadow-emerald-500/20 ring-1 ring-emerald-400' : 'border-slate-800 bg-slate-950/80 hover:border-slate-700 hover:bg-slate-800/60'"
+                    class="p-2.5 rounded-xl border text-left transition flex flex-col justify-between group">
+                    <div class="flex items-center justify-between w-full mb-1">
+                        <span class="w-3.5 h-3.5 rounded-full bg-[#064E3B] border border-emerald-400"></span>
+                        <span class="text-[10px] font-mono text-emerald-400 font-bold">CSE</span>
+                    </div>
+                    <div>
+                        <div class="text-xs font-bold text-white group-hover:text-emerald-300 transition">CSE Matrix</div>
+                        <div class="text-[10px] text-slate-400 truncate">Chip // Binary</div>
+                    </div>
+                </button>
             </div>
         </div>
 
@@ -140,28 +238,73 @@
                         <span>Choose PNG / SVG / JPG</span>
                     </label>
                     <a href="{{ route('ai-studio.index') }}" title="Generate with AI Studio" class="p-2.5 rounded-xl bg-violet-600/20 hover:bg-violet-600 border border-violet-500/40 text-violet-300 hover:text-white transition">
-                        ✨ AI
+                        ✨ AI Studio
                     </a>
+                </div>
+
+                <!-- Active Artwork Preview & Remove Button -->
+                <div x-show="hasArtwork" class="mt-2.5 p-2 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <img :src="artworkPreviewUrl" alt="Artwork Preview" class="w-10 h-10 object-contain rounded-lg bg-slate-900 border border-slate-700 p-0.5">
+                        <div>
+                            <div class="text-xs font-semibold text-white">Active Graphic Applied</div>
+                            <div class="text-[10px] text-slate-400">Positioned on <span class="capitalize font-bold text-violet-400" x-text="activeSide">front</span></div>
+                        </div>
+                    </div>
+                    <button type="button" @click="clearArtwork()" class="px-2.5 py-1 text-[11px] font-semibold text-rose-400 hover:text-white hover:bg-rose-950/60 rounded-lg border border-rose-900/60 transition">
+                        Remove
+                    </button>
                 </div>
             </div>
 
             <!-- Add Custom Typography -->
             <div class="space-y-2">
-                <label class="block text-xs font-semibold text-slate-400">Custom Typography / Name</label>
+                <div class="flex items-center justify-between">
+                    <label class="block text-xs font-semibold text-slate-400">Custom Typography / Name</label>
+                    <button type="button" x-show="customText.length > 0" @click="clearText()" class="text-[11px] text-slate-500 hover:text-rose-400 transition">
+                        Clear Text
+                    </button>
+                </div>
                 <input type="text" x-model="customText" @input="updateText()" placeholder="e.g. BUET ROBOTICS // 2026" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:border-violet-500 focus:outline-none">
                 
                 <div class="grid grid-cols-2 gap-2 pt-1">
                     <div>
                         <label class="block text-[11px] text-slate-500 mb-1">Font Family</label>
                         <select x-model="fontFamily" @change="updateFont()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
-                            <option value="sans-serif">Modern Sans</option>
-                            <option value="monospace">Cyber Monospace</option>
-                            <option value="serif">Heritage Serif</option>
+                            <option value="'Space Grotesk', sans-serif">Space Grotesk (Tech)</option>
+                            <option value="'Plus Jakarta Sans', sans-serif">Jakarta Sans (Clean)</option>
+                            <option value="'Courier New', monospace">Cyber Monospace</option>
+                            <option value="'Times New Roman', serif">Collegiate Varsity</option>
+                            <option value="Impact, 'Arial Black', sans-serif">Streetwear Impact</option>
                         </select>
                     </div>
                     <div>
                         <label class="block text-[11px] text-slate-500 mb-1">Text Color</label>
-                        <input type="color" x-model="textColor" @change="updateTextColor()" class="w-full h-8 rounded-lg bg-slate-950 border border-slate-700 cursor-pointer">
+                        <div class="flex items-center gap-2">
+                            <input type="color" x-model="textColor" @input="updateTextColor()" class="w-8 h-8 rounded-lg bg-slate-950 border border-slate-700 cursor-pointer">
+                            <span class="text-xs font-mono text-slate-400 uppercase" x-text="textColor">#FFFFFF</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Text Placement & Size Option -->
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <div>
+                        <label class="block text-[11px] text-slate-500 mb-1">Text Position</label>
+                        <select x-model="textPosition" @change="updateTextPosition()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+                            <option value="below">Below Graphic</option>
+                            <option value="above">Above Graphic</option>
+                            <option value="center">Chest Center</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-500 mb-1">Font Size</label>
+                        <select x-model="fontSize" @change="updateFontSize()" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+                            <option value="56">Small (56px)</option>
+                            <option value="72">Medium (72px)</option>
+                            <option value="88">Large (88px)</option>
+                            <option value="104">X-Large (104px)</option>
+                        </select>
                     </div>
                 </div>
             </div>
@@ -170,18 +313,18 @@
             <div class="space-y-3 pt-2">
                 <div>
                     <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
-                        <span>Artwork Scale</span>
+                        <span>Graphic & Text Scale</span>
                         <span x-text="artworkScale + 'x'">0.65x</span>
                     </div>
-                    <input type="range" min="0.2" max="1.0" step="0.05" x-model="artworkScale" @input="updateScale()" class="w-full accent-violet-500">
+                    <input type="range" min="0.25" max="0.95" step="0.05" x-model="artworkScale" @input="updateScale()" class="w-full accent-violet-500 cursor-pointer">
                 </div>
 
                 <div>
                     <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
                         <span>Vertical Position (Y)</span>
-                        <span x-text="artworkY">0.1</span>
+                        <span x-text="artworkY">0.05</span>
                     </div>
-                    <input type="range" min="-0.3" max="0.3" step="0.02" x-model="artworkY" @input="updateY()" class="w-full accent-violet-500">
+                    <input type="range" min="-0.25" max="0.25" step="0.02" x-model="artworkY" @input="updateY()" class="w-full accent-violet-500 cursor-pointer">
                 </div>
             </div>
         </div>
@@ -221,17 +364,28 @@ function customizerApp() {
         view: 'front',
         activeSide: 'front',
         customText: '',
-        fontFamily: 'sans-serif',
+        fontFamily: "'Space Grotesk', sans-serif",
+        fontSize: '72',
         textColor: '#FFFFFF',
+        textPosition: 'below',
         artworkScale: 0.65,
-        artworkY: 0.1,
+        artworkY: 0.05,
         designTitle: '{{ $importedTitle ?? "My Campus Custom Design" }}',
+        selectedThemeKey: '',
+        activeThemeName: 'Custom Mode',
+        hasArtwork: false,
+        artworkPreviewUrl: '',
         saving: false,
         engine: null,
 
         init() {
-            this.$nextTick(() => {
-                // Initialize 3D Engine
+            const startEngine = () => {
+                if (typeof window.Customizer3D === 'undefined') {
+                    setTimeout(startEngine, 40);
+                    return;
+                }
+                if (this.engine) return;
+
                 this.engine = new window.Customizer3D('customizer-3d-viewport', {
                     productType: this.productType,
                     defaultColor: this.currentColor,
@@ -239,75 +393,180 @@ function customizerApp() {
 
                 // Auto-load imported artwork from AI Studio or Design record
                 @if(!empty($importedArtwork))
+                    this.hasArtwork = true;
+                    this.artworkPreviewUrl = '{{ $importedArtwork }}';
                     this.engine.setArtwork('{{ $importedArtwork }}', 'front');
                 @elseif(!empty($preloadedDesign) && !empty($preloadedDesign->print_file_url))
+                    this.hasArtwork = true;
+                    this.artworkPreviewUrl = '{{ $preloadedDesign->print_file_url }}';
                     this.engine.setArtwork('{{ $preloadedDesign->print_file_url }}', 'front');
+                @else
+                    // Default to Cyber Mecha ready preset so user immediately sees a high-end 3D garment
+                    this.applyTheme('cyber_mecha');
                 @endif
+            };
+
+            this.$nextTick(() => {
+                startEngine();
             });
         },
 
         switchProductType() {
+            if (!this.engine) return;
             this.engine.buildModel(this.productType);
             this.engine.setProductColor(this.currentColor);
         },
 
         setColor(hex) {
             this.currentColor = hex;
-            this.engine.setProductColor(hex);
+            if (this.engine) this.engine.setProductColor(hex);
         },
 
         setFinish(finish) {
             this.fabricFinish = finish;
-            this.engine.setMaterialFinish(finish);
+            if (this.engine) this.engine.setMaterialFinish(finish);
         },
 
         setView(v) {
             this.view = v;
-            this.engine.setView(v);
+            if (this.engine) this.engine.setView(v);
         },
 
         setSide(s) {
             this.activeSide = s;
             this.view = s;
-            this.engine.setView(s);
+            if (this.engine) {
+                this.engine.setView(s);
+                const layer = this.engine.layers[s];
+                if (layer) {
+                    this.customText = layer.text || '';
+                    this.textColor = layer.textColor || '#FFFFFF';
+                    this.fontFamily = layer.fontFamily || "'Space Grotesk', sans-serif";
+                    this.fontSize = (layer.fontSize || 72).toString();
+                    this.textPosition = layer.textPosition || 'below';
+                    this.artworkScale = layer.scale || 0.65;
+                    this.artworkY = layer.y || 0.05;
+                    this.hasArtwork = !!layer.image;
+                    this.artworkPreviewUrl = layer.image?.src || '';
+                }
+            }
+        },
+
+        applyTheme(themeKey) {
+            this.selectedThemeKey = themeKey;
+            const themes = window.READY_THEMES;
+            if (!themes || !themes[themeKey]) return;
+
+            const theme = themes[themeKey];
+            this.activeThemeName = theme.name;
+            this.designTitle = theme.name + ' Edition';
+            this.currentColor = theme.color;
+            this.customText = theme.defaultText;
+            this.textColor = theme.textColor;
+            this.fontFamily = theme.fontFamily;
+            this.fontSize = theme.fontSize.toString();
+            this.textPosition = theme.textPosition;
+            this.artworkScale = theme.scale;
+            this.artworkY = theme.y;
+            this.hasArtwork = true;
+            this.artworkPreviewUrl = theme.graphicSvg;
+
+            if (this.engine) {
+                this.engine.applyTheme(themeKey, this.activeSide);
+            }
+
+            if (typeof window.showToast === 'function') {
+                window.showToast('success', 'Applied Theme: ' + theme.name);
+            }
         },
 
         uploadImage(e) {
             const file = e.target.files[0];
             if (!file) return;
+
             const reader = new FileReader();
             reader.onload = (event) => {
-                this.engine.setArtwork(event.target.result, this.activeSide);
+                const dataUrl = event.target.result;
+                this.hasArtwork = true;
+                this.artworkPreviewUrl = dataUrl;
+                this.selectedThemeKey = '';
+                this.activeThemeName = 'Custom Upload';
+
+                if (this.engine) {
+                    this.engine.setArtwork(dataUrl, this.activeSide);
+                }
+
+                if (typeof window.showToast === 'function') {
+                    window.showToast('success', 'Custom graphic applied to 3D garment!');
+                }
             };
             reader.readAsDataURL(file);
         },
 
+        clearArtwork() {
+            this.hasArtwork = false;
+            this.artworkPreviewUrl = '';
+            this.selectedThemeKey = '';
+            if (this.engine) {
+                this.engine.clearArtwork(this.activeSide);
+            }
+        },
+
         updateText() {
-            this.engine.setText(this.customText, this.activeSide);
+            if (this.engine) {
+                this.engine.setText(this.customText, this.activeSide);
+            }
+        },
+
+        clearText() {
+            this.customText = '';
+            if (this.engine) {
+                this.engine.clearText(this.activeSide);
+            }
         },
 
         updateFont() {
-            this.engine.setFontFamily(this.fontFamily, this.activeSide);
+            if (this.engine) {
+                this.engine.setFontFamily(this.fontFamily, this.activeSide);
+            }
+        },
+
+        updateFontSize() {
+            if (this.engine) {
+                this.engine.setFontSize(this.fontSize, this.activeSide);
+            }
         },
 
         updateTextColor() {
-            this.engine.setTextColor(this.textColor, this.activeSide);
+            if (this.engine) {
+                this.engine.setTextColor(this.textColor, this.activeSide);
+            }
+        },
+
+        updateTextPosition() {
+            if (this.engine) {
+                this.engine.setTextPosition(this.textPosition, this.activeSide);
+            }
         },
 
         updateScale() {
-            this.engine.setArtworkScale(this.artworkScale, this.activeSide);
+            if (this.engine) {
+                this.engine.setArtworkScale(this.artworkScale, this.activeSide);
+            }
         },
 
         updateY() {
-            this.engine.setArtworkY(this.artworkY, this.activeSide);
+            if (this.engine) {
+                this.engine.setArtworkY(this.artworkY, this.activeSide);
+            }
         },
 
         undo() {
-            this.engine.undo();
+            if (this.engine) this.engine.undo();
         },
 
         redo() {
-            this.engine.redo();
+            if (this.engine) this.engine.redo();
         },
 
         resetCamera() {
@@ -315,6 +574,7 @@ function customizerApp() {
         },
 
         async saveCustomization() {
+            if (!this.engine) return;
             this.saving = true;
             const exportData = this.engine.getExportData();
 
@@ -351,7 +611,7 @@ function customizerApp() {
         },
 
         async proceedToOrder() {
-            // First save design, then redirect to checkout
+            if (!this.engine) return;
             this.saving = true;
             const exportData = this.engine.getExportData();
 
@@ -386,4 +646,3 @@ function customizerApp() {
 </script>
 @endpush
 @endsection
-

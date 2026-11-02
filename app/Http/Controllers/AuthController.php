@@ -95,32 +95,5 @@ class AuthController extends Controller
 
         return redirect()->route('home')->with('info', 'You have been logged out.');
     }
-
-    /**
-     * Demo role switcher for testing and evaluator convenience.
-     */
-    public function quickLoginAs($role)
-    {
-        $validRoles = [
-            'super_admin' => 'admin@campusdrop.com',
-            'admin' => 'moderator@campusdrop.com',
-            'club_rep' => 'club@campusdrop.com',
-            'designer' => 'designer@campusdrop.com',
-            'supplier' => 'supplier@campusdrop.com',
-            'customer' => 'student@campusdrop.com',
-        ];
-
-        if (!isset($validRoles[$role])) {
-            return redirect()->back()->with('error', 'Invalid role requested.');
-        }
-
-        $user = User::where('email', $validRoles[$role])->first();
-        if ($user) {
-            Auth::login($user);
-            return redirect()->route('dashboard')->with('success', "Switched role to: {$user->name} ({$role})");
-        }
-
-        return redirect()->back()->with('error', 'Demo user not found.');
-    }
 }
 

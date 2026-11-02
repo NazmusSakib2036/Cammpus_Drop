@@ -22,9 +22,6 @@
 </head>
 <body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-violet-600 selection:text-white relative overflow-x-hidden" x-data="{ mobileOpen: false }">
 
-    <!-- Evaluator / Developer Demo Role Bar -->
-    @include('partials.demo-bar')
-
     <!-- Navigation Header -->
     @include('partials.navbar')
 

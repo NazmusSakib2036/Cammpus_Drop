@@ -23,30 +23,6 @@
             </p>
         </div>
 
-        <!-- 1-Click Role Logins for Evaluation -->
-        <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800">
-            <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2 text-center">
-                ⚡ 1-Click Test Accounts:
-            </div>
-            <div class="grid grid-cols-3 gap-1.5 text-[11px] font-semibold text-center">
-                <a href="{{ route('demo.switch-role', 'super_admin') }}" class="p-1.5 rounded-lg bg-violet-950/60 hover:bg-violet-900 border border-violet-800/60 text-violet-300">
-                    👑 Admin
-                </a>
-                <a href="{{ route('demo.switch-role', 'club_rep') }}" class="p-1.5 rounded-lg bg-indigo-950/60 hover:bg-indigo-900 border border-indigo-800/60 text-indigo-300">
-                    🎓 Club Rep
-                </a>
-                <a href="{{ route('demo.switch-role', 'supplier') }}" class="p-1.5 rounded-lg bg-cyan-950/60 hover:bg-cyan-900 border border-cyan-800/60 text-cyan-300">
-                    🏭 Supplier
-                </a>
-                <a href="{{ route('demo.switch-role', 'designer') }}" class="p-1.5 rounded-lg bg-pink-950/60 hover:bg-pink-900 border border-pink-800/60 text-pink-300">
-                    🎨 Designer
-                </a>
-                <a href="{{ route('demo.switch-role', 'customer') }}" class="p-1.5 rounded-lg bg-emerald-950/60 hover:bg-emerald-900 border border-emerald-800/60 text-emerald-300 col-span-2">
-                    🎒 Student (Customer)
-                </a>
-            </div>
-        </div>
-
         <form class="mt-6 space-y-4" action="{{ route('login.post') }}" method="POST">
             @csrf
 
