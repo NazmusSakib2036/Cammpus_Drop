@@ -120,3 +120,4 @@ function plannerApp() {
 </script>
 @endpush
 @endsection
+

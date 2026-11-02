@@ -225,3 +225,4 @@ class DashboardController extends Controller
         return back()->with('success', 'Coupon code generated and active!');
     }
 }
+

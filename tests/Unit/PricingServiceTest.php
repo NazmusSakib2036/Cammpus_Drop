@@ -48,3 +48,4 @@ class PricingServiceTest extends TestCase
         $this->assertGreaterThan($singlePrint['final_per_unit_price'], $dualPrint['final_per_unit_price']);
     }
 }
+

@@ -128,3 +128,4 @@ function designDetailApp() {
 </script>
 @endpush
 @endsection
+

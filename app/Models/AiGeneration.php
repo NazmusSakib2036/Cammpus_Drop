@@ -47,3 +47,4 @@ class AiGeneration extends Model
         return $this->hasMany(AiGenerationLog::class);
     }
 }
+

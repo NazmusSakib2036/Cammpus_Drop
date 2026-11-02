@@ -78,3 +78,4 @@ class Product extends Model
         return $this->reviews()->where('is_approved', true)->count();
     }
 }
+

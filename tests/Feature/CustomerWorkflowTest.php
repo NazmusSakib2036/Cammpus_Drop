@@ -106,3 +106,4 @@ class CustomerWorkflowTest extends TestCase
         $invoiceResponse->assertSee($order->order_number);
     }
 }
+

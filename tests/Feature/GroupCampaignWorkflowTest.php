@@ -42,3 +42,4 @@ class GroupCampaignWorkflowTest extends TestCase
         $this->assertEquals($initialQuantity + 3, $campaign->current_quantity);
     }
 }
+

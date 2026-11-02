@@ -27,3 +27,4 @@ class SizeRecommendationServiceTest extends TestCase
         $this->assertEquals('M', $oversizedResult['recommended_size']);
     }
 }
+

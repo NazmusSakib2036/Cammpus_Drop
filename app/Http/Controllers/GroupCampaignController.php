@@ -169,3 +169,4 @@ class GroupCampaignController extends Controller
             ->with('success', "You have successfully joined {$campaign->title}! Quantity updated.");
     }
 }
+

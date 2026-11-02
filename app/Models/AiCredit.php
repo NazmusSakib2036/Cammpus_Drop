@@ -22,3 +22,4 @@ class AiCredit extends Model
         return $this->belongsTo(User::class);
     }
 }
+

@@ -123,3 +123,4 @@ class AuthController extends Controller
         return redirect()->back()->with('error', 'Demo user not found.');
     }
 }
+

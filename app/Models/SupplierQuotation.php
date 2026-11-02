@@ -45,3 +45,4 @@ class SupplierQuotation extends Model
         return $this->belongsTo(GroupCampaign::class, 'group_campaign_id');
     }
 }
+

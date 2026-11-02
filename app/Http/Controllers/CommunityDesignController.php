@@ -57,3 +57,4 @@ class CommunityDesignController extends Controller
         return view('designs.show', compact('design', 'relatedDesigns'));
     }
 }
+

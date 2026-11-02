@@ -226,3 +226,4 @@ class OrderController extends Controller
         return view('orders.verify', compact('order'));
     }
 }
+

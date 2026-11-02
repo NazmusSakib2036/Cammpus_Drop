@@ -150,3 +150,4 @@ class SupplierController extends Controller
         return back()->with('success', 'Production milestone updated successfully!');
     }
 }
+

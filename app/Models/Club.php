@@ -48,3 +48,4 @@ class Club extends Model
         return $this->hasMany(GroupCampaign::class);
     }
 }
+

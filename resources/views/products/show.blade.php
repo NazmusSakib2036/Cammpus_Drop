@@ -266,3 +266,4 @@ function productDetailApp() {
 </script>
 @endpush
 @endsection
+

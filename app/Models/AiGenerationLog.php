@@ -34,3 +34,4 @@ class AiGenerationLog extends Model
         return $this->belongsTo(AiGeneration::class, 'ai_generation_id');
     }
 }
+

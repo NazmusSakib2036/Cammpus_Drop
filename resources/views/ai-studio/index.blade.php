@@ -425,3 +425,4 @@ function aiStudioApp() {
 </script>
 @endpush
 @endsection
+

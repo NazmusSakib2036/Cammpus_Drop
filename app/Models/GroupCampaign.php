@@ -100,3 +100,4 @@ class GroupCampaign extends Model
         return $this->deadline->isPast();
     }
 }
+

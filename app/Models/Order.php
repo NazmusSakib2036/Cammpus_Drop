@@ -106,3 +106,4 @@ class Order extends Model
         };
     }
 }
+

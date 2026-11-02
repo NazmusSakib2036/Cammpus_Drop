@@ -83,3 +83,4 @@ class Design extends Model
         return $this->votes()->where('vote_type', 'down')->count();
     }
 }
+

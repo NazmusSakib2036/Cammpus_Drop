@@ -221,3 +221,4 @@ export function initHero3D(containerId = 'hero-3d-canvas') {
         context.fill();
     }
 }
+

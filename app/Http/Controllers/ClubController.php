@@ -119,3 +119,4 @@ class ClubController extends Controller
         return view('clubs.event-planner', compact('universities'));
     }
 }
+

@@ -531,3 +531,4 @@ export class Customizer3D {
         this.renderer.render(this.scene, this.camera);
     }
 }
+

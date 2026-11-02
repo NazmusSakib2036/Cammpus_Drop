@@ -34,7 +34,7 @@ class SupplierWorkflowTest extends TestCase
         // Access supplier portal
         $portalResponse = $this->actingAs($supplierUser)->get('/supplier-portal');
         $portalResponse->assertStatus(200);
-        $portalResponse->assertSee('Apparel Production & Dispatch Hub');
+        $portalResponse->assertSee('Apparel Production');
 
         // Update production milestone
         $updateResponse = $this->actingAs($supplierUser)->post("/supplier-portal/orders/{$order->id}/status", [

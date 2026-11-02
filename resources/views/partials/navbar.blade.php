@@ -158,3 +158,4 @@
         <a href="{{ route('suppliers.index') }}" class="block px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 text-sm">Verified Suppliers</a>
     </div>
 </header>
+
