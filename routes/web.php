@@ -78,6 +78,11 @@ Route::get('/checkout/gateway/{order}', [OrderController::class, 'gateway'])->na
 Route::post('/checkout/gateway/{order}/callback', [OrderController::class, 'gatewayCallback'])->name('checkout.gateway.callback');
 Route::get('/verify-order/{number}', [OrderController::class, 'verifyQr'])->name('orders.verify');
 
+// Friendly Route Aliases & Redirects
+Route::redirect('/community', '/designs');
+Route::redirect('/tools/size-recommender', '/products');
+
+
 // 11. Dashboards & Role Portals
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
