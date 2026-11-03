@@ -99,6 +99,9 @@ class EditorController extends Controller
                 'back_canvas' => $validated['back_canvas'] ?? [],
             ];
 
+            $previewFront = $this->storeBase64Image($validated['preview_front'] ?? null, 'front');
+            $previewBack = $this->storeBase64Image($validated['preview_back'] ?? null, 'back');
+
             if (!empty($validated['customization_id'])) {
                 $customization = Customization::where('id', $validated['customization_id'])
                     ->where('user_id', Auth::id())
@@ -108,8 +111,8 @@ class EditorController extends Controller
                     'product_id' => $validated['product_id'],
                     'title' => $validated['title'],
                     'config_json' => $configPayload,
-                    'preview_front' => $validated['preview_front'] ?? $customization->preview_front,
-                    'preview_back' => $validated['preview_back'] ?? $customization->preview_back,
+                    'preview_front' => $previewFront ?? $customization->preview_front,
+                    'preview_back' => $previewBack ?? $customization->preview_back,
                 ]);
             } else {
                 $customization = Customization::create([
@@ -117,8 +120,8 @@ class EditorController extends Controller
                     'product_id' => $validated['product_id'],
                     'title' => $validated['title'],
                     'config_json' => $configPayload,
-                    'preview_front' => $validated['preview_front'] ?? null,
-                    'preview_back' => $validated['preview_back'] ?? null,
+                    'preview_front' => $previewFront,
+                    'preview_back' => $previewBack,
                 ]);
             }
 
@@ -312,5 +315,43 @@ class EditorController extends Controller
             'warnings' => $warnings,
             'recommendations' => $recommendations,
         ]);
+    }
+
+    /**
+     * Decode base64 data URL and save as image file, or fallback to raw string.
+     */
+    private function storeBase64Image(?string $dataUrl, string $prefix): ?string
+    {
+        if (empty($dataUrl)) {
+            return null;
+        }
+
+        if (!str_starts_with($dataUrl, 'data:image')) {
+            return $dataUrl;
+        }
+
+        try {
+            if (preg_match('/^data:image\/(\w+);base64,/', $dataUrl, $matches)) {
+                $type = strtolower($matches[1]);
+                if (!in_array($type, ['png', 'jpg', 'jpeg', 'webp', 'gif'])) {
+                    $type = 'png';
+                }
+                $base64Data = substr($dataUrl, strpos($dataUrl, ',') + 1);
+                $decoded = base64_decode($base64Data);
+                if ($decoded !== false) {
+                    $uploadDir = public_path('uploads/customizations');
+                    if (!is_dir($uploadDir)) {
+                        mkdir($uploadDir, 0755, true);
+                    }
+                    $filename = $prefix . '_' . Auth::id() . '_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $type;
+                    file_put_contents($uploadDir . '/' . $filename, $decoded);
+                    return '/uploads/customizations/' . $filename;
+                }
+            }
+        } catch (\Throwable $e) {
+            // Silently fall back to storing data URL directly in LONGTEXT
+        }
+
+        return $dataUrl;
     }
 }

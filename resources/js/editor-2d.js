@@ -881,6 +881,60 @@ export class CampusDropEditor {
         });
     }
 
+    /**
+     * Export artwork for a specific view ('front' or 'back') asynchronously.
+     */
+    async getViewArtworkAsync(view = 'front', format = 'png', multiplier = 1) {
+        // Sync current active view into viewsData
+        this.viewsData[this.activeView].json = this.canvas.toJSON(['id', 'name', 'locked', 'lockMovementX', 'lockMovementY', 'lockRotation', 'lockScalingX', 'lockScalingY']);
+
+        if (view === this.activeView) {
+            return this.canvas.toDataURL({
+                format: format === 'jpg' ? 'jpeg' : 'png',
+                quality: 1.0,
+                multiplier: multiplier,
+            });
+        }
+
+        const viewJson = this.viewsData[view]?.json;
+        if (!viewJson || !viewJson.objects || viewJson.objects.length === 0) {
+            const temp = document.createElement('canvas');
+            temp.width = (this.canvas.width || 360) * multiplier;
+            temp.height = (this.canvas.height || 460) * multiplier;
+            return temp.toDataURL('image/png');
+        }
+
+        return new Promise((resolve) => {
+            const offscreenCanvasEl = document.createElement('canvas');
+            offscreenCanvasEl.width = this.canvas.width || 360;
+            offscreenCanvasEl.height = this.canvas.height || 460;
+            
+            if (!window.fabric || !window.fabric.StaticCanvas) {
+                resolve(offscreenCanvasEl.toDataURL('image/png'));
+                return;
+            }
+
+            const offscreenFabric = new window.fabric.StaticCanvas(offscreenCanvasEl, {
+                backgroundColor: 'transparent',
+                width: this.canvas.width || 360,
+                height: this.canvas.height || 460,
+            });
+
+            offscreenFabric.loadFromJSON(viewJson, () => {
+                offscreenFabric.renderAll();
+                const dataUrl = offscreenFabric.toDataURL({
+                    format: format === 'jpg' ? 'jpeg' : 'png',
+                    quality: 1.0,
+                    multiplier: multiplier,
+                });
+                try {
+                    offscreenFabric.dispose();
+                } catch (e) {}
+                resolve(dataUrl);
+            });
+        });
+    }
+
     exportDesignJSON() {
         // Save current view first
         this.viewsData[this.activeView].json = this.canvas.toJSON(['id', 'name', 'locked', 'lockMovementX', 'lockMovementY', 'lockRotation', 'lockScalingX', 'lockScalingY']);

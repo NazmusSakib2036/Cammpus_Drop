@@ -121,26 +121,71 @@
 
             <!-- Export Dropdown -->
             <div class="relative" x-data="{ exportOpen: false }">
-                <button type="button" @click="exportOpen = !exportOpen" class="flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-xs font-bold text-white shadow-md shadow-violet-600/30 transition">
-                    <span>Export</span>
+                <button type="button" @click="exportOpen = !exportOpen" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-xs font-bold text-white shadow-md shadow-violet-600/30 transition">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                    <span>Export / Download</span>
                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                 </button>
 
-                <div x-show="exportOpen" @click.outside="exportOpen = false" x-transition class="absolute right-0 mt-2 w-56 rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl py-2 z-50 text-xs">
-                    <div class="px-3 py-1.5 text-[10px] font-bold uppercase text-slate-500">Manufacturing Print Files</div>
-                    <button type="button" @click="exportPrintPNG(); exportOpen = false" class="w-full text-left px-4 py-2 text-slate-200 hover:bg-violet-600/20 hover:text-white flex items-center justify-between">
-                        <span>Print File (PNG 300 DPI)</span>
-                        <span class="text-[10px] text-emerald-400">Transparent</span>
-                    </button>
-                    <button type="button" @click="exportMockupPNG(); exportOpen = false" class="w-full text-left px-4 py-2 text-slate-200 hover:bg-violet-600/20 hover:text-white flex items-center justify-between">
-                        <span>T-Shirt Mockup (JPG)</span>
-                        <span class="text-[10px] text-slate-400">Preview</span>
-                    </button>
-                    <div class="border-t border-slate-800 my-1"></div>
-                    <button type="button" @click="exportJSON(); exportOpen = false" class="w-full text-left px-4 py-2 text-slate-200 hover:bg-violet-600/20 hover:text-white flex items-center justify-between">
-                        <span>Editable Project JSON</span>
-                        <span class="text-[10px] text-violet-400">.json</span>
-                    </button>
+                <div x-show="exportOpen" @click.outside="exportOpen = false" x-transition class="absolute right-0 mt-2 w-72 rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl py-2.5 z-50 text-xs divide-y divide-slate-800/70">
+                    <div class="px-2 pb-2">
+                        <!-- Primary Combined Mockup (Front + Back) -->
+                        <button type="button" @click="exportCombinedMockup(); exportOpen = false" class="w-full text-left p-2.5 rounded-xl bg-gradient-to-r from-violet-600/25 to-indigo-600/25 hover:from-violet-600/35 hover:to-indigo-600/35 border border-violet-500/40 text-white flex items-center justify-between group transition">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-lg bg-violet-600 flex items-center justify-center text-white font-extrabold text-[11px] shadow-sm">2-in-1</div>
+                                <div>
+                                    <div class="font-bold text-violet-200 group-hover:text-white flex items-center gap-1.5">
+                                        Front & Back Merged Mockup
+                                        <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-violet-500/40 text-violet-200 font-extrabold uppercase">Top</span>
+                                    </div>
+                                    <div class="text-[10px] text-slate-400">1 single image with both views</div>
+                                </div>
+                            </div>
+                        </button>
+                    </div>
+
+                    <div class="px-2 py-1.5 space-y-1">
+                        <!-- Individual Front Mockup -->
+                        <button type="button" @click="exportMockupPNG('front'); exportOpen = false" class="w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white flex items-center justify-between transition">
+                            <span class="flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-violet-400"></span>
+                                Front View Mockup
+                            </span>
+                            <span class="text-[10px] text-slate-400">PNG</span>
+                        </button>
+
+                        <!-- Individual Back Mockup -->
+                        <button type="button" @click="exportMockupPNG('back'); exportOpen = false" class="w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white flex items-center justify-between transition">
+                            <span class="flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                                Back View Mockup
+                            </span>
+                            <span class="text-[10px] text-slate-400">PNG</span>
+                        </button>
+
+                        <!-- Download Both Views -->
+                        <button type="button" @click="exportBothSeparateMockups(); exportOpen = false" class="w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white flex items-center justify-between transition">
+                            <span class="flex items-center gap-2">
+                                <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2" /></svg>
+                                Download Both Views (2 Files)
+                            </span>
+                            <span class="text-[10px] text-cyan-400">Separate</span>
+                        </button>
+                    </div>
+
+                    <div class="px-2 pt-1.5 space-y-1">
+                        <!-- Print File -->
+                        <button type="button" @click="exportPrintPNG(); exportOpen = false" class="w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white flex items-center justify-between transition">
+                            <span>Print-Ready Transparent Artwork</span>
+                            <span class="text-[10px] text-emerald-400 font-semibold">300 DPI</span>
+                        </button>
+
+                        <!-- JSON Project -->
+                        <button type="button" @click="exportJSON(); exportOpen = false" class="w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white flex items-center justify-between transition">
+                            <span>Editable Project JSON</span>
+                            <span class="text-[10px] text-violet-400 font-semibold">.json</span>
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1381,7 +1426,15 @@ function editorApp() {
             this.saving = true;
 
             const fullConfig = this.editor.exportDesignJSON();
-            const previewFront = this.editor.exportPrintArtwork('png', 1.5);
+            let previewFront = null;
+            let previewBack = null;
+
+            if (typeof this.editor.getViewArtworkAsync === 'function') {
+                previewFront = await this.editor.getViewArtworkAsync('front', 'png', 1.5);
+                previewBack = await this.editor.getViewArtworkAsync('back', 'png', 1.5);
+            } else {
+                previewFront = this.editor.exportPrintArtwork('png', 1.5);
+            }
 
             try {
                 const res = await fetch("{{ route('editor.save') }}", {
@@ -1401,6 +1454,7 @@ function editorApp() {
                         front_canvas: fullConfig.front_canvas,
                         back_canvas: fullConfig.back_canvas,
                         preview_front: previewFront,
+                        preview_back: previewBack,
                     })
                 });
 
@@ -1430,52 +1484,374 @@ function editorApp() {
             }
         },
 
+        /* ==================== VECTOR SILHOUETTE GENERATORS ==================== */
+        getGarmentSvgString(type, view, color) {
+            const c = color || '#1E1B4B';
+            switch (type) {
+                case 'jersey':
+                    if (view === 'back') {
+                        return `<svg xmlns="http://www.w3.org/2000/svg" width="620" height="680" viewBox="0 0 620 680" fill="none">
+                            <path fill="${c}" d="M195,65 L270,120 L350,120 L425,65 L575,135 L510,250 L445,225 L445,640 L175,640 L175,225 L110,250 L45,135 Z" stroke="#334155" stroke-width="2" />
+                            <path d="M195,65 L270,120 L175,225 L110,250 L45,135 Z" fill="rgba(255,255,255,0.08)" stroke="#475569" stroke-width="1.5" />
+                            <path d="M425,65 L350,120 L445,225 L510,250 L575,135 Z" fill="rgba(255,255,255,0.08)" stroke="#475569" stroke-width="1.5" />
+                            <path d="M175,225 L215,250 L215,640 L175,640 Z" fill="rgba(0,0,0,0.3)" stroke="#475569" stroke-width="1.5" />
+                            <path d="M445,225 L405,250 L405,640 L445,640 Z" fill="rgba(0,0,0,0.3)" stroke="#475569" stroke-width="1.5" />
+                            <path d="M260,115 C280,135 340,135 360,115 C340,125 280,125 260,115 Z" fill="rgba(0,0,0,0.35)" stroke="#64748B" stroke-width="2" />
+                            <line x1="220" y1="180" x2="400" y2="180" stroke="rgba(124,58,237,0.4)" stroke-dasharray="4 4" stroke-width="2" />
+                            <line x1="45" y1="135" x2="110" y2="250" stroke="#7C3AED" stroke-width="4" />
+                            <line x1="575" y1="135" x2="510" y2="250" stroke="#7C3AED" stroke-width="4" />
+                            <line x1="175" y1="630" x2="445" y2="630" stroke="rgba(0,0,0,0.25)" stroke-width="3" />
+                        </svg>`;
+                    }
+                    return `<svg xmlns="http://www.w3.org/2000/svg" width="620" height="680" viewBox="0 0 620 680" fill="none">
+                        <path fill="${c}" d="M195,65 L270,120 L350,120 L425,65 L575,135 L510,250 L445,225 L445,640 L175,640 L175,225 L110,250 L45,135 Z" stroke="#334155" stroke-width="2" />
+                        <path d="M195,65 L270,120 L175,225 L110,250 L45,135 Z" fill="rgba(255,255,255,0.08)" stroke="#475569" stroke-width="1.5" />
+                        <path d="M425,65 L350,120 L445,225 L510,250 L575,135 Z" fill="rgba(255,255,255,0.08)" stroke="#475569" stroke-width="1.5" />
+                        <path d="M175,225 L215,250 L215,640 L175,640 Z" fill="rgba(0,0,0,0.3)" stroke="#475569" stroke-width="1.5" />
+                        <path d="M445,225 L405,250 L405,640 L445,640 Z" fill="rgba(0,0,0,0.3)" stroke="#475569" stroke-width="1.5" />
+                        <path d="M268,120 L352,120 L310,165 Z" fill="rgba(0,0,0,0.35)" stroke="#64748B" stroke-width="2" />
+                        <path d="M272,120 L310,158 L348,120" stroke="#7C3AED" stroke-width="4" fill="none" />
+                        <line x1="45" y1="135" x2="110" y2="250" stroke="#7C3AED" stroke-width="4" />
+                        <line x1="575" y1="135" x2="510" y2="250" stroke="#7C3AED" stroke-width="4" />
+                        <line x1="175" y1="630" x2="445" y2="630" stroke="rgba(0,0,0,0.25)" stroke-width="3" />
+                    </svg>`;
+
+                case 'bag':
+                    return `<svg xmlns="http://www.w3.org/2000/svg" width="620" height="680" viewBox="0 0 620 680" fill="none">
+                        <path d="M235,210 C235,40 250,25 310,25 C370,25 385,40 385,210" fill="none" stroke="#1E293B" stroke-width="20" stroke-linecap="round" />
+                        <path d="M235,210 C235,40 250,25 310,25 C370,25 385,40 385,210" fill="none" stroke="#475569" stroke-width="12" stroke-linecap="round" />
+                        <path fill="${c}" d="M120,200 L500,200 L475,640 C475,655 460,665 440,665 L180,665 C160,665 145,655 145,640 Z" stroke="#334155" stroke-width="3" />
+                        <rect x="120" y="200" width="380" height="25" fill="rgba(0,0,0,0.2)" stroke="#475569" stroke-width="1.5" />
+                        <line x1="120" y1="225" x2="500" y2="225" stroke="rgba(255,255,255,0.15)" stroke-width="2" />
+                        <g stroke="#94A3B8" stroke-width="1.5" fill="none">
+                            <rect x="223" y="202" width="24" height="24" rx="2" />
+                            <line x1="223" y1="202" x2="247" y2="226" />
+                            <line x1="247" y1="202" x2="223" y2="226" />
+                            <rect x="373" y="202" width="24" height="24" rx="2" />
+                            <line x1="373" y1="202" x2="397" y2="226" />
+                            <line x1="397" y1="202" x2="373" y2="226" />
+                        </g>
+                        <line x1="145" y1="225" x2="160" y2="640" stroke="rgba(0,0,0,0.25)" stroke-width="2" />
+                        <line x1="475" y1="225" x2="460" y2="640" stroke="rgba(0,0,0,0.25)" stroke-width="2" />
+                        <line x1="160" y1="640" x2="460" y2="640" stroke="rgba(0,0,0,0.3)" stroke-width="2" />
+                    </svg>`;
+
+                case 'hoodie':
+                    if (view === 'back') {
+                        return `<svg xmlns="http://www.w3.org/2000/svg" width="620" height="680" viewBox="0 0 620 680" fill="none">
+                            <path fill="${c}" d="M190,80 C230,120 390,120 430,80 L585,150 L520,380 L465,360 L465,640 L155,640 L155,360 L100,380 L35,150 Z" stroke="#334155" stroke-width="2" />
+                            <path d="M190,80 C200,10 420,10 430,80 C390,105 230,105 190,80 Z" fill="${c}" stroke="#334155" stroke-width="2" />
+                            <path d="M210,80 C230,35 390,35 410,80" stroke="rgba(0,0,0,0.25)" stroke-width="2" fill="none" />
+                            <rect x="155" y="605" width="310" height="35" fill="rgba(0,0,0,0.22)" stroke="#475569" stroke-width="1.5" />
+                        </svg>`;
+                    }
+                    return `<svg xmlns="http://www.w3.org/2000/svg" width="620" height="680" viewBox="0 0 620 680" fill="none">
+                        <path fill="${c}" d="M190,80 C230,120 390,120 430,80 L585,150 L520,380 L465,360 L465,640 L155,640 L155,360 L100,380 L35,150 Z" stroke="#334155" stroke-width="2" />
+                        <path d="M195,85 C205,15 415,15 425,85 C390,55 230,55 195,85 Z" fill="rgba(0,0,0,0.25)" stroke="#475569" stroke-width="2" />
+                        <path d="M210,80 C220,30 400,30 410,80 C380,65 240,65 210,80 Z" fill="${c}" />
+                        <line x1="285" y1="110" x2="280" y2="230" stroke="#CBD5E1" stroke-width="4" stroke-linecap="round" />
+                        <circle cx="280" cy="235" r="5" fill="#94A3B8" />
+                        <line x1="335" y1="110" x2="340" y2="230" stroke="#CBD5E1" stroke-width="4" stroke-linecap="round" />
+                        <circle cx="340" cy="235" r="5" fill="#94A3B8" />
+                        <path d="M215,480 L405,480 L435,595 L185,595 Z" fill="rgba(0,0,0,0.18)" stroke="#475569" stroke-width="2" />
+                        <line x1="215" y1="480" x2="185" y2="595" stroke="rgba(255,255,255,0.15)" stroke-width="2" />
+                        <line x1="405" y1="480" x2="435" y2="595" stroke="rgba(255,255,255,0.15)" stroke-width="2" />
+                        <rect x="155" y="605" width="310" height="35" fill="rgba(0,0,0,0.22)" stroke="#475569" stroke-width="1.5" />
+                    </svg>`;
+
+                case 'cap':
+                    if (view === 'back') {
+                        return `<svg xmlns="http://www.w3.org/2000/svg" width="620" height="680" viewBox="0 0 620 680" fill="none">
+                            <path fill="${c}" d="M140,430 C140,220 220,130 310,130 C400,130 480,220 480,430 Z" stroke="#334155" stroke-width="2" />
+                            <line x1="310" y1="130" x2="310" y2="430" stroke="#475569" stroke-width="2" />
+                            <ellipse cx="310" cy="130" rx="14" ry="10" fill="rgba(0,0,0,0.35)" stroke="#64748B" stroke-width="2" />
+                            <path d="M250,430 C270,390 350,390 370,430 Z" fill="#0F172A" stroke="#475569" stroke-width="2" />
+                            <rect x="260" y="420" width="100" height="18" rx="4" fill="#334155" />
+                        </svg>`;
+                    }
+                    return `<svg xmlns="http://www.w3.org/2000/svg" width="620" height="680" viewBox="0 0 620 680" fill="none">
+                        <path fill="${c}" d="M140,430 C140,220 220,130 310,130 C400,130 480,220 480,430 Z" stroke="#334155" stroke-width="2" />
+                        <line x1="310" y1="130" x2="310" y2="430" stroke="#475569" stroke-width="2" />
+                        <path d="M310,130 C250,220 210,330 190,430" stroke="#475569" stroke-width="1.5" />
+                        <path d="M310,130 C370,220 410,330 430,430" stroke="#475569" stroke-width="1.5" />
+                        <ellipse cx="310" cy="130" rx="14" ry="10" fill="rgba(0,0,0,0.35)" stroke="#64748B" stroke-width="2" />
+                        <path d="M120,430 C150,530 470,530 500,430 C420,470 200,470 120,430 Z" fill="rgba(0,0,0,0.3)" stroke="#334155" stroke-width="2" />
+                        <path d="M140,435 C170,510 450,510 480,435" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" fill="none" />
+                    </svg>`;
+
+                case 'tshirt':
+                default:
+                    if (view === 'back') {
+                        return `<svg xmlns="http://www.w3.org/2000/svg" width="620" height="680" viewBox="0 0 620 680" fill="none">
+                            <path fill="${c}" d="M200,60 C230,110 390,110 420,60 L570,140 L500,260 L440,230 L440,640 L180,640 L180,230 L120,260 L50,140 Z" stroke="#334155" stroke-width="2" />
+                            <path d="M200,60 C230,85 390,85 420,60 C390,75 230,75 200,60 Z" fill="rgba(0,0,0,0.25)" stroke="#475569" stroke-width="2" />
+                            <line x1="180" y1="230" x2="165" y2="120" stroke="rgba(255,255,255,0.12)" stroke-width="2" />
+                            <line x1="440" y1="230" x2="455" y2="120" stroke="rgba(255,255,255,0.12)" stroke-width="2" />
+                            <line x1="180" y1="620" x2="440" y2="620" stroke="rgba(0,0,0,0.18)" stroke-width="2" />
+                        </svg>`;
+                    }
+                    return `<svg xmlns="http://www.w3.org/2000/svg" width="620" height="680" viewBox="0 0 620 680" fill="none">
+                        <path fill="${c}" d="M200,60 C230,110 390,110 420,60 L570,140 L500,260 L440,230 L440,640 L180,640 L180,230 L120,260 L50,140 Z" stroke="#334155" stroke-width="2" />
+                        <path d="M200,60 C230,115 390,115 420,60 C390,95 230,95 200,60 Z" fill="rgba(0,0,0,0.25)" stroke="#475569" stroke-width="2" />
+                        <line x1="180" y1="230" x2="165" y2="120" stroke="rgba(255,255,255,0.12)" stroke-width="2" />
+                        <line x1="440" y1="230" x2="455" y2="120" stroke="rgba(255,255,255,0.12)" stroke-width="2" />
+                        <line x1="180" y1="620" x2="440" y2="620" stroke="rgba(0,0,0,0.18)" stroke-width="2" />
+                    </svg>`;
+            }
+        },
+
+        loadSvgImage(svgString) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.onload = () => resolve(img);
+                img.onerror = () => reject(new Error('Failed to render SVG garment silhouette'));
+                img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgString);
+            });
+        },
+
+        loadImage(src) {
+            return new Promise((resolve) => {
+                if (!src) return resolve(null);
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.onload = () => resolve(img);
+                img.onerror = () => resolve(null);
+                img.src = src;
+            });
+        },
+
+        drawCanvasRoundRect(ctx, x, y, width, height, radius, fill, stroke) {
+            ctx.beginPath();
+            ctx.moveTo(x + radius, y);
+            ctx.lineTo(x + width - radius, y);
+            ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+            ctx.lineTo(x + width, y + height - radius);
+            ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+            ctx.lineTo(x + radius, y + height);
+            ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+            ctx.lineTo(x, y + radius);
+            ctx.quadraticCurveTo(x, y, x + radius, y);
+            ctx.closePath();
+            if (fill) ctx.fill();
+            if (stroke) ctx.stroke();
+        },
+
+        async renderSingleMockupCanvas(view, artworkDataUrl) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 620;
+            canvas.height = 680;
+            const ctx = canvas.getContext('2d');
+
+            const svgStr = this.getGarmentSvgString(this.garmentType, view, this.productColor);
+            const garmentImg = await this.loadSvgImage(svgStr);
+            ctx.drawImage(garmentImg, 0, 0, 620, 680);
+
+            if (artworkDataUrl) {
+                const artImg = await this.loadImage(artworkDataUrl);
+                if (artImg) {
+                    let artX = 130, artY = 130, artW = 360, artH = 460;
+                    if (this.garmentType === 'cap') {
+                        artX = 180; artY = 220; artW = 260; artH = 180;
+                    }
+                    ctx.drawImage(artImg, artX, artY, artW, artH);
+                }
+            }
+            return canvas;
+        },
+
+        async renderCombinedStudioMockup(frontArtUrl, backArtUrl) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 1440;
+            canvas.height = 820;
+            const ctx = canvas.getContext('2d');
+
+            // 1. Studio Backdrop (Dark modern gradient)
+            const bgGrad = ctx.createLinearGradient(0, 0, 1440, 820);
+            bgGrad.addColorStop(0, '#0B0F19');
+            bgGrad.addColorStop(0.5, '#0F172A');
+            bgGrad.addColorStop(1, '#111827');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, 1440, 820);
+
+            // Ambient spot glows behind mockups
+            const glowFront = ctx.createRadialGradient(380, 440, 40, 380, 440, 340);
+            glowFront.addColorStop(0, 'rgba(124, 58, 237, 0.16)');
+            glowFront.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = glowFront;
+            ctx.fillRect(30, 90, 700, 700);
+
+            const glowBack = ctx.createRadialGradient(1060, 440, 40, 1060, 440, 340);
+            glowBack.addColorStop(0, 'rgba(6, 182, 212, 0.14)');
+            glowBack.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = glowBack;
+            ctx.fillRect(710, 90, 700, 700);
+
+            // Vertical Center Studio Divider
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([6, 6]);
+            ctx.beginPath();
+            ctx.moveTo(720, 110);
+            ctx.lineTo(720, 750);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // 2. Render Mockup Views
+            const frontCanvas = await this.renderSingleMockupCanvas('front', frontArtUrl);
+            ctx.drawImage(frontCanvas, 70, 95, 580, 636);
+
+            const backCanvas = await this.renderSingleMockupCanvas('back', backArtUrl);
+            ctx.drawImage(backCanvas, 790, 95, 580, 636);
+
+            // 3. Top Header
+            ctx.fillStyle = '#A78BFA';
+            ctx.font = 'bold 20px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+            ctx.fillText('CAMPUSDROP', 60, 48);
+
+            ctx.fillStyle = '#64748B';
+            ctx.font = '600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+            ctx.fillText('• 3D DIGITAL MERCH STUDIO', 215, 48);
+
+            ctx.fillStyle = '#F8FAFC';
+            ctx.font = 'bold 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+            ctx.fillText(this.designTitle || 'Custom Campus Merch', 60, 80);
+
+            // Right header color & size pill
+            const pillX = 1170;
+            const pillY = 38;
+            ctx.fillStyle = 'rgba(30, 41, 59, 0.85)';
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+            ctx.lineWidth = 1;
+            this.drawCanvasRoundRect(ctx, pillX, pillY, 210, 36, 18, true, true);
+
+            ctx.fillStyle = this.productColor;
+            ctx.beginPath();
+            ctx.arc(pillX + 22, pillY + 18, 9, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            ctx.fillStyle = '#E2E8F0';
+            ctx.font = 'bold 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+            ctx.fillText(`SIZE: ${(this.garmentSize || 'M').toUpperCase()}  •  ${this.productColor.toUpperCase()}`, pillX + 42, pillY + 23);
+
+            // 4. View Indicator Badges
+            // Front View Badge
+            const fBadgeX = 290;
+            const fBadgeY = 746;
+            ctx.fillStyle = 'rgba(124, 58, 237, 0.25)';
+            ctx.strokeStyle = '#7C3AED';
+            ctx.lineWidth = 1.5;
+            this.drawCanvasRoundRect(ctx, fBadgeX, fBadgeY, 140, 32, 16, true, true);
+            ctx.fillStyle = '#DDD6FE';
+            ctx.font = 'bold 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+            ctx.fillText('FRONT VIEW', fBadgeX + 28, fBadgeY + 21);
+
+            // Back View Badge
+            const bBadgeX = 1010;
+            const bBadgeY = 746;
+            ctx.fillStyle = 'rgba(16, 185, 129, 0.25)';
+            ctx.strokeStyle = '#10B981';
+            ctx.lineWidth = 1.5;
+            this.drawCanvasRoundRect(ctx, bBadgeX, bBadgeY, 140, 32, 16, true, true);
+            ctx.fillStyle = '#A7F3D0';
+            ctx.font = 'bold 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+            ctx.fillText('BACK VIEW', bBadgeX + 32, bBadgeY + 21);
+
+            // 5. Studio Footer
+            ctx.fillStyle = '#475569';
+            ctx.font = '500 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+            ctx.fillText('CampusDrop Studio Edition • High Definition Commercial Apparel Render • 300 DPI Ready', 60, 796);
+
+            const dateStr = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+            ctx.fillText(`Rendered on ${dateStr}`, 1260, 796);
+
+            return canvas;
+        },
+
         /* ==================== EXPORT ENGINE ==================== */
+        async exportCombinedMockup() {
+            if (!this.editor) return;
+            if (typeof window.showToast === 'function') {
+                window.showToast('info', 'Generating combined Front & Back mockup...');
+            }
+
+            try {
+                const frontArt = await this.editor.getViewArtworkAsync('front', 'png', 2);
+                const backArt = await this.editor.getViewArtworkAsync('back', 'png', 2);
+                const composite = await this.renderCombinedStudioMockup(frontArt, backArt);
+
+                const dataUrl = composite.toDataURL('image/jpeg', 0.95);
+                const a = document.createElement('a');
+                a.href = dataUrl;
+                a.download = (this.designTitle.replace(/\s+/g, '_') || 'campusdrop') + '_' + this.garmentType.toUpperCase() + '_FRONT_BACK_MOCKUP.jpg';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+
+                if (typeof window.showToast === 'function') {
+                    window.showToast('success', 'Downloaded Front & Back combined mockup!');
+                }
+            } catch (err) {
+                console.error(err);
+                if (typeof window.showToast === 'function') {
+                    window.showToast('error', 'Failed to generate combined mockup: ' + err.message);
+                }
+            }
+        },
+
+        async exportMockupPNG(view = null) {
+            if (!this.editor) return;
+            const targetView = view || this.activeView;
+
+            try {
+                const artworkUrl = await this.editor.getViewArtworkAsync(targetView, 'png', 2);
+                const canvas = await this.renderSingleMockupCanvas(targetView, artworkUrl);
+
+                const dataUrl = canvas.toDataURL('image/png');
+                const a = document.createElement('a');
+                a.href = dataUrl;
+                a.download = (this.designTitle.replace(/\s+/g, '_') || 'campusdrop') + '_' + this.garmentType.toUpperCase() + '_' + targetView.toUpperCase() + '_MOCKUP.png';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+
+                if (typeof window.showToast === 'function') {
+                    window.showToast('info', 'Downloaded ' + targetView.toUpperCase() + ' ' + this.garmentType.toUpperCase() + ' mockup.');
+                }
+            } catch (err) {
+                console.error(err);
+                if (typeof window.showToast === 'function') {
+                    window.showToast('error', 'Failed to export mockup: ' + err.message);
+                }
+            }
+        },
+
+        async exportBothSeparateMockups() {
+            if (!this.editor) return;
+            if (typeof window.showToast === 'function') {
+                window.showToast('info', 'Exporting Front and Back mockups...');
+            }
+            await this.exportMockupPNG('front');
+            setTimeout(async () => {
+                await this.exportMockupPNG('back');
+            }, 500);
+        },
+
         exportPrintPNG() {
             if (!this.editor) return;
-            const dataUrl = this.editor.exportPrintArtwork('png', 3); // 300 DPI high res
+            const dataUrl = this.editor.exportPrintArtwork('png', 3);
             const a = document.createElement('a');
             a.href = dataUrl;
             a.download = (this.designTitle.replace(/\s+/g, '_') || 'campusdrop_design') + '_PRINT_300DPI.png';
+            document.body.appendChild(a);
             a.click();
-            window.showToast('info', 'Downloaded print-ready transparent PNG.');
-        },
-
-        exportMockupPNG() {
-            if (!this.editor) return;
-            const svgElement = document.querySelector('.mockup-container svg');
-            if (!svgElement) return;
-
-            // Serialize current garment SVG (Jersey, Bag, Hoodie, T-Shirt, Cap)
-            const svgString = new XMLSerializer().serializeToString(svgElement);
-            const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
-            const svgUrl = URL.createObjectURL(svgBlob);
-
-            const composite = document.createElement('canvas');
-            composite.width = 620;
-            composite.height = 680;
-            const ctx = composite.getContext('2d');
-
-            const bgImg = new Image();
-            bgImg.onload = () => {
-                ctx.drawImage(bgImg, 0, 0, 620, 680);
-                URL.revokeObjectURL(svgUrl);
-
-                // Draw fabric canvas artwork on top
-                const artworkImg = new Image();
-                artworkImg.onload = () => {
-                    ctx.drawImage(artworkImg, 130, 130, 360, 460);
-                    const a = document.createElement('a');
-                    a.href = composite.toDataURL('image/jpeg', 0.95);
-                    a.download = (this.designTitle.replace(/\s+/g, '_') || 'campusdrop_mockup') + '_' + this.garmentType.toUpperCase() + '_MOCKUP.jpg';
-                    a.click();
-                    if (typeof window.showToast === 'function') {
-                        window.showToast('info', 'Downloaded composite ' + this.garmentType.toUpperCase() + ' mockup.');
-                    }
-                };
-                artworkImg.src = this.editor.canvas.toDataURL({ format: 'png' });
-            };
-            bgImg.src = svgUrl;
+            document.body.removeChild(a);
+            if (typeof window.showToast === 'function') {
+                window.showToast('info', 'Downloaded print-ready transparent PNG.');
+            }
         },
 
         exportJSON() {
@@ -1486,9 +1862,13 @@ function editorApp() {
             const a = document.createElement('a');
             a.href = url;
             a.download = (this.designTitle.replace(/\s+/g, '_') || 'campusdrop') + '.campusdrop.json';
+            document.body.appendChild(a);
             a.click();
+            document.body.removeChild(a);
             URL.revokeObjectURL(url);
-            window.showToast('info', 'Downloaded editable project JSON.');
+            if (typeof window.showToast === 'function') {
+                window.showToast('info', 'Downloaded editable project JSON.');
+            }
         },
 
         /* ==================== 3D PREVIEW MODAL ==================== */
