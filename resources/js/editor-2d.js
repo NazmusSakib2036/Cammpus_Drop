@@ -64,12 +64,18 @@ export class CampusDropEditor {
             transparentCorners: false,
             cornerColor: '#7C3AED',
             cornerStrokeColor: '#FFFFFF',
+            cornerStrokeWidth: 2,
             borderColor: '#A78BFA',
-            cornerSize: 10,
+            cornerSize: 14,
+            touchCornerSize: 28,
             cornerStyle: 'circle',
             borderScaleFactor: 2,
             borderDashArray: [4, 4],
-            padding: 4,
+            padding: 6,
+            rotatingPointOffset: 32,
+            hasControls: true,
+            hasBorders: true,
+            selectable: true,
         });
 
         this.bindEvents();
@@ -82,6 +88,17 @@ export class CampusDropEditor {
         this.canvas.on('selection:created', (e) => this.handleSelection(e.selected[0]));
         this.canvas.on('selection:updated', (e) => this.handleSelection(e.selected[0]));
         this.canvas.on('selection:cleared', () => this.handleSelection(null));
+
+        // Ensure canvas coordinates are always accurate on mouse interaction
+        this.canvas.on('mouse:down', () => {
+            this.canvas.calcOffset();
+        });
+        this.canvas.on('mouse:over', () => {
+            this.canvas.calcOffset();
+        });
+        window.addEventListener('resize', () => {
+            this.canvas.calcOffset();
+        });
 
         // Object modification & transform sync
         this.canvas.on('object:modified', (e) => {
@@ -291,24 +308,33 @@ export class CampusDropEditor {
                     img.scaleToHeight(targetHeight);
                 }
 
-                // Center on printable area
+                // Center on printable area with standard top-left origin
                 img.set({
+                    originX: 'left',
+                    originY: 'top',
                     left: Math.round((this.canvas.width - img.getScaledWidth()) / 2),
                     top: Math.round((this.canvas.height - img.getScaledHeight()) / 2 - 20),
                     name: 'Artwork Image',
                     cornerColor: '#7C3AED',
                     cornerStrokeColor: '#FFFFFF',
+                    cornerStrokeWidth: 2,
                     borderColor: '#A78BFA',
-                    cornerSize: 10,
+                    cornerSize: 14,
+                    touchCornerSize: 28,
                     cornerStyle: 'circle',
                     borderScaleFactor: 2,
                     transparentCorners: false,
-                    padding: 4,
+                    padding: 6,
+                    rotatingPointOffset: 32,
+                    hasControls: true,
+                    hasBorders: true,
+                    selectable: true,
                 });
 
                 img.setCoords();
                 this.canvas.add(img);
                 this.canvas.setActiveObject(img);
+                this.canvas.calcOffset();
                 this.canvas.renderAll();
                 this.pushHistory();
                 this.updateLayers();
@@ -325,39 +351,56 @@ export class CampusDropEditor {
     addText(type = 'heading') {
         const fabric = window.fabric;
         let defaultText = 'CAMPUS DROP';
-        let fontSize = 48;
+        let fontSize = 42;
         let fontWeight = 'bold';
         let fontFamily = "'Space Grotesk', sans-serif";
 
         if (type === 'subheading') {
             defaultText = 'EST. 2026 // DHAKA';
-            fontSize = 28;
+            fontSize = 26;
             fontWeight = 'bold';
         } else if (type === 'body') {
             defaultText = 'Authentic Streetwear Culture';
-            fontSize = 20;
+            fontSize = 18;
             fontWeight = 'normal';
         }
 
         const textObj = new fabric.IText(defaultText, {
-            left: this.canvas.width / 2,
-            top: this.canvas.height / 2,
-            originX: 'center',
-            originY: 'middle',
+            left: 30,
+            top: 200,
+            originX: 'left',
+            originY: 'top',
             fontSize: fontSize,
             fontFamily: fontFamily,
             fontWeight: fontWeight,
             fill: '#FFFFFF',
             textAlign: 'center',
             name: type === 'heading' ? 'Heading Text' : 'Subtitle Text',
+            cornerColor: '#7C3AED',
+            cornerStrokeColor: '#FFFFFF',
+            cornerStrokeWidth: 2,
+            borderColor: '#A78BFA',
+            cornerSize: 14,
+            touchCornerSize: 28,
+            cornerStyle: 'circle',
+            borderScaleFactor: 2,
+            transparentCorners: false,
+            padding: 6,
+            rotatingPointOffset: 32,
+            hasControls: true,
+            hasBorders: true,
+            selectable: true,
         });
 
+        textObj.setCoords();
         this.canvas.add(textObj);
         this.canvas.setActiveObject(textObj);
+        this.canvas.calcOffset();
         this.canvas.renderAll();
         this.pushHistory();
         this.updateLayers();
         this.checkBounds();
+        this.handleSelection(textObj);
     }
 
     setTextProperty(prop, value) {
@@ -425,15 +468,34 @@ export class CampusDropEditor {
 
         if (shape) {
             shape.set({
+                originX: 'left',
+                originY: 'top',
                 left: (this.canvas.width - (shape.getScaledWidth())) / 2,
                 top: (this.canvas.height - (shape.getScaledHeight())) / 2,
+                cornerColor: '#7C3AED',
+                cornerStrokeColor: '#FFFFFF',
+                cornerStrokeWidth: 2,
+                borderColor: '#A78BFA',
+                cornerSize: 14,
+                touchCornerSize: 28,
+                cornerStyle: 'circle',
+                borderScaleFactor: 2,
+                transparentCorners: false,
+                padding: 6,
+                rotatingPointOffset: 32,
+                hasControls: true,
+                hasBorders: true,
+                selectable: true,
             });
+            shape.setCoords();
             this.canvas.add(shape);
             this.canvas.setActiveObject(shape);
+            this.canvas.calcOffset();
             this.canvas.renderAll();
             this.pushHistory();
             this.updateLayers();
             this.checkBounds();
+            this.handleSelection(shape);
         }
     }
 

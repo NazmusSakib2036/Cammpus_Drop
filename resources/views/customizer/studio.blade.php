@@ -81,6 +81,24 @@
                     <option value="tote">Campus Minimalist Heavy Canvas Tote (16 oz)</option>
                 </select>
             </div>
+
+            <!-- 🎨 2D Design Studio Direct Switcher -->
+            <div class="mt-3 p-3 rounded-2xl bg-gradient-to-r from-violet-950/70 via-indigo-950/70 to-slate-900 border border-violet-500/30 flex items-center justify-between gap-3 shadow-lg">
+                <div class="space-y-0.5">
+                    <div class="text-xs font-bold text-white flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-violet-400 animate-pulse"></span>
+                        <span>Full Cursor Controls (Move, Resize, Text)</span>
+                    </div>
+                    <div class="text-[11px] text-slate-300">
+                        Design on this <strong class="text-violet-300 uppercase" x-text="productType"></strong> using cursor handles, typography, and layers in the 2D Studio.
+                    </div>
+                </div>
+                <a :href="'{{ route('editor.index') }}?product_id=' + (productType === 'jersey' ? 3 : (productType === 'tote' ? 5 : (productType === 'hoodie' ? 1 : (productType === 'cap' ? 4 : 2)))) + '&color=' + encodeURIComponent(currentColor)" 
+                   class="px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold text-xs whitespace-nowrap shadow-md shadow-violet-600/30 transition shrink-0 flex items-center gap-1">
+                    <span>2D Studio</span>
+                    <span>&rarr;</span>
+                </a>
+            </div>
         </div>
 
         <!-- 🎨 READY THEME DESIGNS (1-CLICK PRESETS) -->

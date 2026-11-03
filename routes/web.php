@@ -34,14 +34,16 @@ Route::get('/products/{product:slug}', [ProductController::class, 'show'])->name
 Route::post('/api/products/recommend-size', [ProductController::class, 'recommendSize'])->name('api.products.recommend-size');
 Route::post('/api/products/estimate-price', [ProductController::class, 'estimatePrice'])->name('api.products.estimate-price');
 
-// 4. 2D Fabric.js Design Editor & 3D Customizer Studio
-Route::get('/editor', [EditorController::class, 'index'])->name('editor.index');
-Route::post('/editor/save', [EditorController::class, 'save'])->name('editor.save');
-Route::get('/editor/load/{id}', [EditorController::class, 'load'])->name('editor.load');
-Route::post('/api/editor/calculate-cost', [EditorController::class, 'calculateCost'])->name('api.editor.calculate-cost');
+// 4. 2D Fabric.js Design Editor & 3D Customizer Studio (Requires Authentication)
+Route::middleware('auth')->group(function () {
+    Route::get('/editor', [EditorController::class, 'index'])->name('editor.index');
+    Route::post('/editor/save', [EditorController::class, 'save'])->name('editor.save');
+    Route::get('/editor/load/{id}', [EditorController::class, 'load'])->name('editor.load');
+    Route::post('/api/editor/calculate-cost', [EditorController::class, 'calculateCost'])->name('api.editor.calculate-cost');
 
-Route::get('/customizer', [CustomizerController::class, 'index'])->name('customizer.studio');
-Route::post('/customizer/save', [CustomizerController::class, 'save'])->name('customizer.save');
+    Route::get('/customizer', [CustomizerController::class, 'index'])->name('customizer.studio');
+    Route::post('/customizer/save', [CustomizerController::class, 'save'])->name('customizer.save');
+});
 
 // 5. AI Design Studio
 Route::get('/ai-studio', [AiStudioController::class, 'index'])->name('ai-studio.index');

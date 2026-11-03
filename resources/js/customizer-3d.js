@@ -618,6 +618,11 @@ export class Customizer3D {
         this.pushHistory();
     }
 
+    setProductType(type) {
+        this.options.productType = type;
+        this.buildModel(type);
+    }
+
     setMaterialFinish(finish) {
         if (finish === 'fleece') {
             this.garmentMaterial.roughness = 0.85;

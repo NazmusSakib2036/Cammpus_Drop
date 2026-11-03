@@ -56,8 +56,12 @@
 @endpush
 
 @section('content')
-<!-- Fabric.js Library Direct Script -->
-<script src="{{ asset('js/fabric.min.js') }}"></script>
+<!-- Fabric.js Library Check -->
+<script>
+    if (typeof window.fabric === 'undefined') {
+        document.write('<script src="{{ asset("js/fabric.min.js") }}"><\/script>');
+    }
+</script>
 
 <div class="h-[calc(100vh-65px)] bg-slate-950 flex flex-col overflow-hidden text-slate-100" x-data="editorApp()">
     
@@ -358,21 +362,34 @@
         <!-- CENTER: WORKSPACE & T-SHIRT MOCKUP -->
         <div class="flex-1 bg-slate-950 flex flex-col relative overflow-hidden bg-grid-pattern">
             
-            <!-- Viewport Top Bar: Front / Back Switcher & Garment Color/Size -->
-            <div class="h-12 border-b border-slate-800/80 px-6 flex items-center justify-between shrink-0 bg-slate-900/40 backdrop-blur-md z-20">
+            <!-- Viewport Top Bar: Garment Silhouette, Front / Back Switcher & Fabric Color/Size -->
+            <div class="h-12 border-b border-slate-800/80 px-4 sm:px-6 flex items-center justify-between shrink-0 bg-slate-900/60 backdrop-blur-md z-20 gap-2 overflow-x-auto">
+                
+                <!-- Garment Silhouette Selector -->
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <span class="text-xs text-slate-400 font-semibold hidden md:inline">Garment:</span>
+                    <select x-model="garmentType" @change="switchGarmentType(garmentType)" class="px-2.5 py-1 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-white focus:outline-none focus:border-violet-500 cursor-pointer">
+                        <option value="jersey">🎽 Apex Pro Esports Jersey</option>
+                        <option value="bag">👜 Campus Minimalist Tote (Bag)</option>
+                        <option value="tshirt">👕 Quantum Boxy Heavy Cotton Tee</option>
+                        <option value="hoodie">🧥 AeroDrop Heavyweight Hoodie</option>
+                        <option value="cap">🧢 Heritage 6-Panel Snapback Cap</option>
+                    </select>
+                </div>
+
                 <!-- Front / Back Switcher -->
-                <div class="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
-                    <button type="button" @click="switchView('front')" :class="activeView === 'front' ? 'bg-violet-600 text-white font-bold' : 'text-slate-400 hover:text-white'" class="px-3 py-1 rounded-lg text-xs transition">
-                        Front View
+                <div class="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 shrink-0">
+                    <button type="button" @click="switchView('front')" :class="activeView === 'front' ? 'bg-violet-600 text-white font-bold' : 'text-slate-400 hover:text-white'" class="px-2.5 sm:px-3 py-1 rounded-lg text-xs transition">
+                        Front
                     </button>
-                    <button type="button" @click="switchView('back')" :class="activeView === 'back' ? 'bg-violet-600 text-white font-bold' : 'text-slate-400 hover:text-white'" class="px-3 py-1 rounded-lg text-xs transition">
-                        Back View
+                    <button type="button" @click="switchView('back')" :class="activeView === 'back' ? 'bg-violet-600 text-white font-bold' : 'text-slate-400 hover:text-white'" class="px-2.5 sm:px-3 py-1 rounded-lg text-xs transition">
+                        Back
                     </button>
                 </div>
 
                 <!-- Product Color Swatches -->
-                <div class="flex items-center gap-2">
-                    <span class="text-xs text-slate-400 hidden sm:inline">Fabric Color:</span>
+                <div class="flex items-center gap-2 shrink-0">
+                    <span class="text-xs text-slate-400 hidden lg:inline">Fabric Color:</span>
                     <div class="flex items-center gap-1.5">
                         <template x-for="c in colorOptions" :key="c.hex">
                             <button type="button" @click="setProductColor(c.hex)" :class="productColor === c.hex ? 'scale-110 ring-2 ring-violet-400 shadow-md' : 'opacity-80 hover:opacity-100'" class="w-6 h-6 rounded-full border border-slate-700 transition" :style="'background-color:' + c.hex" :title="c.name"></button>
@@ -381,8 +398,8 @@
                 </div>
 
                 <!-- Garment Size Selector (Distinct from artwork size) -->
-                <div class="flex items-center gap-1.5">
-                    <span class="text-xs text-slate-400 hidden sm:inline">Garment Size:</span>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <span class="text-xs text-slate-400 hidden lg:inline">Garment Size:</span>
                     <select x-model="garmentSize" class="px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-violet-500">
                         <option value="XS">XS (Chest 36")</option>
                         <option value="S">S (Chest 38")</option>
@@ -411,21 +428,150 @@
                 <!-- Mockup Wrapper (Scales with Zoom) -->
                 <div class="mockup-container shadow-2xl" :style="'transform: scale(' + zoomLevel + ')'">
                     
-                    <!-- SVG T-Shirt Garment Mockup Silhouette -->
-                    <svg class="w-full h-full drop-shadow-2xl" viewBox="0 0 620 680" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <!-- T-Shirt Body Base with Reactive Color -->
-                        <path :fill="productColor" d="M200,60 C230,110 390,110 420,60 L570,140 L500,260 L440,230 L440,640 L180,640 L180,230 L120,260 L50,140 Z" stroke="#334155" stroke-width="2" />
-                        
-                        <!-- Collar Ribbing -->
-                        <path d="M200,60 C230,115 390,115 420,60 C390,95 230,95 200,60 Z" fill="rgba(0,0,0,0.25)" stroke="#475569" stroke-width="2" />
-                        
-                        <!-- Sleeve Seams -->
-                        <line x1="180" y1="230" x2="165" y2="120" stroke="rgba(255,255,255,0.12)" stroke-width="2" />
-                        <line x1="440" y1="230" x2="455" y2="120" stroke="rgba(255,255,255,0.12)" stroke-width="2" />
+                    <!-- 1. APEX PRO ESPORTS JERSEY SILHOUETTE -->
+                    <template x-if="garmentType === 'jersey'">
+                        <svg class="w-full h-full drop-shadow-2xl" viewBox="0 0 620 680" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Jersey Body -->
+                            <path :fill="productColor" d="M195,65 L270,120 L350,120 L425,65 L575,135 L510,250 L445,225 L445,640 L175,640 L175,225 L110,250 L45,135 Z" stroke="#334155" stroke-width="2" />
+                            
+                            <!-- Athletic Contrast Raglan Sleeve Panels -->
+                            <path d="M195,65 L270,120 L175,225 L110,250 L45,135 Z" fill="rgba(255,255,255,0.06)" stroke="#475569" stroke-width="1.5" />
+                            <path d="M425,65 L350,120 L445,225 L510,250 L575,135 Z" fill="rgba(255,255,255,0.06)" stroke="#475569" stroke-width="1.5" />
+                            
+                            <!-- Contrast Flank Breathable Mesh Panels -->
+                            <path d="M175,225 L215,250 L215,640 L175,640 Z" fill="rgba(0,0,0,0.3)" stroke="#475569" stroke-width="1.5" />
+                            <path d="M445,225 L405,250 L405,640 L445,640 Z" fill="rgba(0,0,0,0.3)" stroke="#475569" stroke-width="1.5" />
+                            
+                            <!-- Athletic V-Neck Ribbing (Front) or High Collar (Back) -->
+                            <template x-if="activeView === 'front'">
+                                <g>
+                                    <path d="M268,120 L352,120 L310,165 Z" fill="rgba(0,0,0,0.35)" stroke="#64748B" stroke-width="2" />
+                                    <path d="M272,120 L310,158 L348,120" stroke="#7C3AED" stroke-width="4" fill="none" />
+                                </g>
+                            </template>
+                            <template x-if="activeView === 'back'">
+                                <g>
+                                    <path d="M260,115 C280,135 340,135 360,115 C340,125 280,125 260,115 Z" fill="rgba(0,0,0,0.35)" stroke="#64748B" stroke-width="2" />
+                                    <line x1="220" y1="180" x2="400" y2="180" stroke="rgba(124,58,237,0.4)" stroke-dasharray="4 4" stroke-width="2" />
+                                </g>
+                            </template>
 
-                        <!-- Subtle Hem Lines -->
-                        <line x1="180" y1="620" x2="440" y2="620" stroke="rgba(0,0,0,0.18)" stroke-width="2" />
-                    </svg>
+                            <!-- Sleeve Cuffs -->
+                            <line x1="45" y1="135" x2="110" y2="250" stroke="#7C3AED" stroke-width="4" />
+                            <line x1="575" y1="135" x2="510" y2="250" stroke="#7C3AED" stroke-width="4" />
+                            <!-- Bottom Hem -->
+                            <line x1="175" y1="630" x2="445" y2="630" stroke="rgba(0,0,0,0.25)" stroke-width="3" />
+                        </svg>
+                    </template>
+
+                    <!-- 2. CAMPUS CANVAS MINIMALIST TOTE (BAG) SILHOUETTE -->
+                    <template x-if="garmentType === 'bag'">
+                        <svg class="w-full h-full drop-shadow-2xl" viewBox="0 0 620 680" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Carrying Webbing Straps -->
+                            <path d="M235,210 C235,40 250,25 310,25 C370,25 385,40 385,210" fill="none" stroke="#1E293B" stroke-width="20" stroke-linecap="round" />
+                            <path d="M235,210 C235,40 250,25 310,25 C370,25 385,40 385,210" fill="none" stroke="#475569" stroke-width="12" stroke-linecap="round" />
+                            
+                            <!-- Heavyweight Canvas Tote Body Base -->
+                            <path :fill="productColor" d="M120,200 L500,200 L475,640 C475,655 460,665 440,665 L180,665 C160,665 145,655 145,640 Z" stroke="#334155" stroke-width="3" />
+                            
+                            <!-- Top Hem Fold & Double Stitched Lines -->
+                            <rect x="120" y="200" width="380" height="25" fill="rgba(0,0,0,0.2)" stroke="#475569" stroke-width="1.5" />
+                            <line x1="120" y1="225" x2="500" y2="225" stroke="rgba(255,255,255,0.15)" stroke-width="2" />
+                            
+                            <!-- Reinforced X-Box Strap Stitches -->
+                            <g stroke="#94A3B8" stroke-width="1.5" fill="none">
+                                <rect x="223" y="202" width="24" height="24" rx="2" />
+                                <line x1="223" y1="202" x2="247" y2="226" />
+                                <line x1="247" y1="202" x2="223" y2="226" />
+
+                                <rect x="373" y="202" width="24" height="24" rx="2" />
+                                <line x1="373" y1="202" x2="397" y2="226" />
+                                <line x1="397" y1="202" x2="373" y2="226" />
+                            </g>
+                            
+                            <!-- Canvas Side Folds & Bottom Gusset Seams -->
+                            <line x1="145" y1="225" x2="160" y2="640" stroke="rgba(0,0,0,0.25)" stroke-width="2" />
+                            <line x1="475" y1="225" x2="460" y2="640" stroke="rgba(0,0,0,0.25)" stroke-width="2" />
+                            <line x1="160" y1="640" x2="460" y2="640" stroke="rgba(0,0,0,0.3)" stroke-width="2" />
+                        </svg>
+                    </template>
+
+                    <!-- 3. AERODROP HEAVYWEIGHT HOODIE SILHOUETTE -->
+                    <template x-if="garmentType === 'hoodie'">
+                        <svg class="w-full h-full drop-shadow-2xl" viewBox="0 0 620 680" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Hoodie Body Base -->
+                            <path :fill="productColor" d="M190,80 C230,120 390,120 430,80 L585,150 L520,380 L465,360 L465,640 L155,640 L155,360 L100,380 L35,150 Z" stroke="#334155" stroke-width="2" />
+                            
+                            <!-- Crossover Hood Silhouette -->
+                            <path d="M195,85 C205,15 415,15 425,85 C390,55 230,55 195,85 Z" fill="rgba(0,0,0,0.25)" stroke="#475569" stroke-width="2" />
+                            <path d="M210,80 C220,30 400,30 410,80 C380,65 240,65 210,80 Z" :fill="productColor" />
+
+                            <!-- Front Kangaroo Pocket & Drawstrings -->
+                            <template x-if="activeView === 'front'">
+                                <g>
+                                    <line x1="285" y1="110" x2="280" y2="230" stroke="#CBD5E1" stroke-width="4" stroke-linecap="round" />
+                                    <circle cx="280" cy="235" r="5" fill="#94A3B8" />
+                                    <line x1="335" y1="110" x2="340" y2="230" stroke="#CBD5E1" stroke-width="4" stroke-linecap="round" />
+                                    <circle cx="340" cy="235" r="5" fill="#94A3B8" />
+                                    
+                                    <path d="M215,480 L405,480 L435,595 L185,595 Z" fill="rgba(0,0,0,0.18)" stroke="#475569" stroke-width="2" />
+                                    <line x1="215" y1="480" x2="185" y2="595" stroke="rgba(255,255,255,0.15)" stroke-width="2" />
+                                    <line x1="405" y1="480" x2="435" y2="595" stroke="rgba(255,255,255,0.15)" stroke-width="2" />
+                                </g>
+                            </template>
+
+                            <!-- Thick 2x2 Ribbed Hem -->
+                            <rect x="155" y="605" width="310" height="35" fill="rgba(0,0,0,0.22)" stroke="#475569" stroke-width="1.5" />
+                        </svg>
+                    </template>
+
+                    <!-- 4. QUANTUM BOXY-FIT T-SHIRT SILHOUETTE -->
+                    <template x-if="garmentType === 'tshirt'">
+                        <svg class="w-full h-full drop-shadow-2xl" viewBox="0 0 620 680" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- T-Shirt Body Base with Reactive Color -->
+                            <path :fill="productColor" d="M200,60 C230,110 390,110 420,60 L570,140 L500,260 L440,230 L440,640 L180,640 L180,230 L120,260 L50,140 Z" stroke="#334155" stroke-width="2" />
+                            
+                            <!-- Collar Ribbing -->
+                            <path d="M200,60 C230,115 390,115 420,60 C390,95 230,95 200,60 Z" fill="rgba(0,0,0,0.25)" stroke="#475569" stroke-width="2" />
+                            
+                            <!-- Sleeve Seams -->
+                            <line x1="180" y1="230" x2="165" y2="120" stroke="rgba(255,255,255,0.12)" stroke-width="2" />
+                            <line x1="440" y1="230" x2="455" y2="120" stroke="rgba(255,255,255,0.12)" stroke-width="2" />
+
+                            <!-- Subtle Hem Lines -->
+                            <line x1="180" y1="620" x2="440" y2="620" stroke="rgba(0,0,0,0.18)" stroke-width="2" />
+                        </svg>
+                    </template>
+
+                    <!-- 5. HERITAGE 6-PANEL SNAPBACK (CAP) SILHOUETTE -->
+                    <template x-if="garmentType === 'cap'">
+                        <svg class="w-full h-full drop-shadow-2xl" viewBox="0 0 620 680" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Crown Dome Base -->
+                            <path :fill="productColor" d="M140,430 C140,220 220,130 310,130 C400,130 480,220 480,430 Z" stroke="#334155" stroke-width="2" />
+                            
+                            <!-- Center Seam & Panel Lines -->
+                            <line x1="310" y1="130" x2="310" y2="430" stroke="#475569" stroke-width="2" />
+                            <path d="M310,130 C250,220 210,330 190,430" stroke="#475569" stroke-width="1.5" />
+                            <path d="M310,130 C370,220 410,330 430,430" stroke="#475569" stroke-width="1.5" />
+                            
+                            <!-- Top Button -->
+                            <ellipse cx="310" cy="130" rx="14" ry="10" fill="rgba(0,0,0,0.35)" stroke="#64748B" stroke-width="2" />
+
+                            <!-- Visor / Snap Closure -->
+                            <template x-if="activeView === 'front'">
+                                <g>
+                                    <path d="M120,430 C150,530 470,530 500,430 C420,470 200,470 120,430 Z" fill="rgba(0,0,0,0.3)" stroke="#334155" stroke-width="2" />
+                                    <path d="M140,435 C170,510 450,510 480,435" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" fill="none" />
+                                </g>
+                            </template>
+                            <template x-if="activeView === 'back'">
+                                <g>
+                                    <path d="M250,430 C270,390 350,390 370,430 Z" fill="#0F172A" stroke="#475569" stroke-width="2" />
+                                    <rect x="260" y="420" width="100" height="18" rx="4" fill="#334155" />
+                                </g>
+                            </template>
+                        </svg>
+                    </template>
 
                     <!-- Fabric Realism Lighting & Fold Gradient Overlay -->
                     <div class="mockup-shading">
@@ -818,6 +964,7 @@ function editorApp() {
     return {
         customizationId: '{{ $customization->id ?? "" }}',
         productId: '{{ $selectedProduct->id ?? 1 }}',
+        garmentType: '{{ str_contains(strtolower($selectedProduct->slug ?? ""), "jersey") ? "jersey" : (str_contains(strtolower($selectedProduct->slug ?? ""), "tote") || str_contains(strtolower($selectedProduct->slug ?? ""), "bag") ? "bag" : (str_contains(strtolower($selectedProduct->slug ?? ""), "hoodie") ? "hoodie" : (str_contains(strtolower($selectedProduct->slug ?? ""), "snapback") ? "cap" : "tshirt"))) }}',
         designTitle: '{{ $customization->title ?? ($importedTitle ?? "My Custom Campus Merch") }}',
         activeSidebarTab: 'upload',
         activeView: 'front',
@@ -936,6 +1083,34 @@ function editorApp() {
         },
 
         /* ==================== WORKSPACE CONTROLS ==================== */
+        switchGarmentType(type) {
+            this.garmentType = type;
+            const productMap = {
+                'jersey': 3,
+                'bag': 5,
+                'tshirt': 2,
+                'hoodie': 1,
+                'cap': 4,
+            };
+            if (productMap[type]) {
+                this.productId = productMap[type];
+            }
+            this.recalculateCost();
+            this.$nextTick(() => {
+                if (this.editor) this.editor.canvas.calcOffset();
+            });
+            if (typeof window.showToast === 'function') {
+                const names = {
+                    'jersey': 'Apex Pro Esports Jersey',
+                    'bag': 'Campus Minimalist Tote (Bag)',
+                    'tshirt': 'Quantum Boxy Cotton Tee',
+                    'hoodie': 'AeroDrop Heavyweight Hoodie',
+                    'cap': 'Heritage 6-Panel Snapback Cap',
+                };
+                window.showToast('info', 'Active Garment: ' + (names[type] || type));
+            }
+        },
+
         switchView(v) {
             this.activeView = v;
             if (this.editor) this.editor.switchView(v);
@@ -948,15 +1123,24 @@ function editorApp() {
         },
 
         zoomIn() {
-            this.zoomLevel = Math.min(1.4, this.zoomLevel + 0.1);
+            this.zoomLevel = Math.min(1.4, Math.round((this.zoomLevel + 0.1) * 10) / 10);
+            this.$nextTick(() => {
+                if (this.editor) this.editor.canvas.calcOffset();
+            });
         },
 
         zoomOut() {
-            this.zoomLevel = Math.max(0.6, this.zoomLevel - 0.1);
+            this.zoomLevel = Math.max(0.6, Math.round((this.zoomLevel - 0.1) * 10) / 10);
+            this.$nextTick(() => {
+                if (this.editor) this.editor.canvas.calcOffset();
+            });
         },
 
         resetZoom() {
             this.zoomLevel = 1.0;
+            this.$nextTick(() => {
+                if (this.editor) this.editor.canvas.calcOffset();
+            });
         },
 
         undo() {
@@ -1259,27 +1443,39 @@ function editorApp() {
 
         exportMockupPNG() {
             if (!this.editor) return;
-            // Create offscreen canvas composite: Garment mockup background + artwork
+            const svgElement = document.querySelector('.mockup-container svg');
+            if (!svgElement) return;
+
+            // Serialize current garment SVG (Jersey, Bag, Hoodie, T-Shirt, Cap)
+            const svgString = new XMLSerializer().serializeToString(svgElement);
+            const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+            const svgUrl = URL.createObjectURL(svgBlob);
+
             const composite = document.createElement('canvas');
             composite.width = 620;
             composite.height = 680;
             const ctx = composite.getContext('2d');
 
-            // Draw garment base fill
-            ctx.fillStyle = this.productColor;
-            ctx.fillRect(0, 0, 620, 680);
+            const bgImg = new Image();
+            bgImg.onload = () => {
+                ctx.drawImage(bgImg, 0, 0, 620, 680);
+                URL.revokeObjectURL(svgUrl);
 
-            // Draw fabric canvas artwork on top
-            const artworkImg = new Image();
-            artworkImg.onload = () => {
-                ctx.drawImage(artworkImg, 130, 130, 360, 460);
-                const a = document.createElement('a');
-                a.href = composite.toDataURL('image/jpeg', 0.95);
-                a.download = (this.designTitle.replace(/\s+/g, '_') || 'campusdrop_mockup') + '_MOCKUP.jpg';
-                a.click();
-                window.showToast('info', 'Downloaded composite T-shirt mockup.');
+                // Draw fabric canvas artwork on top
+                const artworkImg = new Image();
+                artworkImg.onload = () => {
+                    ctx.drawImage(artworkImg, 130, 130, 360, 460);
+                    const a = document.createElement('a');
+                    a.href = composite.toDataURL('image/jpeg', 0.95);
+                    a.download = (this.designTitle.replace(/\s+/g, '_') || 'campusdrop_mockup') + '_' + this.garmentType.toUpperCase() + '_MOCKUP.jpg';
+                    a.click();
+                    if (typeof window.showToast === 'function') {
+                        window.showToast('info', 'Downloaded composite ' + this.garmentType.toUpperCase() + ' mockup.');
+                    }
+                };
+                artworkImg.src = this.editor.canvas.toDataURL({ format: 'png' });
             };
-            artworkImg.src = this.editor.canvas.toDataURL({ format: 'png' });
+            bgImg.src = svgUrl;
         },
 
         exportJSON() {
@@ -1303,12 +1499,17 @@ function editorApp() {
                 const container = document.getElementById('modal-3d-viewport');
                 if (!container) return;
 
+                const target3dType = this.garmentType === 'bag' ? 'tote' : this.garmentType;
+
                 if (!this.threeEngine) {
                     this.threeEngine = new window.Customizer3D('modal-3d-viewport', {
-                        productType: 'tshirt',
+                        productType: target3dType,
                         defaultColor: this.productColor,
                     });
                 } else {
+                    if (typeof this.threeEngine.setProductType === 'function') {
+                        this.threeEngine.setProductType(target3dType);
+                    }
                     this.threeEngine.setProductColor(this.productColor);
                 }
 

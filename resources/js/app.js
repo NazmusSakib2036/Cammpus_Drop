@@ -1,4 +1,5 @@
 import './bootstrap';
+import { fabric } from 'fabric';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Swal from 'sweetalert2';
@@ -10,6 +11,7 @@ import { CampusDropEditor } from './editor-2d.js';
 gsap.registerPlugin(ScrollTrigger);
 
 // Expose globals for Blade views
+window.fabric = fabric;
 window.gsap = gsap;
 window.ScrollTrigger = ScrollTrigger;
 window.Swal = Swal;

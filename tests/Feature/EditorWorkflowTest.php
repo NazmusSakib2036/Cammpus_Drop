@@ -11,7 +11,11 @@ class EditorWorkflowTest extends TestCase
 {
     public function test_can_view_2d_editor_page(): void
     {
-        $response = $this->get('/editor');
+        // Unauthenticated guest must be redirected to login
+        $this->get('/editor')->assertRedirect(route('login'));
+
+        $user = User::where('role', 'customer')->first();
+        $response = $this->actingAs($user)->get('/editor');
         $response->assertStatus(200);
         $response->assertSee('2D Design Studio');
         $response->assertSee('fabric-canvas');
@@ -20,10 +24,11 @@ class EditorWorkflowTest extends TestCase
 
     public function test_can_calculate_print_cost_via_api(): void
     {
+        $user = User::where('role', 'customer')->first();
         $product = Product::where('is_active', true)->where('is_customizable', true)->first();
         $this->assertNotNull($product);
 
-        $response = $this->postJson('/api/editor/calculate-cost', [
+        $response = $this->actingAs($user)->postJson('/api/editor/calculate-cost', [
             'product_id' => $product->id,
             'quantity' => 100,
             'print_method' => 'screen',
@@ -48,9 +53,10 @@ class EditorWorkflowTest extends TestCase
 
     public function test_cost_calculation_warns_when_artwork_overflows_boundary(): void
     {
+        $user = User::where('role', 'customer')->first();
         $product = Product::first();
 
-        $response = $this->postJson('/api/editor/calculate-cost', [
+        $response = $this->actingAs($user)->postJson('/api/editor/calculate-cost', [
             'product_id' => $product->id,
             'quantity' => 25,
             'print_method' => 'dtf',

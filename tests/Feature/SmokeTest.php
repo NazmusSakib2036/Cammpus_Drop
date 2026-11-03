@@ -18,7 +18,6 @@ class SmokeTest extends TestCase
             '/privacy',
             '/products',
             '/products/aerodrop-heavyweight-hoodie',
-            '/customizer',
             '/ai-studio',
             '/campaigns',
             '/campaigns/buet-robocarnival-2026-hoodie-drop',
@@ -57,11 +56,19 @@ class SmokeTest extends TestCase
         $this->actingAs($clubRep)->get('/club/dashboard')->assertStatus(200);
         $this->actingAs($clubRep)->get('/clubs/buet-robotics-society/workspace')->assertStatus(200);
 
-        // Student / Customer Dashboard
+        // Student / Customer Dashboard & Studios
         $student = User::where('role', 'customer')->first();
         $this->actingAs($student)->get('/customer/dashboard')->assertStatus(200);
         $this->actingAs($student)->get('/customer/customizations')->assertStatus(200);
         $this->actingAs($student)->get('/customer/orders')->assertStatus(200);
+        $this->actingAs($student)->get('/editor')->assertStatus(200);
+        $this->actingAs($student)->get('/customizer')->assertStatus(200);
+    }
+
+    public function test_guests_are_redirected_to_login_for_studios(): void
+    {
+        $this->get('/editor')->assertRedirect(route('login'));
+        $this->get('/customizer')->assertRedirect(route('login'));
     }
 }
 
