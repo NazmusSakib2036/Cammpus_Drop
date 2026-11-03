@@ -7,7 +7,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         
         <!-- Header -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-800">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4">
             <div>
                 <span class="text-xs font-bold text-violet-400 uppercase tracking-wider">Super Administrator</span>
                 <h1 class="text-3xl font-black font-display text-white mt-1">Platform Command Center</h1>
@@ -15,17 +15,16 @@
             </div>
             
             <div class="flex items-center gap-2">
-                <a href="{{ route('admin.products') }}" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs border border-slate-700 transition">
-                    Products
+                <a href="{{ route('admin.products.create') }}" class="px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold text-xs shadow-lg shadow-violet-600/30 transition">
+                    + Post Demo Product
                 </a>
-                <a href="{{ route('admin.users') }}" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs border border-slate-700 transition">
-                    Users
-                </a>
-                <a href="{{ route('admin.coupons') }}" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs border border-slate-700 transition">
-                    Coupons
+                <a href="{{ route('admin.settings') }}" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs border border-slate-700 transition">
+                    ⚙️ Shipping & Pricing
                 </a>
             </div>
         </div>
+
+        @include('admin.nav', ['active' => 'dashboard'])
 
         <!-- 8 Core Metrics Cards -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-5">

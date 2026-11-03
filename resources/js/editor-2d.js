@@ -201,21 +201,20 @@ export class CampusDropEditor {
         if (!obj) return;
         obj.set({
             transparentCorners: false,
-            cornerColor: '#7C3AED',
+            cornerColor: '#8B5CF6',
             cornerStrokeColor: '#FFFFFF',
-            cornerStrokeWidth: 2,
+            cornerStrokeWidth: 2.5,
             borderColor: '#A78BFA',
-            cornerSize: 14,
-            touchCornerSize: 28,
+            cornerSize: 16,
+            touchCornerSize: 32,
             cornerStyle: 'circle',
-            borderScaleFactor: 2,
+            borderScaleFactor: 2.5,
             borderDashArray: [4, 4],
-            padding: 6,
+            padding: 8,
             rotatingPointOffset: 32,
             hasControls: true,
             hasBorders: true,
             selectable: true,
-            lockUniScaling: this.aspectRatioLocked,
         });
 
         if (typeof obj.setControlsVisibility === 'function') {
@@ -239,11 +238,52 @@ export class CampusDropEditor {
         if (this.canvas) {
             this.canvas.uniformScaling = this.aspectRatioLocked;
         }
-        const activeObj = this.canvas ? this.canvas.getActiveObject() : null;
-        if (activeObj) {
-            activeObj.set('lockUniScaling', this.aspectRatioLocked);
+        if (this.canvas) {
             this.canvas.requestRenderAll();
         }
+    }
+
+    setDimensions(width, height) {
+        if (!this.canvas) return;
+        this.canvas.setWidth(width);
+        this.canvas.setHeight(height);
+        this.canvas.calcOffset();
+        this.canvas.renderAll();
+        this.checkBounds();
+    }
+
+    fitWidth() {
+        const obj = this.canvas ? this.canvas.getActiveObject() : null;
+        if (!obj) return;
+        const targetW = this.canvas.width * 0.9;
+        if (this.aspectRatioLocked) {
+            obj.scaleToWidth(targetW);
+        } else {
+            obj.set('scaleX', targetW / (obj.width || 1));
+        }
+        obj.centerH();
+        obj.setCoords();
+        this.canvas.renderAll();
+        this.handleObjectChange(obj);
+        this.pushHistory();
+        this.checkBounds();
+    }
+
+    fitHeight() {
+        const obj = this.canvas ? this.canvas.getActiveObject() : null;
+        if (!obj) return;
+        const targetH = this.canvas.height * 0.9;
+        if (this.aspectRatioLocked) {
+            obj.scaleToHeight(targetH);
+        } else {
+            obj.set('scaleY', targetH / (obj.height || 1));
+        }
+        obj.centerV();
+        obj.setCoords();
+        this.canvas.renderAll();
+        this.handleObjectChange(obj);
+        this.pushHistory();
+        this.checkBounds();
     }
 
     resetAspectRatio() {

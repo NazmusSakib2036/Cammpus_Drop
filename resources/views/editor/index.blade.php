@@ -20,27 +20,22 @@
 
     .printable-boundary {
         position: absolute;
-        width: 360px;
-        height: 460px;
-        top: 130px;
-        left: 130px;
-        border: 2px dashed rgba(167, 139, 250, 0.45);
+        border: 2px dashed rgba(167, 139, 250, 0.55);
         border-radius: 8px;
         pointer-events: none;
         z-index: 10;
-        transition: border-color 0.2s ease;
+        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .printable-boundary.boundary-warning {
-        border-color: rgba(244, 63, 94, 0.9);
-        box-shadow: 0 0 15px rgba(244, 63, 94, 0.25);
+        border-color: rgba(244, 63, 94, 0.95);
+        box-shadow: 0 0 18px rgba(244, 63, 94, 0.35);
     }
 
     .canvas-container {
         position: absolute !important;
-        top: 130px !important;
-        left: 130px !important;
         z-index: 15 !important;
+        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     }
 </style>
 @endpush
@@ -439,6 +434,34 @@
                     </div>
                 </div>
 
+                <!-- Fabric Grade Selector (Admin Controlled & Dynamic) -->
+                <div class="flex items-center gap-1.5 shrink-0 bg-slate-950 px-2.5 py-1 rounded-xl border border-slate-800">
+                    <span class="text-[11px] text-slate-400 font-semibold hidden xl:inline">Fabric:</span>
+                    <select x-model="selectedFabricId" @change="onFabricSelect()" class="bg-transparent text-xs font-bold text-cyan-300 focus:outline-none cursor-pointer">
+                        <template x-for="f in currentGarmentFabrics" :key="f.id">
+                            <option :value="f.id" x-text="f.name + (f.additional_cost > 0 ? ' (+৳' + Math.round(f.additional_cost) + ')' : '')" class="bg-slate-900 text-white"></option>
+                        </template>
+                    </select>
+                </div>
+
+                <!-- Jersey Sublimation Pattern / Style (When Jersey is selected) -->
+                <div x-show="garmentType === 'jersey'" class="flex items-center gap-2 shrink-0 bg-violet-950/40 px-2.5 py-1 rounded-xl border border-violet-500/30">
+                    <span class="text-[11px] font-bold text-violet-300">Kit Style:</span>
+                    <select x-model="jerseyPattern" class="bg-slate-950 px-2 py-0.5 rounded-lg border border-slate-700 text-[11px] font-semibold text-white focus:outline-none focus:border-cyan-400 cursor-pointer">
+                        <option value="solid">Solid Minimal</option>
+                        <option value="cyber_stripes">⚡ Speed Racing Stripes</option>
+                        <option value="hex_mesh">🔷 Tech Hex Grid</option>
+                        <option value="varsity_split">🌓 Split Two-Tone</option>
+                        <option value="chevron_rise">🔺 Chevron Rise</option>
+                    </select>
+                    <!-- Accent Color for Pattern -->
+                    <div class="flex items-center gap-1" title="Kit Accent Color">
+                        <template x-for="ac in jerseyAccentColors" :key="ac">
+                            <button type="button" @click="jerseyAccentColor = ac" :class="jerseyAccentColor === ac ? 'scale-125 ring-2 ring-white shadow' : 'opacity-70 hover:opacity-100'" class="w-3.5 h-3.5 rounded-full border border-slate-700 transition" :style="'background-color:' + ac"></button>
+                        </template>
+                    </div>
+                </div>
+
                 <!-- Garment Size Selector (Distinct from artwork size) -->
                 <div class="flex items-center gap-1.5 shrink-0">
                     <span class="text-xs text-slate-400 hidden lg:inline">Garment Size:</span>
@@ -457,7 +480,7 @@
             <div x-show="!isWithinBounds" x-transition class="absolute top-14 left-6 right-6 z-30 p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/40 text-rose-300 text-xs flex items-center justify-between shadow-xl">
                 <div class="flex items-center gap-2">
                     <svg class="w-4 h-4 text-rose-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-                    <span><strong>Warning:</strong> Artwork elements extend outside the 12" x 16" printable chest area! They will be clipped during production.</span>
+                    <span><strong>Warning:</strong> Artwork elements extend outside the printable area! They will be clipped during production.</span>
                 </div>
                 <button type="button" @click="fitArtworkWithinBounds()" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold transition">
                     Auto-Fit Inside
@@ -467,73 +490,131 @@
             <!-- Center Mockup Stage -->
             <div class="flex-1 flex items-center justify-center p-6 overflow-auto">
                 
-                <!-- Mockup Wrapper (Scales with Zoom) -->
-                <div class="mockup-container shadow-2xl" :style="'transform: scale(' + zoomLevel + ')'">
+                <!-- Mockup Wrapper (Scales with Zoom and Garment Class) -->
+                <div class="mockup-container shadow-2xl" :class="'garment-' + garmentType" :style="'transform: scale(' + zoomLevel + ')'">
                     
                     <!-- 1. APEX PRO ESPORTS JERSEY SILHOUETTE -->
                     <template x-if="garmentType === 'jersey'">
                         <svg class="w-full h-full drop-shadow-2xl" viewBox="0 0 620 680" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <!-- Jersey Body -->
-                            <path :fill="productColor" d="M195,65 L270,120 L350,120 L425,65 L575,135 L510,250 L445,225 L445,640 L175,640 L175,225 L110,250 L45,135 Z" stroke="#334155" stroke-width="2" />
-                            
-                            <!-- Athletic Contrast Raglan Sleeve Panels -->
-                            <path d="M195,65 L270,120 L175,225 L110,250 L45,135 Z" fill="rgba(255,255,255,0.06)" stroke="#475569" stroke-width="1.5" />
-                            <path d="M425,65 L350,120 L445,225 L510,250 L575,135 Z" fill="rgba(255,255,255,0.06)" stroke="#475569" stroke-width="1.5" />
-                            
-                            <!-- Contrast Flank Breathable Mesh Panels -->
-                            <path d="M175,225 L215,250 L215,640 L175,640 Z" fill="rgba(0,0,0,0.3)" stroke="#475569" stroke-width="1.5" />
-                            <path d="M445,225 L405,250 L405,640 L445,640 Z" fill="rgba(0,0,0,0.3)" stroke="#475569" stroke-width="1.5" />
-                            
-                            <!-- Athletic V-Neck Ribbing (Front) or High Collar (Back) -->
+                            <defs>
+                                <pattern id="jerseyHexPattern" width="24" height="41.569" patternUnits="userSpaceOnUse" patternTransform="scale(0.8)">
+                                    <path d="M12,0 L24,6.928 L24,20.785 L12,27.713 L0,20.785 L0,6.928 Z" fill="none" :stroke="jerseyAccentColor" stroke-width="1.2" opacity="0.35"/>
+                                    <path d="M0,41.569 L12,34.641 L24,41.569" fill="none" :stroke="jerseyAccentColor" stroke-width="1.2" opacity="0.35"/>
+                                </pattern>
+                                <linearGradient id="jerseyShade" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.08" />
+                                    <stop offset="60%" stop-color="#000000" stop-opacity="0" />
+                                    <stop offset="100%" stop-color="#000000" stop-opacity="0.28" />
+                                </linearGradient>
+                                <linearGradient id="speedStripeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" :stop-color="jerseyAccentColor" stop-opacity="0.9" />
+                                    <stop offset="100%" :stop-color="jerseyAccentColor" stop-opacity="0.1" />
+                                </linearGradient>
+                            </defs>
+
+                            <!-- Jersey Body Silhouette (Curved Ergonomic Athletic Cut) -->
+                            <path :fill="productColor" d="M190,68 C225,95 270,118 310,122 C350,118 395,95 430,68 L578,140 C555,185 530,230 505,265 L445,230 L445,635 C445,645 435,650 420,650 L200,650 C185,650 175,645 175,635 L175,230 L115,265 C90,230 65,185 42,140 Z" stroke="#334155" stroke-width="2.5" />
+                            <path fill="url(#jerseyShade)" d="M190,68 C225,95 270,118 310,122 C350,118 395,95 430,68 L578,140 C555,185 530,230 505,265 L445,230 L445,635 C445,645 435,650 420,650 L200,650 C185,650 175,645 175,635 L175,230 L115,265 C90,230 65,185 42,140 Z" />
+
+                            <!-- Dynamic Jersey Sublimation Styles -->
+                            <template x-if="jerseyPattern === 'cyber_stripes'">
+                                <g fill="none" stroke-linecap="round">
+                                    <path d="M100,160 L380,640" stroke="url(#speedStripeGrad)" stroke-width="42" opacity="0.85" />
+                                    <path d="M150,140 L430,620" stroke="url(#speedStripeGrad)" stroke-width="16" opacity="0.6" />
+                                    <path d="M60,200 L280,640" stroke="url(#speedStripeGrad)" stroke-width="10" opacity="0.4" />
+                                </g>
+                            </template>
+
+                            <template x-if="jerseyPattern === 'hex_mesh'">
+                                <rect x="175" y="125" width="270" height="520" fill="url(#jerseyHexPattern)" />
+                            </template>
+
+                            <template x-if="jerseyPattern === 'varsity_split'">
+                                <path :fill="jerseyAccentColor" opacity="0.8" d="M310,122 L430,68 L578,140 L505,265 L445,230 L445,650 L310,650 Z" />
+                            </template>
+
+                            <template x-if="jerseyPattern === 'chevron_rise'">
+                                <g fill="none" :stroke="jerseyAccentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity="0.75">
+                                    <polyline points="230,360 310,310 390,360" />
+                                    <polyline points="220,440 310,385 400,440" />
+                                    <polyline points="210,520 310,460 410,520" />
+                                </g>
+                            </template>
+
+                            <!-- Raglan Sleeve Seam Flatlock Stitching -->
+                            <path d="M190,68 C210,110 205,170 175,230" fill="none" stroke="#64748B" stroke-width="2" stroke-dasharray="4 3" />
+                            <path d="M430,68 C410,110 415,170 445,230" fill="none" stroke="#64748B" stroke-width="2" stroke-dasharray="4 3" />
+
+                            <!-- Side Ventilation Mesh Panels (Honeycomb Airflow) -->
+                            <path d="M175,230 C195,260 200,320 200,650 L175,650 Z" fill="rgba(0,0,0,0.35)" stroke="#475569" stroke-width="1.5" />
+                            <path d="M445,230 C425,260 420,320 420,650 L445,650 Z" fill="rgba(0,0,0,0.35)" stroke="#475569" stroke-width="1.5" />
+
+                            <!-- Sleeve Cuffs with Contrast Varsity Trim -->
+                            <line x1="42" y1="140" x2="115" y2="265" :stroke="jerseyAccentColor" stroke-width="6" stroke-linecap="round" />
+                            <line x1="578" y1="140" x2="505" y2="265" :stroke="jerseyAccentColor" stroke-width="6" stroke-linecap="round" />
+
+                            <!-- Authentic V-Neck Collar (Front) or High Athletic Collar (Back) -->
                             <template x-if="activeView === 'front'">
                                 <g>
-                                    <path d="M268,120 L352,120 L310,165 Z" fill="rgba(0,0,0,0.35)" stroke="#64748B" stroke-width="2" />
-                                    <path d="M272,120 L310,158 L348,120" stroke="#7C3AED" stroke-width="4" fill="none" />
+                                    <path d="M260,112 L360,112 L310,172 Z" fill="#0B132B" stroke="#64748B" stroke-width="2.5" />
+                                    <path d="M264,112 L310,165 L356,112" :stroke="jerseyAccentColor" stroke-width="4.5" fill="none" stroke-linecap="round" />
+                                    <path d="M272,112 L310,154 L348,112" stroke="#FFFFFF" stroke-width="1.5" fill="none" opacity="0.6" />
                                 </g>
                             </template>
                             <template x-if="activeView === 'back'">
                                 <g>
-                                    <path d="M260,115 C280,135 340,135 360,115 C340,125 280,125 260,115 Z" fill="rgba(0,0,0,0.35)" stroke="#64748B" stroke-width="2" />
-                                    <line x1="220" y1="180" x2="400" y2="180" stroke="rgba(124,58,237,0.4)" stroke-dasharray="4 4" stroke-width="2" />
+                                    <path d="M255,108 C280,128 340,128 365,108 C345,120 275,120 255,108 Z" fill="#0B132B" stroke="#64748B" stroke-width="2.5" />
+                                    <line x1="220" y1="175" x2="400" y2="175" stroke="#38BDF8" stroke-dasharray="6 4" stroke-width="1.5" opacity="0.4" />
+                                    <text x="310" y="195" font-family="'Space Grotesk', sans-serif" font-size="10" font-weight="bold" fill="#64748B" text-anchor="middle" letter-spacing="4">PLAYER NAME AREA</text>
                                 </g>
                             </template>
 
-                            <!-- Sleeve Cuffs -->
-                            <line x1="45" y1="135" x2="110" y2="250" stroke="#7C3AED" stroke-width="4" />
-                            <line x1="575" y1="135" x2="510" y2="250" stroke="#7C3AED" stroke-width="4" />
-                            <!-- Bottom Hem -->
-                            <line x1="175" y1="630" x2="445" y2="630" stroke="rgba(0,0,0,0.25)" stroke-width="3" />
+                            <!-- Authentic Woven Athletic Hem Jock Tag (Bottom Left) -->
+                            <g transform="translate(182, 608)">
+                                <rect width="45" height="32" rx="3" fill="#0F172A" stroke="#38BDF8" stroke-width="1" />
+                                <text x="22.5" y="11" font-family="'Space Grotesk', sans-serif" font-size="6" font-weight="900" fill="#38BDF8" text-anchor="middle" letter-spacing="1">AERO-TECH</text>
+                                <text x="22.5" y="20" font-family="'Space Grotesk', sans-serif" font-size="5" font-weight="bold" fill="#E2E8F0" text-anchor="middle" letter-spacing="0.5">NUB COMBAT</text>
+                                <text x="22.5" y="28" font-family="'Courier New', monospace" font-size="5" fill="#64748B" text-anchor="middle">SPEC-2026</text>
+                            </g>
                         </svg>
                     </template>
 
                     <!-- 2. CAMPUS CANVAS MINIMALIST TOTE (BAG) SILHOUETTE -->
                     <template x-if="garmentType === 'bag'">
                         <svg class="w-full h-full drop-shadow-2xl" viewBox="0 0 620 680" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="canvasShade" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.08" />
+                                    <stop offset="100%" stop-color="#000000" stop-opacity="0.22" />
+                                </linearGradient>
+                            </defs>
+
                             <!-- Carrying Webbing Straps -->
-                            <path d="M235,210 C235,40 250,25 310,25 C370,25 385,40 385,210" fill="none" stroke="#1E293B" stroke-width="20" stroke-linecap="round" />
-                            <path d="M235,210 C235,40 250,25 310,25 C370,25 385,40 385,210" fill="none" stroke="#475569" stroke-width="12" stroke-linecap="round" />
-                            
+                            <path d="M230,215 C230,35 250,20 310,20 C370,20 390,35 390,215" fill="none" stroke="#1E293B" stroke-width="22" stroke-linecap="round" />
+                            <path d="M230,215 C230,35 250,20 310,20 C370,20 390,35 390,215" fill="none" stroke="#475569" stroke-width="14" stroke-linecap="round" />
+
                             <!-- Heavyweight Canvas Tote Body Base -->
                             <path :fill="productColor" d="M120,200 L500,200 L475,640 C475,655 460,665 440,665 L180,665 C160,665 145,655 145,640 Z" stroke="#334155" stroke-width="3" />
-                            
+                            <path fill="url(#canvasShade)" d="M120,200 L500,200 L475,640 C475,655 460,665 440,665 L180,665 C160,665 145,655 145,640 Z" />
+
                             <!-- Top Hem Fold & Double Stitched Lines -->
-                            <rect x="120" y="200" width="380" height="25" fill="rgba(0,0,0,0.2)" stroke="#475569" stroke-width="1.5" />
-                            <line x1="120" y1="225" x2="500" y2="225" stroke="rgba(255,255,255,0.15)" stroke-width="2" />
-                            
+                            <rect x="120" y="200" width="380" height="28" fill="rgba(0,0,0,0.22)" stroke="#475569" stroke-width="1.5" />
+                            <line x1="120" y1="228" x2="500" y2="228" stroke="rgba(255,255,255,0.18)" stroke-width="2" />
+
                             <!-- Reinforced X-Box Strap Stitches -->
                             <g stroke="#94A3B8" stroke-width="1.5" fill="none">
-                                <rect x="223" y="202" width="24" height="24" rx="2" />
-                                <line x1="223" y1="202" x2="247" y2="226" />
-                                <line x1="247" y1="202" x2="223" y2="226" />
+                                <rect x="218" y="202" width="24" height="24" rx="2" fill="rgba(0,0,0,0.2)" />
+                                <line x1="218" y1="202" x2="242" y2="226" />
+                                <line x1="242" y1="202" x2="218" y2="226" />
 
-                                <rect x="373" y="202" width="24" height="24" rx="2" />
-                                <line x1="373" y1="202" x2="397" y2="226" />
-                                <line x1="397" y1="202" x2="373" y2="226" />
+                                <rect x="378" y="202" width="24" height="24" rx="2" fill="rgba(0,0,0,0.2)" />
+                                <line x1="378" y1="202" x2="402" y2="226" />
+                                <line x1="402" y1="202" x2="378" y2="226" />
                             </g>
-                            
+
                             <!-- Canvas Side Folds & Bottom Gusset Seams -->
-                            <line x1="145" y1="225" x2="160" y2="640" stroke="rgba(0,0,0,0.25)" stroke-width="2" />
-                            <line x1="475" y1="225" x2="460" y2="640" stroke="rgba(0,0,0,0.25)" stroke-width="2" />
+                            <line x1="145" y1="228" x2="160" y2="640" stroke="rgba(0,0,0,0.25)" stroke-width="2" />
+                            <line x1="475" y1="228" x2="460" y2="640" stroke="rgba(0,0,0,0.25)" stroke-width="2" />
                             <line x1="160" y1="640" x2="460" y2="640" stroke="rgba(0,0,0,0.3)" stroke-width="2" />
                         </svg>
                     </template>
@@ -541,75 +622,175 @@
                     <!-- 3. AERODROP HEAVYWEIGHT HOODIE SILHOUETTE -->
                     <template x-if="garmentType === 'hoodie'">
                         <svg class="w-full h-full drop-shadow-2xl" viewBox="0 0 620 680" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <!-- Hoodie Body Base -->
-                            <path :fill="productColor" d="M190,80 C230,120 390,120 430,80 L585,150 L520,380 L465,360 L465,640 L155,640 L155,360 L100,380 L35,150 Z" stroke="#334155" stroke-width="2" />
-                            
-                            <!-- Crossover Hood Silhouette -->
-                            <path d="M195,85 C205,15 415,15 425,85 C390,55 230,55 195,85 Z" fill="rgba(0,0,0,0.25)" stroke="#475569" stroke-width="2" />
-                            <path d="M210,80 C220,30 400,30 410,80 C380,65 240,65 210,80 Z" :fill="productColor" />
+                            <defs>
+                                <linearGradient id="hoodieShade" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.07" />
+                                    <stop offset="100%" stop-color="#000000" stop-opacity="0.25" />
+                                </linearGradient>
+                                <linearGradient id="agletGrad" x1="0" y1="0" x2="1" y2="0">
+                                    <stop offset="0%" stop-color="#94A3B8" />
+                                    <stop offset="50%" stop-color="#F1F5F9" />
+                                    <stop offset="100%" stop-color="#64748B" />
+                                </linearGradient>
+                            </defs>
 
-                            <!-- Front Kangaroo Pocket & Drawstrings -->
+                            <!-- Hoodie Body Base (Ergonomic Heavyweight Streetwear Drop Shoulder) -->
+                            <path :fill="productColor" d="M190,82 C225,115 395,115 430,82 L588,155 C565,270 540,380 515,400 L460,375 L460,635 C460,645 450,650 435,650 L185,650 C170,650 160,645 160,635 L160,375 L105,400 C80,380 55,270 32,155 Z" stroke="#334155" stroke-width="2.5" />
+                            <path fill="url(#hoodieShade)" d="M190,82 C225,115 395,115 430,82 L588,155 C565,270 540,380 515,400 L460,375 L460,635 C460,645 450,650 435,650 L185,650 C170,650 160,645 160,635 L160,375 L105,400 C80,380 55,270 32,155 Z" />
+
+                            <!-- Crossover Hood Silhouette -->
+                            <path d="M190,82 C200,10 420,10 430,82 C390,52 230,52 190,82 Z" fill="rgba(0,0,0,0.35)" stroke="#475569" stroke-width="2" />
+                            <path d="M205,78 C215,22 405,22 415,78 C380,62 240,62 205,78 Z" :fill="productColor" />
+
+                            <!-- Drop-Shoulder Seams -->
+                            <line x1="160" y1="210" x2="160" y2="375" stroke="rgba(0,0,0,0.25)" stroke-width="2" />
+                            <line x1="460" y1="210" x2="460" y2="375" stroke="rgba(0,0,0,0.25)" stroke-width="2" />
+
+                            <!-- 2x2 Ribbed Sleeve Cuffs -->
+                            <rect x="500" y="380" width="30" height="28" rx="3" transform="rotate(-30 500 380)" fill="rgba(0,0,0,0.3)" stroke="#475569" stroke-width="1.5" />
+                            <rect x="90" y="395" width="30" height="28" rx="3" transform="rotate(30 90 395)" fill="rgba(0,0,0,0.3)" stroke="#475569" stroke-width="1.5" />
+
+                            <!-- FRONT VIEW: Drawstrings & Kangaroo Pouch -->
                             <template x-if="activeView === 'front'">
                                 <g>
-                                    <line x1="285" y1="110" x2="280" y2="230" stroke="#CBD5E1" stroke-width="4" stroke-linecap="round" />
-                                    <circle cx="280" cy="235" r="5" fill="#94A3B8" />
-                                    <line x1="335" y1="110" x2="340" y2="230" stroke="#CBD5E1" stroke-width="4" stroke-linecap="round" />
-                                    <circle cx="340" cy="235" r="5" fill="#94A3B8" />
-                                    
-                                    <path d="M215,480 L405,480 L435,595 L185,595 Z" fill="rgba(0,0,0,0.18)" stroke="#475569" stroke-width="2" />
-                                    <line x1="215" y1="480" x2="185" y2="595" stroke="rgba(255,255,255,0.15)" stroke-width="2" />
-                                    <line x1="405" y1="480" x2="435" y2="595" stroke="rgba(255,255,255,0.15)" stroke-width="2" />
+                                    <!-- Hood Eyelet Grommets -->
+                                    <circle cx="282" cy="100" r="4" fill="#0F172A" stroke="#94A3B8" stroke-width="1.5" />
+                                    <circle cx="338" cy="100" r="4" fill="#0F172A" stroke="#94A3B8" stroke-width="1.5" />
+
+                                    <!-- Left Drawstring with Metallic Aglet -->
+                                    <path d="M282,104 C280,150 275,190 272,240" fill="none" stroke="#E2E8F0" stroke-width="4.5" stroke-linecap="round" />
+                                    <rect x="269.5" y="240" width="5" height="15" rx="1.5" fill="url(#agletGrad)" stroke="#475569" stroke-width="0.5" />
+
+                                    <!-- Right Drawstring with Metallic Aglet -->
+                                    <path d="M338,104 C340,150 345,190 348,240" fill="none" stroke="#E2E8F0" stroke-width="4.5" stroke-linecap="round" />
+                                    <rect x="345.5" y="240" width="5" height="15" rx="1.5" fill="url(#agletGrad)" stroke="#475569" stroke-width="0.5" />
+
+                                    <!-- Kangaroo Pocket with Curved Hand Entries & Shadow -->
+                                    <path d="M210,470 L410,470 L445,605 L175,605 Z" fill="rgba(0,0,0,0.22)" stroke="#475569" stroke-width="2" />
+                                    <line x1="210" y1="470" x2="175" y2="605" stroke="rgba(255,255,255,0.18)" stroke-width="2.5" />
+                                    <line x1="410" y1="470" x2="445" y2="605" stroke="rgba(255,255,255,0.18)" stroke-width="2.5" />
+                                    <line x1="210" y1="470" x2="410" y2="470" stroke="rgba(0,0,0,0.35)" stroke-width="2.5" />
                                 </g>
                             </template>
 
-                            <!-- Thick 2x2 Ribbed Hem -->
-                            <rect x="155" y="605" width="310" height="35" fill="rgba(0,0,0,0.22)" stroke="#475569" stroke-width="1.5" />
+                            <!-- BACK VIEW: Hood Drape Outline -->
+                            <template x-if="activeView === 'back'">
+                                <g>
+                                    <path d="M220,85 C250,150 370,150 400,85 Z" fill="rgba(0,0,0,0.3)" stroke="#475569" stroke-width="2" />
+                                </g>
+                            </template>
+
+                            <!-- Thick 2x2 Ribbed Hem Band -->
+                            <rect x="160" y="615" width="300" height="35" fill="rgba(0,0,0,0.28)" stroke="#475569" stroke-width="1.5" />
+                            <line x1="160" y1="615" x2="460" y2="615" stroke="rgba(255,255,255,0.12)" stroke-width="1.5" />
                         </svg>
                     </template>
 
                     <!-- 4. QUANTUM BOXY-FIT T-SHIRT SILHOUETTE -->
                     <template x-if="garmentType === 'tshirt'">
                         <svg class="w-full h-full drop-shadow-2xl" viewBox="0 0 620 680" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <!-- T-Shirt Body Base with Reactive Color -->
-                            <path :fill="productColor" d="M200,60 C230,110 390,110 420,60 L570,140 L500,260 L440,230 L440,640 L180,640 L180,230 L120,260 L50,140 Z" stroke="#334155" stroke-width="2" />
-                            
-                            <!-- Collar Ribbing -->
-                            <path d="M200,60 C230,115 390,115 420,60 C390,95 230,95 200,60 Z" fill="rgba(0,0,0,0.25)" stroke="#475569" stroke-width="2" />
-                            
-                            <!-- Sleeve Seams -->
-                            <line x1="180" y1="230" x2="165" y2="120" stroke="rgba(255,255,255,0.12)" stroke-width="2" />
-                            <line x1="440" y1="230" x2="455" y2="120" stroke="rgba(255,255,255,0.12)" stroke-width="2" />
+                            <defs>
+                                <linearGradient id="teeShade" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.08" />
+                                    <stop offset="100%" stop-color="#000000" stop-opacity="0.22" />
+                                </linearGradient>
+                            </defs>
+                            <!-- T-Shirt Body Base -->
+                            <path :fill="productColor" d="M195,65 C225,108 395,108 425,65 L572,142 C545,190 520,240 495,270 L442,235 L442,640 C442,648 435,650 420,650 L200,650 C185,650 178,648 178,640 L178,235 L125,270 C100,240 75,190 48,142 Z" stroke="#334155" stroke-width="2.5" />
+                            <path fill="url(#teeShade)" d="M195,65 C225,108 395,108 425,65 L572,142 C545,190 520,240 495,270 L442,235 L442,640 C442,648 435,650 420,650 L200,650 C185,650 178,648 178,640 L178,235 L125,270 C100,240 75,190 48,142 Z" />
 
-                            <!-- Subtle Hem Lines -->
-                            <line x1="180" y1="620" x2="440" y2="620" stroke="rgba(0,0,0,0.18)" stroke-width="2" />
+                            <!-- Collar Ribbing -->
+                            <template x-if="activeView === 'front'">
+                                <g>
+                                    <path d="M195,65 C225,115 395,115 425,65 C395,95 225,95 195,65 Z" fill="rgba(0,0,0,0.3)" stroke="#475569" stroke-width="2" />
+                                    <path d="M210,75 C240,118 380,118 410,75" stroke="rgba(255,255,255,0.15)" stroke-width="1.5" fill="none" />
+                                </g>
+                            </template>
+                            <template x-if="activeView === 'back'">
+                                <g>
+                                    <path d="M195,65 C225,85 395,85 425,65 C395,78 225,78 195,65 Z" fill="rgba(0,0,0,0.3)" stroke="#475569" stroke-width="2" />
+                                    <line x1="220" y1="120" x2="400" y2="120" stroke="rgba(255,255,255,0.12)" stroke-dasharray="4 4" stroke-width="1.5" />
+                                </g>
+                            </template>
+
+                            <!-- Sleeve Stitch Lines -->
+                            <line x1="178" y1="235" x2="160" y2="125" stroke="rgba(255,255,255,0.12)" stroke-width="2" />
+                            <line x1="442" y1="235" x2="460" y2="125" stroke="rgba(255,255,255,0.12)" stroke-width="2" />
+
+                            <!-- Double-Needle Bottom Hem Line -->
+                            <line x1="178" y1="628" x2="442" y2="628" stroke="rgba(0,0,0,0.22)" stroke-width="2" />
+                            <line x1="178" y1="634" x2="442" y2="634" stroke="rgba(255,255,255,0.1)" stroke-width="1.5" />
                         </svg>
                     </template>
 
                     <!-- 5. HERITAGE 6-PANEL SNAPBACK (CAP) SILHOUETTE -->
                     <template x-if="garmentType === 'cap'">
                         <svg class="w-full h-full drop-shadow-2xl" viewBox="0 0 620 680" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <!-- Crown Dome Base -->
-                            <path :fill="productColor" d="M140,430 C140,220 220,130 310,130 C400,130 480,220 480,430 Z" stroke="#334155" stroke-width="2" />
-                            
-                            <!-- Center Seam & Panel Lines -->
-                            <line x1="310" y1="130" x2="310" y2="430" stroke="#475569" stroke-width="2" />
-                            <path d="M310,130 C250,220 210,330 190,430" stroke="#475569" stroke-width="1.5" />
-                            <path d="M310,130 C370,220 410,330 430,430" stroke="#475569" stroke-width="1.5" />
-                            
-                            <!-- Top Button -->
-                            <ellipse cx="310" cy="130" rx="14" ry="10" fill="rgba(0,0,0,0.35)" stroke="#64748B" stroke-width="2" />
+                            <defs>
+                                <linearGradient id="capVisorShadow" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#000000" stop-opacity="0.4" />
+                                    <stop offset="100%" stop-color="#000000" stop-opacity="0.1" />
+                                </linearGradient>
+                                <radialGradient id="capCrownGlow" cx="50%" cy="40%" r="60%">
+                                    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.12"/>
+                                    <stop offset="100%" stop-color="#000000" stop-opacity="0.3"/>
+                                </radialGradient>
+                            </defs>
 
-                            <!-- Visor / Snap Closure -->
+                            <!-- Crown Dome Base (Smooth Natural Anatomical Curvature) -->
+                            <path :fill="productColor" d="M165,420 C165,210 230,135 310,135 C390,135 455,210 455,420 Z" stroke="#334155" stroke-width="2.5" />
+                            <path fill="url(#capCrownGlow)" d="M165,420 C165,210 230,135 310,135 C390,135 455,210 455,420 Z" />
+
+                            <!-- 6-Panel Structural Seams -->
+                            <line x1="310" y1="135" x2="310" y2="420" stroke="#475569" stroke-width="2" />
+                            <path d="M310,135 C260,215 220,320 200,420" stroke="#475569" stroke-width="1.8" />
+                            <path d="M310,135 C360,215 400,320 420,420" stroke="#475569" stroke-width="1.8" />
+
+                            <!-- Embroidered Ventilation Eyelet Grommets -->
+                            <circle cx="250" cy="250" r="5" fill="#0F172A" stroke="#64748B" stroke-width="2" />
+                            <circle cx="370" cy="250" r="5" fill="#0F172A" stroke="#64748B" stroke-width="2" />
+                            <circle cx="215" cy="330" r="5" fill="#0F172A" stroke="#64748B" stroke-width="2" />
+                            <circle cx="405" cy="330" r="5" fill="#0F172A" stroke="#64748B" stroke-width="2" />
+
+                            <!-- Top Squatchee Button -->
+                            <ellipse cx="310" cy="135" rx="14" ry="9" fill="#0B132B" stroke="#64748B" stroke-width="2" />
+                            <ellipse cx="310" cy="134" rx="10" ry="6" :fill="productColor" />
+
+                            <!-- FRONT VIEW: Curved Structured Visor (Brim) with 4 Concentric Topstitch Rows -->
                             <template x-if="activeView === 'front'">
                                 <g>
-                                    <path d="M120,430 C150,530 470,530 500,430 C420,470 200,470 120,430 Z" fill="rgba(0,0,0,0.3)" stroke="#334155" stroke-width="2" />
-                                    <path d="M140,435 C170,510 450,510 480,435" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" fill="none" />
+                                    <!-- Visor Base -->
+                                    <path d="M145,418 C180,515 440,515 475,418 C415,448 205,448 145,418 Z" :fill="productColor" stroke="#334155" stroke-width="2.5" />
+                                    <path d="M145,418 C180,515 440,515 475,418 C415,448 205,448 145,418 Z" fill="url(#capVisorShadow)" />
+                                    
+                                    <!-- 4 Rows of Visor Stitching -->
+                                    <path d="M165,428 C195,490 425,490 455,428" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" stroke-dasharray="6 3" fill="none" />
+                                    <path d="M175,438 C205,495 415,495 445,438" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" stroke-dasharray="6 3" fill="none" />
+                                    <path d="M185,448 C215,500 405,500 435,448" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" stroke-dasharray="6 3" fill="none" />
+                                    <path d="M195,458 C225,505 395,505 425,458" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" stroke-dasharray="6 3" fill="none" />
                                 </g>
                             </template>
+
+                            <!-- BACK VIEW: Keyhole Opening & Snapback Adjustable Strap -->
                             <template x-if="activeView === 'back'">
                                 <g>
-                                    <path d="M250,430 C270,390 350,390 370,430 Z" fill="#0F172A" stroke="#475569" stroke-width="2" />
-                                    <rect x="260" y="420" width="100" height="18" rx="4" fill="#334155" />
+                                    <!-- Keyhole Arch Cutout -->
+                                    <path d="M235,420 C250,360 370,360 385,420 Z" fill="#0B132B" stroke="#475569" stroke-width="2" />
+                                    
+                                    <!-- Inner Sweatband Arch -->
+                                    <path d="M245,420 C258,375 362,375 375,420" fill="none" stroke="#64748B" stroke-width="3" />
+
+                                    <!-- Snapback Plastic Strap Base -->
+                                    <rect x="235" y="405" width="150" height="20" rx="4" fill="#1E293B" stroke="#475569" stroke-width="1.5" />
+                                    
+                                    <!-- 7 Snap Holes & Studs -->
+                                    <circle cx="255" cy="415" r="3.5" fill="#0B132B" stroke="#94A3B8" stroke-width="1.5" />
+                                    <circle cx="273" cy="415" r="3.5" fill="#0B132B" stroke="#94A3B8" stroke-width="1.5" />
+                                    <circle cx="291" cy="415" r="3.5" fill="#0B132B" stroke="#94A3B8" stroke-width="1.5" />
+                                    <circle cx="310" cy="415" r="3.5" fill="#0B132B" stroke="#94A3B8" stroke-width="1.5" />
+                                    <circle cx="328" cy="415" r="3.5" fill="#0B132B" stroke="#94A3B8" stroke-width="1.5" />
+                                    <circle cx="346" cy="415" r="3.5" fill="#0B132B" stroke="#94A3B8" stroke-width="1.5" />
+                                    <circle cx="365" cy="415" r="3.5" fill="#0B132B" stroke="#94A3B8" stroke-width="1.5" />
                                 </g>
                             </template>
                         </svg>
@@ -617,8 +798,8 @@
 
                     <!-- Dashed Printable Area Boundary Box -->
                     <div class="printable-boundary" :class="{'boundary-warning': !isWithinBounds}">
-                        <div class="absolute -top-6 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded text-[9px] font-bold bg-slate-900/90 text-violet-300 border border-violet-500/40 whitespace-nowrap shadow">
-                            Printable Area &bull; 12" x 16"
+                        <div class="absolute -top-6 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full text-[9px] font-bold bg-slate-900/95 text-violet-300 border border-violet-500/40 whitespace-nowrap shadow-md" x-text="getBoundaryLabel()">
+                            Printable Area
                         </div>
                     </div>
 
@@ -789,12 +970,15 @@
 
                         <!-- Quick Presets -->
                         <div class="pt-1">
-                            <div class="text-[9px] text-slate-500 uppercase font-semibold mb-1">Quick Scale Actions</div>
-                            <div class="grid grid-cols-4 gap-1 text-[10px]">
-                                <button type="button" @click="scaleStep(1.15)" class="py-1 px-1 rounded bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-300 transition text-center font-bold">+15%</button>
-                                <button type="button" @click="scaleStep(0.85)" class="py-1 px-1 rounded bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-300 transition text-center font-bold">-15%</button>
-                                <button type="button" @click="fitPrintArea()" class="py-1 px-1 rounded bg-slate-950 hover:bg-slate-800 border border-cyan-500/40 text-cyan-300 transition text-center font-bold">Fit Area</button>
-                                <button type="button" @click="resetAspectRatio()" class="py-1 px-1 rounded bg-slate-950 hover:bg-slate-800 border border-violet-500/40 text-violet-300 transition text-center font-bold" title="Reset natural proportions">Reset 1:1</button>
+                            <div class="text-[9px] text-slate-500 uppercase font-semibold mb-1">Quick Scale & Fit Actions</div>
+                            <div class="grid grid-cols-3 gap-1 text-[10px]">
+                                <button type="button" @click="scaleStep(1.15)" class="py-1 px-1 rounded bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-300 transition text-center font-bold">+15% Bigger</button>
+                                <button type="button" @click="scaleStep(0.85)" class="py-1 px-1 rounded bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-300 transition text-center font-bold">-15% Smaller</button>
+                                <button type="button" @click="centerArtwork()" class="py-1 px-1 rounded bg-slate-950 hover:bg-slate-800 border border-slate-700 text-white transition text-center font-bold">🎯 Center</button>
+                                <button type="button" @click="fitWidth()" class="py-1 px-1 rounded bg-slate-950 hover:bg-slate-800 border border-cyan-500/40 text-cyan-300 transition text-center font-bold">Fit Width</button>
+                                <button type="button" @click="fitHeight()" class="py-1 px-1 rounded bg-slate-950 hover:bg-slate-800 border border-cyan-500/40 text-cyan-300 transition text-center font-bold">Fit Height</button>
+                                <button type="button" @click="fitPrintArea()" class="py-1 px-1 rounded bg-slate-950 hover:bg-slate-800 border border-violet-500/40 text-violet-300 transition text-center font-bold">Fit All Area</button>
+                                <button type="button" @click="resetAspectRatio()" class="py-1 px-1 rounded bg-slate-950 hover:bg-slate-800 border border-emerald-500/40 text-emerald-300 transition text-center font-bold col-span-3" title="Restore natural 1:1 proportions">↺ Reset Proportions (1:1)</button>
                             </div>
                         </div>
 
@@ -1061,6 +1245,12 @@ function editorApp() {
         activeView: 'front',
         productColor: '{{ $customization->config_json["product_color"] ?? "#0F172A" }}',
         garmentSize: '{{ $customization->config_json["garment_size"] ?? "L" }}',
+        allMaterials: @json($allMaterials ?? []),
+        selectedFabricId: '{{ $customization->config_json["fabric_id"] ?? "" }}',
+        selectedFabricName: '{{ $customization->config_json["fabric_name"] ?? "" }}',
+        jerseyPattern: '{{ $customization->config_json["jersey_pattern"] ?? "solid" }}',
+        jerseyAccentColor: '#06B6D4',
+        jerseyAccentColors: ['#06B6D4', '#7C3AED', '#F59E0B', '#E11D48', '#F8FAFC', '#10B981'],
         aspectRatioLocked: false,
         ordering: false,
         zoomLevel: 1.0,
@@ -1096,13 +1286,95 @@ function editorApp() {
         readyThemes: window.READY_THEMES || {},
 
         sampleGraphics: [
-            { name: 'BUET Robotics', svg: window.READY_THEMES?.cyber_mecha?.graphicSvg },
-            { name: 'DU Heritage', svg: window.READY_THEMES?.du_varsity?.graphicSvg },
+            { name: 'NUB CSE Day 2026', svg: window.READY_THEMES?.nub_cseday?.graphicSvg },
+            { name: 'NUB Robotics Society', svg: window.READY_THEMES?.nub_robotics?.graphicSvg },
+            { name: 'Northern Varsity 2002', svg: window.READY_THEMES?.nub_varsity?.graphicSvg },
+            { name: 'NUB Wildcats Athletics', svg: window.READY_THEMES?.nub_wildcats?.graphicSvg },
+            { name: 'NUB ACM Coding Guild', svg: window.READY_THEMES?.nub_acm?.graphicSvg },
+            { name: 'NUB Apex Champions', svg: window.READY_THEMES?.nub_esports?.graphicSvg },
+            { name: 'NUB Textile & Fashion', svg: window.READY_THEMES?.nub_textile?.graphicSvg },
+            { name: 'NUB Pharmacy Guild', svg: window.READY_THEMES?.nub_pharmacy?.graphicSvg },
+            { name: 'NUB Debating Club', svg: window.READY_THEMES?.nub_debate?.graphicSvg },
+            { name: 'Cyber Mecha 2026', svg: window.READY_THEMES?.cyber_mecha?.graphicSvg },
+            { name: 'Apex Esports Pro', svg: window.READY_THEMES?.apex_esports?.graphicSvg },
+            { name: 'DU 1921 Heritage', svg: window.READY_THEMES?.du_varsity?.graphicSvg },
             { name: 'NSU CyberFest', svg: window.READY_THEMES?.nsu_cyberfest?.graphicSvg },
-            { name: 'Apex Esports', svg: window.READY_THEMES?.apex_esports?.graphicSvg },
             { name: 'Urban Minimal', svg: window.READY_THEMES?.urban_minimal?.graphicSvg },
             { name: 'CSE Matrix', svg: window.READY_THEMES?.cse_matrix?.graphicSvg },
         ],
+
+        activeBoundaryLabel: 'Printable Area',
+
+        layoutConfigs: {
+            cap: {
+                front: { width: 260, height: 180, top: 195, left: 180, label: 'Crown Embroidery Area • 4.5" x 2.5"' },
+                back: { width: 220, height: 130, top: 210, left: 200, label: 'Rear Arch Embroidery • 4.0" x 1.5"' }
+            },
+            bag: {
+                front: { width: 300, height: 350, top: 255, left: 160, label: 'Canvas Print Area • 10" x 12"' },
+                back: { width: 300, height: 350, top: 255, left: 160, label: 'Canvas Print Area • 10" x 12"' }
+            },
+            hoodie: {
+                front: { width: 280, height: 280, top: 185, left: 170, label: 'Chest Print Area • 10" x 10"' },
+                back: { width: 300, height: 420, top: 160, left: 160, label: 'Full Back Area • 12" x 16"' }
+            },
+            jersey: {
+                front: { width: 270, height: 400, top: 180, left: 175, label: 'Jersey Torso • 11" x 15"' },
+                back: { width: 280, height: 420, top: 160, left: 170, label: 'Name & Number Area • 12" x 16"' }
+            },
+            tshirt: {
+                front: { width: 300, height: 440, top: 145, left: 160, label: 'Printable Chest Area • 12" x 16"' },
+                back: { width: 300, height: 440, top: 145, left: 160, label: 'Printable Back Area • 12" x 16"' }
+            }
+        },
+
+        applyGarmentLayout() {
+            const gType = this.garmentType || 'tshirt';
+            const view = this.activeView || 'front';
+            const confs = this.layoutConfigs[gType] || this.layoutConfigs.tshirt;
+            const cfg = confs[view] || confs.front || this.layoutConfigs.tshirt.front;
+
+            this.activeBoundaryLabel = cfg.label;
+
+            const boundary = document.querySelector('.printable-boundary');
+            if (boundary) {
+                boundary.style.top = cfg.top + 'px';
+                boundary.style.left = cfg.left + 'px';
+                boundary.style.width = cfg.width + 'px';
+                boundary.style.height = cfg.height + 'px';
+            }
+
+            const container = document.querySelector('.canvas-container');
+            if (container) {
+                container.style.top = cfg.top + 'px';
+                container.style.left = cfg.left + 'px';
+                container.style.width = cfg.width + 'px';
+                container.style.height = cfg.height + 'px';
+            }
+
+            if (this.editor && typeof this.editor.setDimensions === 'function') {
+                this.editor.setDimensions(cfg.width, cfg.height);
+            }
+        },
+
+        get currentGarmentFabrics() {
+            return (this.allMaterials || []).filter(m => m.product_id == this.productId);
+        },
+
+        onFabricSelect() {
+            const fab = (this.allMaterials || []).find(m => m.id == this.selectedFabricId);
+            if (fab) {
+                this.selectedFabricName = fab.name;
+            }
+            this.recalculateCost();
+            if (typeof window.showToast === 'function') {
+                window.showToast('info', 'Fabric selected: ' + (this.selectedFabricName || 'Standard'));
+            }
+        },
+
+        getBoundaryLabel() {
+            return this.activeBoundaryLabel || 'Printable Area';
+        },
 
         init() {
             const startEditor = () => {
@@ -1115,19 +1387,31 @@ function editorApp() {
                 if (window.READY_THEMES) {
                     this.readyThemes = window.READY_THEMES;
                     this.sampleGraphics = [
-                        { name: 'BUET Robotics', svg: window.READY_THEMES.cyber_mecha?.graphicSvg },
-                        { name: 'DU Heritage', svg: window.READY_THEMES.du_varsity?.graphicSvg },
+                        { name: 'NUB CSE Day 2026', svg: window.READY_THEMES.nub_cseday?.graphicSvg },
+                        { name: 'NUB Robotics Society', svg: window.READY_THEMES.nub_robotics?.graphicSvg },
+                        { name: 'Northern Varsity 2002', svg: window.READY_THEMES.nub_varsity?.graphicSvg },
+                        { name: 'NUB Wildcats Athletics', svg: window.READY_THEMES.nub_wildcats?.graphicSvg },
+                        { name: 'NUB ACM Coding Guild', svg: window.READY_THEMES.nub_acm?.graphicSvg },
+                        { name: 'NUB Apex Champions', svg: window.READY_THEMES.nub_esports?.graphicSvg },
+                        { name: 'NUB Textile & Fashion', svg: window.READY_THEMES.nub_textile?.graphicSvg },
+                        { name: 'NUB Pharmacy Guild', svg: window.READY_THEMES.nub_pharmacy?.graphicSvg },
+                        { name: 'NUB Debating Club', svg: window.READY_THEMES.nub_debate?.graphicSvg },
+                        { name: 'Cyber Mecha 2026', svg: window.READY_THEMES.cyber_mecha?.graphicSvg },
+                        { name: 'Apex Esports Pro', svg: window.READY_THEMES.apex_esports?.graphicSvg },
+                        { name: 'DU 1921 Heritage', svg: window.READY_THEMES.du_varsity?.graphicSvg },
                         { name: 'NSU CyberFest', svg: window.READY_THEMES.nsu_cyberfest?.graphicSvg },
-                        { name: 'Apex Esports', svg: window.READY_THEMES.apex_esports?.graphicSvg },
                         { name: 'Urban Minimal', svg: window.READY_THEMES.urban_minimal?.graphicSvg },
                         { name: 'CSE Matrix', svg: window.READY_THEMES.cse_matrix?.graphicSvg },
                     ];
                 }
 
+                // Initial layout dimensions
+                const initialConf = (this.layoutConfigs[this.garmentType] || this.layoutConfigs.tshirt).front;
+
                 // Instantiate 2D Fabric Engine
                 this.editor = new window.CampusDropEditor('fabric-canvas', {
-                    width: 360,
-                    height: 460,
+                    width: initialConf.width,
+                    height: initialConf.height,
                     productColor: this.productColor,
                     garmentSize: this.garmentSize,
                     onSelectionChange: (props) => {
@@ -1157,6 +1441,16 @@ function editorApp() {
                     this.editor.setAspectLocked(this.aspectRatioLocked);
                 }
 
+                // Apply initial layout dimensions & bounds
+                this.applyGarmentLayout();
+
+                // Initial fabric assignment if not already set
+                const initialFabs = this.currentGarmentFabrics;
+                if (!this.selectedFabricId && initialFabs.length > 0) {
+                    this.selectedFabricId = initialFabs[0].id;
+                    this.selectedFabricName = initialFabs[0].name;
+                }
+
                 // Auto-load existing customization if opened for editing
                 @if(!empty($customization) && !empty($customization->config_json))
                     this.editor.loadDesignJSON(@json($customization->config_json));
@@ -1180,15 +1474,39 @@ function editorApp() {
 
         toggleAspectLock() {
             this.aspectRatioLocked = !this.aspectRatioLocked;
-            if (this.editor) {
-                if (typeof this.editor.setAspectLocked === 'function') {
-                    this.editor.setAspectLocked(this.aspectRatioLocked);
-                } else {
-                    this.editor.aspectRatioLocked = this.aspectRatioLocked;
-                }
+            if (this.editor && typeof this.editor.setAspectLocked === 'function') {
+                this.editor.setAspectLocked(this.aspectRatioLocked);
             }
             if (typeof window.showToast === 'function') {
                 window.showToast('info', this.aspectRatioLocked ? 'Aspect Ratio Locked (Proportional)' : 'Freeform Scaling (Width & Height Independent)');
+            }
+        },
+
+        fitWidth() {
+            if (this.editor && typeof this.editor.fitWidth === 'function') {
+                this.editor.fitWidth();
+                if (typeof window.showToast === 'function') {
+                    window.showToast('info', 'Fitted to width.');
+                }
+            }
+        },
+
+        fitHeight() {
+            if (this.editor && typeof this.editor.fitHeight === 'function') {
+                this.editor.fitHeight();
+                if (typeof window.showToast === 'function') {
+                    window.showToast('info', 'Fitted to height.');
+                }
+            }
+        },
+
+        centerArtwork() {
+            if (this.editor && typeof this.editor.alignObject === 'function') {
+                this.editor.alignObject('center_h');
+                this.editor.alignObject('center_v');
+                if (typeof window.showToast === 'function') {
+                    window.showToast('info', 'Centered on printable area.');
+                }
             }
         },
 
@@ -1229,6 +1547,12 @@ function editorApp() {
             if (productMap[type]) {
                 this.productId = productMap[type];
             }
+            const fabs = this.currentGarmentFabrics;
+            if (fabs && fabs.length > 0) {
+                this.selectedFabricId = fabs[0].id;
+                this.selectedFabricName = fabs[0].name;
+            }
+            this.applyGarmentLayout();
             this.recalculateCost();
             this.$nextTick(() => {
                 if (this.editor) this.editor.canvas.calcOffset();
@@ -1248,6 +1572,7 @@ function editorApp() {
         switchView(v) {
             this.activeView = v;
             if (this.editor) this.editor.switchView(v);
+            this.applyGarmentLayout();
         },
 
         setProductColor(hex) {
@@ -1407,11 +1732,25 @@ function editorApp() {
 
         /* ==================== PROPERTY UPDATES ==================== */
         updateWidth(val) {
-            if (this.editor) this.editor.setObjectProperty('width', val);
+            if (this.editor) {
+                this.editor.setObjectProperty('width', val);
+                const obj = this.editor.canvas ? this.editor.canvas.getActiveObject() : null;
+                if (obj && this.selectedProps) {
+                    this.selectedProps.width = Math.round(obj.getScaledWidth());
+                    this.selectedProps.height = Math.round(obj.getScaledHeight());
+                }
+            }
         },
 
         updateHeight(val) {
-            if (this.editor) this.editor.setObjectProperty('height', val);
+            if (this.editor) {
+                this.editor.setObjectProperty('height', val);
+                const obj = this.editor.canvas ? this.editor.canvas.getActiveObject() : null;
+                if (obj && this.selectedProps) {
+                    this.selectedProps.width = Math.round(obj.getScaledWidth());
+                    this.selectedProps.height = Math.round(obj.getScaledHeight());
+                }
+            }
         },
 
         updateLeft(val) {
@@ -1540,6 +1879,9 @@ function editorApp() {
                         product_color: this.productColor,
                         garment_size: this.garmentSize,
                         current_view: this.activeView,
+                        fabric_id: this.selectedFabricId,
+                        fabric_name: this.selectedFabricName,
+                        jersey_pattern: this.jerseyPattern,
                         front_canvas: fullConfig.front_canvas,
                         back_canvas: fullConfig.back_canvas,
                         preview_front: previewFront,
@@ -2013,6 +2355,7 @@ function editorApp() {
                         print_method: this.costMethod,
                         print_locations: this.costLocations,
                         product_color: this.productColor,
+                        fabric_id: this.selectedFabricId,
                         is_within_bounds: this.isWithinBounds,
                         estimated_dpi: 300,
                     })
@@ -2064,6 +2407,9 @@ function editorApp() {
                         product_color: this.productColor,
                         garment_size: this.garmentSize,
                         current_view: this.activeView,
+                        fabric_id: this.selectedFabricId,
+                        fabric_name: this.selectedFabricName,
+                        jersey_pattern: this.jerseyPattern,
                         front_canvas: fullConfig.front_canvas,
                         back_canvas: fullConfig.back_canvas,
                         preview_front: previewFront,
@@ -2081,6 +2427,7 @@ function editorApp() {
                         "&product_id=" + this.productId +
                         "&size=" + encodeURIComponent(this.garmentSize) +
                         "&color=" + encodeURIComponent(this.productColor) +
+                        "&fabric=" + encodeURIComponent(this.selectedFabricName || '') +
                         "&quantity=" + targetQty;
 
                     window.location.href = checkoutUrl;

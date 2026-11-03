@@ -120,6 +120,9 @@
                             <h4 class="font-bold text-white text-xs line-clamp-1">{{ $customization?->title ?? $product->name }}</h4>
                             <div class="text-[11px] text-slate-400 mt-0.5">
                                 Size: <strong class="text-white">{{ $selectedSize }}</strong> &bull; Color: <strong class="text-white">{{ $selectedColor }}</strong>
+                                @if(!empty($selectedFabric))
+                                    &bull; Fabric: <strong class="text-cyan-300">{{ $selectedFabric }}</strong>
+                                @endif
                             </div>
                             <div class="text-[11px] text-cyan-400 font-bold mt-0.5">
                                 {{ $quantity }} &times; BDT {{ number_format($product->base_price) }}

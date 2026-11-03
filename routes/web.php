@@ -114,9 +114,38 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:admin,super_admin')->prefix('admin-panel')->name('admin.')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'adminDashboard'])->name('dashboard');
         Route::post('/suppliers/{supplier}/verify', [DashboardController::class, 'verifySupplier'])->name('verify-supplier');
+        
+        // Products & Demo Posts
         Route::get('/products', [DashboardController::class, 'adminProducts'])->name('products');
-        Route::get('/users', [DashboardController::class, 'adminUsers'])->name('users');
+        Route::get('/products/create', [DashboardController::class, 'createProduct'])->name('products.create');
+        Route::post('/products', [DashboardController::class, 'storeProduct'])->name('products.store');
+        Route::get('/products/{product}/edit', [DashboardController::class, 'editProduct'])->name('products.edit');
+        Route::put('/products/{product}', [DashboardController::class, 'updateProduct'])->name('products.update');
+        Route::delete('/products/{product}', [DashboardController::class, 'destroyProduct'])->name('products.destroy');
+
+        // Categories Management
+        Route::get('/categories', [DashboardController::class, 'adminCategories'])->name('categories');
+        Route::post('/categories', [DashboardController::class, 'storeCategory'])->name('categories.store');
+        Route::put('/categories/{category}', [DashboardController::class, 'updateCategory'])->name('categories.update');
+        Route::delete('/categories/{category}', [DashboardController::class, 'destroyCategory'])->name('categories.destroy');
+
+        // Fabrics & Materials Management (Jersey, Bag, Cap, Hoodie, Tee)
+        Route::get('/fabrics', [DashboardController::class, 'adminFabrics'])->name('fabrics');
+        Route::post('/fabrics', [DashboardController::class, 'storeFabric'])->name('fabrics.store');
+        Route::put('/fabrics/{fabric}', [DashboardController::class, 'updateFabric'])->name('fabrics.update');
+        Route::delete('/fabrics/{fabric}', [DashboardController::class, 'destroyFabric'])->name('fabrics.destroy');
+
+        // Pricing & Shipping Settings Control Center
+        Route::get('/settings', [DashboardController::class, 'adminSettings'])->name('settings');
+        Route::post('/settings', [DashboardController::class, 'updateSettings'])->name('settings.update');
+
+        // Coupons & Discounts
         Route::get('/coupons', [DashboardController::class, 'adminCoupons'])->name('coupons');
         Route::post('/coupons', [DashboardController::class, 'storeCoupon'])->name('store-coupon');
+        Route::delete('/coupons/{coupon}', [DashboardController::class, 'destroyCoupon'])->name('coupons.destroy');
+        Route::post('/coupons/{coupon}/toggle', [DashboardController::class, 'toggleCoupon'])->name('coupons.toggle');
+
+        // Users
+        Route::get('/users', [DashboardController::class, 'adminUsers'])->name('users');
     });
 });

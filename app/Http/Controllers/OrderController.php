@@ -11,6 +11,7 @@ use App\Models\OrderItem;
 use App\Models\OrderStatusHistory;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Models\Setting;
 use App\Services\PaymentService;
 use App\Services\QrCodeService;
 use Illuminate\Http\Request;
@@ -56,7 +57,26 @@ class OrderController extends Controller
         }
         $quantity = max(1, (int) $request->query('quantity', 1));
 
-        return view('orders.checkout', compact('user', 'product', 'customization', 'design', 'selectedSize', 'selectedColor', 'quantity'));
+        $selectedFabric = $request->query('fabric');
+        if (!$selectedFabric && $customization && !empty($customization->config_json['fabric_name'])) {
+            $selectedFabric = $customization->config_json['fabric_name'];
+        }
+
+        $shippingInside = (float) Setting::get('shipping_inside_dhaka', 60.00);
+        $freeShippingThreshold = (float) Setting::get('free_shipping_threshold', 2500.00);
+
+        return view('orders.checkout', compact(
+            'user',
+            'product',
+            'customization',
+            'design',
+            'selectedSize',
+            'selectedColor',
+            'selectedFabric',
+            'shippingInside',
+            'freeShippingThreshold',
+            'quantity'
+        ));
     }
 
     /**
@@ -84,6 +104,17 @@ class OrderController extends Controller
 
         $product = Product::findOrFail($validated['product_id']);
         $unitPrice = $product->base_price;
+
+        if (!empty($validated['customization_id'])) {
+            $cust = Customization::find($validated['customization_id']);
+            if ($cust && !empty($cust->config_json['fabric_id'])) {
+                $mat = \App\Models\ProductMaterial::find($cust->config_json['fabric_id']);
+                if ($mat && $mat->additional_cost > 0) {
+                    $unitPrice += (float) $mat->additional_cost;
+                }
+            }
+        }
+
         $subtotal = $unitPrice * $validated['quantity'];
 
         // Discount calculation if coupon provided
@@ -100,7 +131,29 @@ class OrderController extends Controller
             }
         }
 
-        $shippingFee = ($validated['quantity'] > 20) ? 120.00 : 60.00;
+        $shippingInside = (float) Setting::get('shipping_inside_dhaka', 60.00);
+        $shippingOutside = (float) Setting::get('shipping_outside_dhaka', 120.00);
+        $freeThreshold = (float) Setting::get('free_shipping_threshold', 2500.00);
+
+        $isDhaka = str_contains(strtolower($validated['city']), 'dhaka');
+        $shippingFee = $isDhaka ? $shippingInside : $shippingOutside;
+
+        if ($validated['quantity'] > 20 && $shippingFee < 120.00) {
+            $shippingFee = 120.00;
+        }
+
+        // Campus pickup or NUB booth pickup
+        if (str_contains(strtolower($validated['hall_or_hostel'] . ' ' . ($validated['notes'] ?? '') . ' ' . $validated['city']), 'pickup') ||
+            str_contains(strtolower($validated['hall_or_hostel'] . ' ' . ($validated['notes'] ?? '') . ' ' . $validated['city']), 'nub') ||
+            str_contains(strtolower($validated['hall_or_hostel'] . ' ' . ($validated['notes'] ?? '') . ' ' . $validated['city']), 'campus')) {
+            $shippingFee = (float) Setting::get('shipping_campus_pickup', 0.00);
+        }
+
+        // Free shipping on qualifying bulk/order total
+        if ($subtotal >= $freeThreshold) {
+            $shippingFee = 0.00;
+        }
+
         $total = max(0, ($subtotal - $discount + $shippingFee));
 
         $orderNumber = 'CD-' . date('ymd') . '-' . strtoupper(Str::random(5));

@@ -11,10 +11,13 @@ use App\Models\Design;
 use App\Models\GroupCampaign;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\ProductMaterial;
+use App\Models\Setting;
 use App\Models\Supplier;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 
 class DashboardController extends Controller
 {
@@ -223,6 +226,334 @@ class DashboardController extends Controller
         Coupon::create($validated);
 
         return back()->with('success', 'Coupon code generated and active!');
+    }
+
+    /**
+     * Admin: Delete Coupon.
+     */
+    public function destroyCoupon(Coupon $coupon)
+    {
+        $coupon->delete();
+        return back()->with('success', "Coupon {$coupon->code} has been deleted.");
+    }
+
+    /**
+     * Admin: Toggle Coupon Active Status.
+     */
+    public function toggleCoupon(Coupon $coupon)
+    {
+        $coupon->is_active = !$coupon->is_active;
+        $coupon->save();
+
+        $status = $coupon->is_active ? 'activated' : 'deactivated';
+        return back()->with('success', "Coupon {$coupon->code} has been {$status}.");
+    }
+
+    /**
+     * Admin: Show Create Product Form.
+     */
+    public function createProduct()
+    {
+        $categories = Category::where('is_active', true)->orderBy('name')->get();
+        return view('admin.products-create', compact('categories'));
+    }
+
+    /**
+     * Admin: Store New Product (Demo Post / Production Post).
+     */
+    public function storeProduct(Request $request)
+    {
+        $validated = $request->validate([
+            'category_id' => 'required|exists:categories,id',
+            'name' => 'required|string|max:255',
+            'slug' => 'nullable|string|max:255|unique:products,slug',
+            'description' => 'nullable|string',
+            'base_price' => 'required|numeric|min:1',
+            'default_model_type' => 'required|string|in:jersey,tshirt,hoodie,cap,tote,sweatshirt',
+            'min_bulk_quantity' => 'required|integer|min:1',
+            'is_customizable' => 'nullable|boolean',
+            'is_active' => 'nullable|boolean',
+            'featured_image' => 'nullable|string',
+            'featured_image_file' => 'nullable|image|max:10240',
+        ]);
+
+        $slug = !empty($validated['slug']) ? Str::slug($validated['slug']) : Str::slug($validated['name']);
+        // Ensure unique slug
+        $originalSlug = $slug;
+        $counter = 1;
+        while (Product::where('slug', $slug)->exists()) {
+            $slug = "{$originalSlug}-" . $counter++;
+        }
+
+        $featuredImage = $validated['featured_image'] ?? 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=800&q=80';
+        if ($request->hasFile('featured_image_file')) {
+            $file = $request->file('featured_image_file');
+            $fileName = 'prod_' . time() . '_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
+            $file->move(public_path('uploads/products'), $fileName);
+            $featuredImage = asset('uploads/products/' . $fileName);
+        }
+
+        $product = Product::create([
+            'category_id' => $validated['category_id'],
+            'name' => $validated['name'],
+            'slug' => $slug,
+            'description' => $validated['description'] ?? "Official campus merchandise apparel.",
+            'base_price' => $validated['base_price'],
+            'default_model_type' => $validated['default_model_type'],
+            'min_bulk_quantity' => $validated['min_bulk_quantity'],
+            'is_customizable' => $request->has('is_customizable') ? (bool) $request->is_customizable : true,
+            'is_active' => $request->has('is_active') ? (bool) $request->is_active : true,
+            'featured_image' => $featuredImage,
+        ]);
+
+        return redirect()->route('admin.products')->with('success', "Product '{$product->name}' created and published to campus catalog!");
+    }
+
+    /**
+     * Admin: Show Edit Product Form.
+     */
+    public function editProduct(Product $product)
+    {
+        $categories = Category::orderBy('name')->get();
+        return view('admin.products-edit', compact('product', 'categories'));
+    }
+
+    /**
+     * Admin: Update Product.
+     */
+    public function updateProduct(Request $request, Product $product)
+    {
+        $validated = $request->validate([
+            'category_id' => 'required|exists:categories,id',
+            'name' => 'required|string|max:255',
+            'slug' => 'required|string|max:255|unique:products,slug,' . $product->id,
+            'description' => 'nullable|string',
+            'base_price' => 'required|numeric|min:1',
+            'default_model_type' => 'required|string|in:jersey,tshirt,hoodie,cap,tote,sweatshirt',
+            'min_bulk_quantity' => 'required|integer|min:1',
+            'is_customizable' => 'nullable|boolean',
+            'is_active' => 'nullable|boolean',
+            'featured_image' => 'nullable|string',
+            'featured_image_file' => 'nullable|image|max:10240',
+        ]);
+
+        $featuredImage = $validated['featured_image'] ?? $product->featured_image;
+        if ($request->hasFile('featured_image_file')) {
+            $file = $request->file('featured_image_file');
+            $fileName = 'prod_' . time() . '_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
+            $file->move(public_path('uploads/products'), $fileName);
+            $featuredImage = asset('uploads/products/' . $fileName);
+        }
+
+        $product->update([
+            'category_id' => $validated['category_id'],
+            'name' => $validated['name'],
+            'slug' => Str::slug($validated['slug']),
+            'description' => $validated['description'],
+            'base_price' => $validated['base_price'],
+            'default_model_type' => $validated['default_model_type'],
+            'min_bulk_quantity' => $validated['min_bulk_quantity'],
+            'is_customizable' => $request->has('is_customizable') ? (bool) $request->is_customizable : false,
+            'is_active' => $request->has('is_active') ? (bool) $request->is_active : false,
+            'featured_image' => $featuredImage,
+        ]);
+
+        return redirect()->route('admin.products')->with('success', "Product '{$product->name}' updated successfully!");
+    }
+
+    /**
+     * Admin: Delete Product.
+     */
+    public function destroyProduct(Product $product)
+    {
+        $productName = $product->name;
+        $product->delete();
+
+        return redirect()->route('admin.products')->with('success', "Product '{$productName}' archived from catalog.");
+    }
+
+    /**
+     * Admin: Manage Categories.
+     */
+    public function adminCategories()
+    {
+        $categories = Category::withCount('products')->orderBy('display_order')->get();
+        return view('admin.categories', compact('categories'));
+    }
+
+    /**
+     * Admin: Store Category.
+     */
+    public function storeCategory(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:100',
+            'slug' => 'nullable|string|max:100|unique:categories,slug',
+            'description' => 'nullable|string|max:500',
+            'icon' => 'nullable|string|max:50',
+            'display_order' => 'nullable|integer|min:0',
+            'is_active' => 'nullable|boolean',
+        ]);
+
+        $slug = !empty($validated['slug']) ? Str::slug($validated['slug']) : Str::slug($validated['name']);
+
+        Category::create([
+            'name' => $validated['name'],
+            'slug' => $slug,
+            'description' => $validated['description'] ?? null,
+            'icon' => $validated['icon'] ?? 'tag',
+            'display_order' => $validated['display_order'] ?? 0,
+            'is_active' => $request->has('is_active') ? (bool) $request->is_active : true,
+        ]);
+
+        return back()->with('success', "Category '{$validated['name']}' created successfully!");
+    }
+
+    /**
+     * Admin: Update Category.
+     */
+    public function updateCategory(Request $request, Category $category)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:100',
+            'slug' => 'required|string|max:100|unique:categories,slug,' . $category->id,
+            'description' => 'nullable|string|max:500',
+            'icon' => 'nullable|string|max:50',
+            'display_order' => 'nullable|integer|min:0',
+            'is_active' => 'nullable|boolean',
+        ]);
+
+        $category->update([
+            'name' => $validated['name'],
+            'slug' => Str::slug($validated['slug']),
+            'description' => $validated['description'] ?? null,
+            'icon' => $validated['icon'] ?? $category->icon,
+            'display_order' => $validated['display_order'] ?? 0,
+            'is_active' => $request->has('is_active') ? (bool) $request->is_active : false,
+        ]);
+
+        return back()->with('success', "Category '{$category->name}' updated successfully!");
+    }
+
+    /**
+     * Admin: Delete Category.
+     */
+    public function destroyCategory(Category $category)
+    {
+        if ($category->products()->count() > 0) {
+            return back()->with('error', "Cannot delete category '{$category->name}' because it contains active products. Reassign or delete products first.");
+        }
+
+        $categoryName = $category->name;
+        $category->delete();
+
+        return back()->with('success', "Category '{$categoryName}' deleted.");
+    }
+
+    /**
+     * Admin: Manage Fabrics / Materials for Jersey, Bag, Cap, Hoodie, Tee.
+     */
+    public function adminFabrics()
+    {
+        $products = Product::where('is_active', true)->with('materials')->orderBy('name')->get();
+        $fabrics = ProductMaterial::with('product')->latest()->paginate(20);
+
+        return view('admin.fabrics', compact('products', 'fabrics'));
+    }
+
+    /**
+     * Admin: Store Fabric Material.
+     */
+    public function storeFabric(Request $request)
+    {
+        $validated = $request->validate([
+            'product_id' => 'required|exists:products,id',
+            'name' => 'required|string|max:255',
+            'gsm' => 'nullable|integer|min:50|max:1000',
+            'description' => 'nullable|string|max:500',
+            'additional_cost' => 'required|numeric|min:0',
+            'eco_certified' => 'nullable|boolean',
+        ]);
+
+        ProductMaterial::create([
+            'product_id' => $validated['product_id'],
+            'name' => $validated['name'],
+            'gsm' => $validated['gsm'] ?? null,
+            'description' => $validated['description'] ?? null,
+            'additional_cost' => $validated['additional_cost'],
+            'eco_certified' => $request->has('eco_certified'),
+        ]);
+
+        $product = Product::find($validated['product_id']);
+        return back()->with('success', "Fabric '{$validated['name']}' added for {$product->name}!");
+    }
+
+    /**
+     * Admin: Update Fabric Material.
+     */
+    public function updateFabric(Request $request, ProductMaterial $fabric)
+    {
+        $validated = $request->validate([
+            'product_id' => 'required|exists:products,id',
+            'name' => 'required|string|max:255',
+            'gsm' => 'nullable|integer|min:50|max:1000',
+            'description' => 'nullable|string|max:500',
+            'additional_cost' => 'required|numeric|min:0',
+            'eco_certified' => 'nullable|boolean',
+        ]);
+
+        $fabric->update([
+            'product_id' => $validated['product_id'],
+            'name' => $validated['name'],
+            'gsm' => $validated['gsm'] ?? null,
+            'description' => $validated['description'] ?? null,
+            'additional_cost' => $validated['additional_cost'],
+            'eco_certified' => $request->has('eco_certified'),
+        ]);
+
+        return back()->with('success', "Fabric '{$fabric->name}' updated successfully!");
+    }
+
+    /**
+     * Admin: Delete Fabric Material.
+     */
+    public function destroyFabric(ProductMaterial $fabric)
+    {
+        $fabricName = $fabric->name;
+        $fabric->delete();
+
+        return back()->with('success', "Fabric '{$fabricName}' removed.");
+    }
+
+    /**
+     * Admin: Pricing & Shipping Settings Control Center.
+     */
+    public function adminSettings()
+    {
+        $shippingSettings = Setting::where('group', 'shipping')->get();
+        $pricingSettings = Setting::where('group', 'pricing')->get();
+
+        return view('admin.settings', compact('shippingSettings', 'pricingSettings'));
+    }
+
+    /**
+     * Admin: Update Pricing & Shipping Settings.
+     */
+    public function updateSettings(Request $request)
+    {
+        $data = $request->input('settings', $request->except(['_token']));
+
+        foreach ($data as $key => $val) {
+            $setting = Setting::where('key', $key)->first();
+            if ($setting) {
+                $setting->value = (string) $val;
+                $setting->save();
+            } else {
+                Setting::set($key, $val);
+            }
+        }
+
+        return back()->with('success', 'Marketplace shipping rates, print fees, and bulk pricing tiers updated live!');
     }
 }
 

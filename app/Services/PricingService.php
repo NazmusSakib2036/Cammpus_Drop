@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Models\Setting;
+
 class PricingService
 {
     /**
@@ -16,34 +18,41 @@ class PricingService
         bool $hasSleevePrint = false,
         float $materialAddon = 0.00
     ): array {
-        // Base print cost per unit
+        // Base print cost per unit from admin settings or method
+        $frontPrintFee = (float) Setting::get('customization_fee_front', 120.00);
+        $backPrintFee = (float) Setting::get('customization_fee_back', 80.00);
+
         $printUnitCost = match ($printMethod) {
-            'screenprint' => 90.00,
-            'embroidery' => 180.00,
-            'sublimation' => 120.00,
-            default => 130.00, // DTF High Definition
+            'screenprint' => max(80.0, $frontPrintFee * 0.75),
+            'embroidery' => max(150.0, $frontPrintFee * 1.5),
+            'sublimation' => max(110.0, $frontPrintFee),
+            default => $frontPrintFee, // DTF High Definition
         };
 
         $printLocationsCost = 0.00;
         if ($hasFrontPrint) $printLocationsCost += $printUnitCost;
-        if ($hasBackPrint) $printLocationsCost += ($printUnitCost * 0.75); // Second side discount
+        if ($hasBackPrint) $printLocationsCost += $backPrintFee;
         if ($hasSleevePrint) $printLocationsCost += ($printUnitCost * 0.45);
 
         $rawPerUnit = $baseProductPrice + $materialAddon + $printLocationsCost;
 
-        // Determine quantity tier discount
+        // Determine quantity tier discount from admin settings
+        $tier10 = (float) Setting::get('discount_tier_10_29', 10.0);
+        $tier30 = (float) Setting::get('discount_tier_30_49', 18.0);
+        $tier50 = (float) Setting::get('discount_tier_50_plus', 28.0);
+
         $discountPercent = 0;
         $tierName = 'Standard Single/Sample (1-9 pcs)';
 
         if ($quantity >= 50) {
-            $discountPercent = 28;
-            $tierName = 'Batch Hero Tier (50+ pcs)';
+            $discountPercent = $tier50;
+            $tierName = "Batch Hero Tier (50+ pcs - {$tier50}% off)";
         } elseif ($quantity >= 30) {
-            $discountPercent = 18;
-            $tierName = 'Club Squad Tier (30-49 pcs)';
+            $discountPercent = $tier30;
+            $tierName = "Club Squad Tier (30-49 pcs - {$tier30}% off)";
         } elseif ($quantity >= 10) {
-            $discountPercent = 10;
-            $tierName = 'Group Kickoff Tier (10-29 pcs)';
+            $discountPercent = $tier10;
+            $tierName = "Group Kickoff Tier (10-29 pcs - {$tier10}% off)";
         }
 
         $discountPerUnit = ($rawPerUnit * ($discountPercent / 100));
@@ -51,7 +60,16 @@ class PricingService
 
         $subtotal = round($finalPerUnitPrice * $quantity, 2);
         $platformFee = round($subtotal * 0.02, 2); // 2% platform operations fee
-        $estimatedDelivery = $quantity > 20 ? 120.00 : 60.00;
+        
+        $shippingInside = (float) Setting::get('shipping_inside_dhaka', 60.00);
+        $shippingOutside = (float) Setting::get('shipping_outside_dhaka', 120.00);
+        $freeShippingThreshold = (float) Setting::get('free_shipping_threshold', 2500.00);
+
+        $estimatedDelivery = $quantity > 20 ? $shippingOutside : $shippingInside;
+        if ($subtotal >= $freeShippingThreshold) {
+            $estimatedDelivery = 0.00;
+        }
+
         $totalEstimated = round($subtotal + $platformFee + $estimatedDelivery, 2);
 
         return [

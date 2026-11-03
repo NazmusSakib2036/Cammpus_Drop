@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Customization;
 use App\Models\Design;
 use App\Models\Product;
+use App\Models\ProductMaterial;
+use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -40,13 +42,18 @@ class EditorController extends Controller
         $importedArtwork = $request->query('imported_artwork');
         $importedTitle = $request->query('imported_title', 'My Custom Campus Merch');
 
+        $allMaterials = ProductMaterial::with('product')->get();
+        $settings = Setting::all()->pluck('value', 'key');
+
         return view('editor.index', compact(
             'products',
             'selectedProduct',
             'customization',
             'preloadedDesign',
             'importedArtwork',
-            'importedTitle'
+            'importedTitle',
+            'allMaterials',
+            'settings'
         ));
     }
 
@@ -95,6 +102,9 @@ class EditorController extends Controller
                 'product_color' => $validated['product_color'],
                 'garment_size' => $validated['garment_size'],
                 'current_view' => $validated['current_view'],
+                'fabric_id' => $request->input('fabric_id'),
+                'fabric_name' => $request->input('fabric_name'),
+                'jersey_pattern' => $request->input('jersey_pattern', 'solid'),
                 'front_canvas' => $validated['front_canvas'],
                 'back_canvas' => $validated['back_canvas'] ?? [],
             ];
@@ -186,8 +196,16 @@ class EditorController extends Controller
         $isWithinBounds = $validated['is_within_bounds'] ?? true;
         $dpi = $validated['estimated_dpi'] ?? 300;
 
-        // Base Garment Cost with Volume Discount
-        $baseUnitGarment = (float) $product->base_price;
+        // Base Garment Cost + Selected Fabric Surcharge with Volume Discount
+        $fabricSurcharge = 0.0;
+        if (!empty($request->input('fabric_id'))) {
+            $fab = ProductMaterial::find($request->input('fabric_id'));
+            if ($fab) {
+                $fabricSurcharge = (float) $fab->additional_cost;
+            }
+        }
+
+        $baseUnitGarment = ((float) $product->base_price) + $fabricSurcharge;
         $volumeDiscountRate = 0.0;
         if ($quantity >= 100) {
             $volumeDiscountRate = 0.30;
