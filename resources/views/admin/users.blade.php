@@ -1,20 +1,16 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
 @section('title', 'User Accounts — Admin CampusDrop')
+@section('page-title', 'User Accounts')
 
 @section('content')
-<div class="min-h-screen bg-slate-950 py-10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        
-        <div class="flex items-center justify-between pb-2">
-            <div>
-                <a href="{{ route('admin.dashboard') }}" class="text-xs text-violet-400 font-semibold hover:underline">&larr; Back to Command Center</a>
-                <h1 class="text-2xl font-black font-display text-white mt-1">Platform Registered Users</h1>
-                <p class="text-xs text-slate-400">View student members, club leaders, suppliers, and verified campus organizers.</p>
-            </div>
+<div class="space-y-6">
+    <div class="flex items-center justify-between pb-2">
+        <div>
+            <h1 class="text-2xl font-black font-display text-white">Platform Registered Users</h1>
+            <p class="text-xs text-slate-400">View student members, club leaders, suppliers, and verified campus organizers.</p>
         </div>
-
-        @include('admin.nav', ['active' => 'users'])
+    </div>
 
         <div class="glass-panel rounded-3xl border border-slate-800 overflow-hidden">
             <div class="overflow-x-auto">
@@ -61,6 +57,5 @@
             {{ $users->links() }}
         </div>
     </div>
-</div>
 @endsection
 

@@ -1,20 +1,16 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
 @section('title', 'Manage Fabric & Material Types — Admin CampusDrop')
+@section('page-title', 'Fabrics & Materials')
 
 @section('content')
-<div class="min-h-screen bg-slate-950 py-10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-        
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
-            <div>
-                <a href="{{ route('admin.dashboard') }}" class="text-xs text-violet-400 font-semibold hover:underline">&larr; Back to Command Center</a>
-                <h1 class="text-2xl font-black font-display text-white mt-1">Garment Fabrics & Material Specifications</h1>
-                <p class="text-xs text-slate-400">Manage fabric grades, GSM weights, breathability, and material surcharges for jerseys, bags, caps, hoodies, and tees.</p>
-            </div>
+<div class="space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
+        <div>
+            <h1 class="text-2xl font-black font-display text-white">Garment Fabrics & Material Specifications</h1>
+            <p class="text-xs text-slate-400">Manage fabric grades, GSM weights, breathability, and material surcharges for jerseys, bags, caps, hoodies, and tees.</p>
         </div>
-
-        @include('admin.nav', ['active' => 'fabrics'])
+    </div>
 
         @if(session('success'))
         <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold">
@@ -131,6 +127,5 @@
             </div>
         </div>
     </div>
-</div>
 @endsection
 

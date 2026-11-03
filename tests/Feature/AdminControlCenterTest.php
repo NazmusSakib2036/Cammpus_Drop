@@ -172,4 +172,25 @@ class AdminControlCenterTest extends TestCase
             'value' => 15,
         ]);
     }
+
+    public function test_admin_layout_renders_sidebar_and_navigation(): void
+    {
+        $response = $this->actingAs($this->admin)->get(route('admin.dashboard'));
+        $response->assertStatus(200);
+        $response->assertSee('PROFESSIONAL LEFT SIDEBAR', false);
+        $response->assertSee('Command Center', false);
+        $response->assertSee('Products & Demos', false);
+        $response->assertSee('Fabrics & Materials', false);
+        $response->assertSee('Shipping & Base Pricing', false);
+        $response->assertSee('Discount Coupons', false);
+        $response->assertSee('User Management', false);
+
+        // Test categories, fabrics, settings, products, users pages render 200
+        $this->actingAs($this->admin)->get(route('admin.products'))->assertStatus(200)->assertSee('PROFESSIONAL LEFT SIDEBAR', false);
+        $this->actingAs($this->admin)->get(route('admin.categories'))->assertStatus(200)->assertSee('PROFESSIONAL LEFT SIDEBAR', false);
+        $this->actingAs($this->admin)->get(route('admin.fabrics'))->assertStatus(200)->assertSee('PROFESSIONAL LEFT SIDEBAR', false);
+        $this->actingAs($this->admin)->get(route('admin.settings'))->assertStatus(200)->assertSee('PROFESSIONAL LEFT SIDEBAR', false);
+        $this->actingAs($this->admin)->get(route('admin.coupons'))->assertStatus(200)->assertSee('PROFESSIONAL LEFT SIDEBAR', false);
+        $this->actingAs($this->admin)->get(route('admin.users'))->assertStatus(200)->assertSee('PROFESSIONAL LEFT SIDEBAR', false);
+    }
 }

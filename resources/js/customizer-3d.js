@@ -60,7 +60,7 @@ export const READY_THEMES = {
                 <!-- Giant 3D CSE Varsity Lettering -->
                 <text x="400" y="375" font-family="'Space Grotesk', 'Impact', sans-serif" font-size="130" font-weight="900" fill="url(#nubNeonCyan)" text-anchor="middle" letter-spacing="14" filter="url(#nubShadow)">CSE</text>
                 <text x="400" y="405" font-family="'Space Grotesk', sans-serif" font-size="17" font-weight="900" fill="#F0F9FF" text-anchor="middle" letter-spacing="5">COMPUTER SCIENCE AND ENGINEERING</text>
-                <text x="400" y="425" font-family="'Space Grotesk', sans-serif" font-size="12" font-weight="bold" fill="#7DD3FC" text-anchor="middle" letter-spacing="3.5">LEARN &bull; BUILD &bull; GROW &bull; TOGETHER</text>
+                <text x="400" y="425" font-family="'Space Grotesk', sans-serif" font-size="12" font-weight="bold" fill="#7DD3FC" text-anchor="middle" letter-spacing="3.5">LEARN • BUILD • GROW • TOGETHER</text>
 
                 <!-- Code Brackets & Tech Laurel Wreath -->
                 <g fill="none" stroke="#38BDF8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
@@ -126,7 +126,7 @@ export const READY_THEMES = {
                 <line x1="520" y1="380" x2="600" y2="380" stroke="#06B6D4" stroke-width="6"/>
                 <line x1="400" y1="260" x2="400" y2="180" stroke="#06B6D4" stroke-width="6"/>
                 <text x="400" y="580" font-family="'Space Grotesk', sans-serif" font-size="34" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="8">NUB ROBOTICS</text>
-                <text x="400" y="620" font-family="'Space Grotesk', sans-serif" font-size="18" font-weight="700" fill="#38BDF8" text-anchor="middle" letter-spacing="6">INNOVATION &bull; AUTOMATION &bull; DHAKA</text>
+                <text x="400" y="620" font-family="'Space Grotesk', sans-serif" font-size="18" font-weight="700" fill="#38BDF8" text-anchor="middle" letter-spacing="6">INNOVATION • AUTOMATION • DHAKA</text>
             </svg>
         `)}`
     },
@@ -158,7 +158,7 @@ export const READY_THEMES = {
                 <text x="400" y="400" font-family="'Times New Roman', serif" font-size="80" font-weight="bold" fill="#FFFFFF" text-anchor="middle" letter-spacing="10">NUB</text>
                 <text x="400" y="445" font-family="'Times New Roman', serif" font-size="22" font-weight="bold" fill="url(#nubGold)" text-anchor="middle" letter-spacing="5">ESTABLISHED 2002</text>
                 <rect x="200" y="600" width="400" height="40" rx="8" fill="#D97706"/>
-                <text x="400" y="626" font-family="'Times New Roman', serif" font-size="20" font-weight="bold" fill="#0C152E" text-anchor="middle" letter-spacing="4">KNOWLEDGE &bull; LEADERSHIP &bull; EXCELLENCE</text>
+                <text x="400" y="626" font-family="'Times New Roman', serif" font-size="20" font-weight="bold" fill="#0C152E" text-anchor="middle" letter-spacing="4">KNOWLEDGE • LEADERSHIP • EXCELLENCE</text>
             </svg>
         `)}`
     },
@@ -439,7 +439,7 @@ export const READY_THEMES = {
                 <polygon points="400,530 408,552 430,552 412,566 418,588 400,574 382,588 388,566 370,552 392,552" fill="url(#goldGrad)"/>
                 <polygon points="340,545 346,561 364,561 349,572 354,588 340,578 326,588 331,572 316,561 334,561" fill="url(#goldGrad)"/>
                 <polygon points="460,545 466,561 484,561 469,572 474,588 460,578 446,588 451,572 436,561 454,561" fill="url(#goldGrad)"/>
-                <text x="400" y="630" font-family="'Times New Roman', serif" font-size="34" font-weight="bold" fill="url(#goldGrad)" text-anchor="middle" letter-spacing="8">EST. 1921 &bull; VERITAS</text>
+                <text x="400" y="630" font-family="'Times New Roman', serif" font-size="34" font-weight="bold" fill="url(#goldGrad)" text-anchor="middle" letter-spacing="8">EST. 1921 • VERITAS</text>
             </svg>
         `)}`
     },
@@ -651,9 +651,12 @@ export class Customizer3D {
     }
 
     init() {
-        // Scene, Camera, Renderer
+        // Scene, Camera, Renderer (Guarded against 0x0 container size during modal transitions)
+        const width = (this.container.clientWidth && this.container.clientWidth > 50) ? this.container.clientWidth : 800;
+        const height = (this.container.clientHeight && this.container.clientHeight > 50) ? this.container.clientHeight : 520;
+
         this.scene = new THREE.Scene();
-        this.camera = new THREE.PerspectiveCamera(40, this.container.clientWidth / this.container.clientHeight, 0.1, 1000);
+        this.camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 1000);
         this.camera.position.set(0, 0, 4.2);
 
         this.renderer = new THREE.WebGLRenderer({
@@ -661,7 +664,7 @@ export class Customizer3D {
             alpha: true,
             preserveDrawingBuffer: true,
         });
-        this.renderer.setSize(this.container.clientWidth, this.container.clientHeight);
+        this.renderer.setSize(width, height);
         this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
         this.renderer.toneMappingExposure = 1.15;
@@ -731,13 +734,27 @@ export class Customizer3D {
         this.animate = this.animate.bind(this);
         this.animate();
 
-        // Window resize
-        window.addEventListener('resize', () => {
-            if (!this.container) return;
-            this.camera.aspect = this.container.clientWidth / this.container.clientHeight;
+        // Window resize & Container resize observer
+        this.onWindowResize = this.onWindowResize.bind(this);
+        window.addEventListener('resize', this.onWindowResize);
+
+        if (window.ResizeObserver && this.container) {
+            this.resizeObserver = new ResizeObserver(() => {
+                this.onWindowResize();
+            });
+            this.resizeObserver.observe(this.container);
+        }
+    }
+
+    onWindowResize() {
+        if (!this.container || !this.renderer || !this.camera) return;
+        const width = this.container.clientWidth > 50 ? this.container.clientWidth : (this.container.parentElement?.clientWidth || 800);
+        const height = this.container.clientHeight > 50 ? this.container.clientHeight : 520;
+        if (width > 0 && height > 0) {
+            this.camera.aspect = width / height;
             this.camera.updateProjectionMatrix();
-            this.renderer.setSize(this.container.clientWidth, this.container.clientHeight);
-        });
+            this.renderer.setSize(width, height);
+        }
     }
 
     buildModel(type) {
@@ -1285,12 +1302,28 @@ export class Customizer3D {
     }
 
     animate() {
-        requestAnimationFrame(this.animate);
+        if (this.disposed) return;
+        this.animationFrameId = requestAnimationFrame(this.animate);
 
         // Smooth rotation damping
-        this.garmentGroup.rotation.y += (this.targetRotY - this.garmentGroup.rotation.y) * 0.08;
-        this.garmentGroup.rotation.x += (this.targetRotX - this.garmentGroup.rotation.x) * 0.08;
+        if (this.garmentGroup) {
+            this.garmentGroup.rotation.y += (this.targetRotY - this.garmentGroup.rotation.y) * 0.08;
+            this.garmentGroup.rotation.x += (this.targetRotX - this.garmentGroup.rotation.x) * 0.08;
+        }
 
-        this.renderer.render(this.scene, this.camera);
+        if (this.renderer && this.scene && this.camera) {
+            this.renderer.render(this.scene, this.camera);
+        }
+    }
+
+    destroy() {
+        this.disposed = true;
+        if (this.animationFrameId) {
+            cancelAnimationFrame(this.animationFrameId);
+        }
+        if (this.resizeObserver) {
+            this.resizeObserver.disconnect();
+        }
+        window.removeEventListener('resize', this.onWindowResize);
     }
 }

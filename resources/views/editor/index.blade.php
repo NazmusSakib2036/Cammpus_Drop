@@ -424,13 +424,24 @@
                     </button>
                 </div>
 
-                <!-- Product Color Swatches -->
+                <!-- Product Color Swatches & Custom Color Picker -->
                 <div class="flex items-center gap-2 shrink-0">
                     <span class="text-xs text-slate-400 hidden lg:inline">Fabric Color:</span>
                     <div class="flex items-center gap-1.5">
                         <template x-for="c in colorOptions" :key="c.hex">
-                            <button type="button" @click="setProductColor(c.hex)" :class="productColor === c.hex ? 'scale-110 ring-2 ring-violet-400 shadow-md' : 'opacity-80 hover:opacity-100'" class="w-6 h-6 rounded-full border border-slate-700 transition" :style="'background-color:' + c.hex" :title="c.name"></button>
+                            <button type="button" @click="setProductColor(c.hex)" :class="productColor.toLowerCase() === c.hex.toLowerCase() ? 'scale-110 ring-2 ring-violet-400 shadow-md' : 'opacity-80 hover:opacity-100'" class="w-6 h-6 rounded-full border border-slate-700 transition" :style="'background-color:' + c.hex" :title="c.name"></button>
                         </template>
+
+                        <!-- Custom Color Picker Tool -->
+                        <div class="relative flex items-center group ml-1" title="Pick Any Custom Fabric Color">
+                            <label class="w-6 h-6 rounded-full border-2 border-slate-500 cursor-pointer overflow-hidden flex items-center justify-center p-0 shadow-md transition hover:scale-110 hover:border-violet-400 ring-1 ring-slate-800" :style="'background-color:' + productColor">
+                                <input type="color" :value="productColor" @input="setProductColor($event.target.value)" class="opacity-0 w-0 h-0 absolute cursor-pointer">
+                                <svg class="w-3.5 h-3.5 text-white drop-shadow mix-blend-difference pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4 4 4 0 014-4c1.1 0 2.1.4 2.8 1.2l6.4-6.4a2 2 0 112.8 2.8l-6.4 6.4c.8.7 1.2 1.7 1.2 2.8a4 4 0 01-4 4z"/>
+                                </svg>
+                            </label>
+                            <span class="ml-1.5 text-[10px] font-mono text-cyan-400 uppercase tracking-wider hidden xl:inline" x-text="productColor"></span>
+                        </div>
                     </div>
                 </div>
 
@@ -1124,7 +1135,7 @@
             </div>
 
             <div class="px-6 py-3 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
-                <span>Drag to Rotate 360° &bull; Scroll to Zoom</span>
+                <span>Drag to Rotate 360° • Scroll to Zoom</span>
                 <button type="button" @click="close3DPreview()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition">
                     Back to 2D Editor
                 </button>
@@ -2306,7 +2317,7 @@ function editorApp() {
         open3DPreview() {
             if (!this.editor) return;
             this.show3DModal = true;
-            this.$nextTick(() => {
+            setTimeout(async () => {
                 const container = document.getElementById('modal-3d-viewport');
                 if (!container) return;
 
@@ -2324,10 +2335,28 @@ function editorApp() {
                     this.threeEngine.setProductColor(this.productColor);
                 }
 
-                // Apply current 2D canvas artwork directly as 3D garment decal!
-                const currentArtworkDataUrl = this.editor.exportPrintArtwork('png', 2);
-                this.threeEngine.setArtwork(currentArtworkDataUrl, this.activeView);
-            });
+                if (typeof this.threeEngine.onWindowResize === 'function') {
+                    this.threeEngine.onWindowResize();
+                }
+
+                // Apply current 2D canvas artwork for both sides directly as 3D garment decals
+                try {
+                    const frontData = await this.editor.getViewArtworkAsync('front', 'png', 2);
+                    if (frontData && this.threeEngine) {
+                        this.threeEngine.setArtwork(frontData, 'front');
+                    }
+                    const backData = await this.editor.getViewArtworkAsync('back', 'png', 2);
+                    if (backData && this.threeEngine) {
+                        this.threeEngine.setArtwork(backData, 'back');
+                    }
+                } catch (err) {
+                    console.warn('Fallback to active view decal:', err);
+                    const currentArtworkDataUrl = this.editor.exportPrintArtwork('png', 2);
+                    if (currentArtworkDataUrl && this.threeEngine) {
+                        this.threeEngine.setArtwork(currentArtworkDataUrl, this.activeView);
+                    }
+                }
+            }, 80);
         },
 
         close3DPreview() {

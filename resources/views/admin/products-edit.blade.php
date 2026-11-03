@@ -1,25 +1,22 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
 @section('title', 'Edit ' . $product->name . ' — Admin CampusDrop')
+@section('page-title', 'Edit Product')
 
 @section('content')
-<div class="min-h-screen bg-slate-950 py-10">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-        
-        <div class="flex items-center justify-between pb-2">
-            <div>
-                <a href="{{ route('admin.products') }}" class="text-xs text-violet-400 font-semibold hover:underline">&larr; Back to Products Catalog</a>
-                <h1 class="text-2xl font-black font-display text-white mt-1">Edit Product: {{ $product->name }}</h1>
-                <p class="text-xs text-slate-400">Modify pricing, customizer model type, minimum batch MOQ, or active status.</p>
-            </div>
-            <div class="flex items-center gap-2">
-                <a href="{{ route('editor.index', ['product_id' => $product->id]) }}" target="_blank" class="px-3 py-1.5 rounded-xl bg-indigo-600/30 hover:bg-indigo-600 text-indigo-300 hover:text-white text-xs font-bold transition">
-                    Test in 2D Studio
-                </a>
-            </div>
+<div class="space-y-6 max-w-4xl">
+    <div class="flex items-center justify-between pb-2">
+        <div>
+            <a href="{{ route('admin.products') }}" class="text-xs text-violet-400 font-semibold hover:underline">&larr; Back to Products Catalog</a>
+            <h1 class="text-2xl font-black font-display text-white mt-1">Edit Product: {{ $product->name }}</h1>
+            <p class="text-xs text-slate-400">Modify pricing, customizer model type, minimum batch MOQ, or active status.</p>
         </div>
-
-        @include('admin.nav', ['active' => 'products'])
+        <div class="flex items-center gap-2">
+            <a href="{{ route('editor.index', ['product_id' => $product->id]) }}" target="_blank" class="px-3 py-1.5 rounded-xl bg-indigo-600/30 hover:bg-indigo-600 text-indigo-300 hover:text-white text-xs font-bold transition">
+                Test in 2D Studio
+            </a>
+        </div>
+    </div>
 
         @if($errors->any())
         <div class="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs space-y-1">
@@ -133,6 +130,5 @@
             </div>
         </form>
     </div>
-</div>
 @endsection
 

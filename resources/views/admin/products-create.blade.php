@@ -1,20 +1,17 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
 @section('title', 'Post New Product Demo — Admin CampusDrop')
+@section('page-title', 'Create Product')
 
 @section('content')
-<div class="min-h-screen bg-slate-950 py-10">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-        
-        <div class="flex items-center justify-between pb-2">
-            <div>
-                <a href="{{ route('admin.products') }}" class="text-xs text-violet-400 font-semibold hover:underline">&larr; Back to Products Catalog</a>
-                <h1 class="text-2xl font-black font-display text-white mt-1">Post New Merchandise Product / Demo</h1>
-                <p class="text-xs text-slate-400">Add apparel, headwear, or accessories with customizer model presets.</p>
-            </div>
+<div class="space-y-6 max-w-4xl">
+    <div class="flex items-center justify-between pb-2">
+        <div>
+            <a href="{{ route('admin.products') }}" class="text-xs text-violet-400 font-semibold hover:underline">&larr; Back to Products Catalog</a>
+            <h1 class="text-2xl font-black font-display text-white mt-1">Post New Merchandise Product / Demo</h1>
+            <p class="text-xs text-slate-400">Add apparel, headwear, or accessories with customizer model presets.</p>
         </div>
-
-        @include('admin.nav', ['active' => 'products'])
+    </div>
 
         @if($errors->any())
         <div class="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs space-y-1">
@@ -122,6 +119,5 @@
             </div>
         </form>
     </div>
-</div>
 @endsection
 

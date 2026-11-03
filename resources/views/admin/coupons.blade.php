@@ -1,23 +1,19 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
 @section('title', 'Manage Promotional Coupons — Admin CampusDrop')
+@section('page-title', 'Discount Coupons')
 
 @section('content')
-<div class="min-h-screen bg-slate-950 py-10" x-data="{ showCreateModal: false }">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-        
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
-            <div>
-                <a href="{{ route('admin.dashboard') }}" class="text-xs text-violet-400 font-semibold hover:underline">&larr; Back to Command Center</a>
-                <h1 class="text-2xl font-black font-display text-white mt-1">Promotional Coupons & Campus Discounts</h1>
-                <p class="text-xs text-slate-400">Create promotional discount codes for campus batch orders, festival drops, and clubs.</p>
-            </div>
-            <button type="button" @click="showCreateModal = true" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 font-bold text-white text-xs shadow-lg shadow-violet-600/30 transition">
-                + Create Coupon
-            </button>
+<div class="space-y-6" x-data="{ showCreateModal: false }">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
+        <div>
+            <h1 class="text-2xl font-black font-display text-white">Promotional Coupons & Campus Discounts</h1>
+            <p class="text-xs text-slate-400">Create promotional discount codes for campus batch orders, festival drops, and clubs.</p>
         </div>
-
-        @include('admin.nav', ['active' => 'coupons'])
+        <button type="button" @click="showCreateModal = true" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 font-bold text-white text-xs shadow-lg shadow-violet-600/30 transition">
+            + Create Coupon
+        </button>
+    </div>
 
         @if(session('success'))
         <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold">
@@ -130,5 +126,4 @@
         </div>
 
     </div>
-</div>
 @endsection
