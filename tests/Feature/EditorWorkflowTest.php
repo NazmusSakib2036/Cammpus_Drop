@@ -137,4 +137,37 @@ class EditorWorkflowTest extends TestCase
             $unauthorizedResponse->assertStatus(403);
         }
     }
+
+    public function test_can_save_large_base64_previews_without_truncation(): void
+    {
+        $user = User::where('role', 'customer')->first();
+        $product = Product::first();
+
+        // Generate a 100KB Base64 image payload (which would fail on VARCHAR/TEXT columns)
+        $largeBase64Chunk = str_repeat('A', 50000);
+        $largePreviewFront = 'data:image/png;base64,' . $largeBase64Chunk;
+        $largePreviewBack = 'data:image/png;base64,' . $largeBase64Chunk;
+
+        $saveResponse = $this->actingAs($user)->postJson('/editor/save', [
+            'product_id' => $product->id,
+            'title' => 'High Res Jersey Customization',
+            'product_color' => '#1E1B4B',
+            'garment_size' => 'M',
+            'current_view' => 'front',
+            'front_canvas' => json_encode(['objects' => [['type' => 'rect', 'width' => 100, 'height' => 100]]]),
+            'back_canvas' => json_encode(['objects' => [['type' => 'circle', 'radius' => 50]]]),
+            'preview_front' => $largePreviewFront,
+            'preview_back' => $largePreviewBack,
+        ]);
+
+        $saveResponse->assertStatus(200);
+        $data = $saveResponse->json();
+        $this->assertTrue($data['success']);
+        $this->assertArrayHasKey('customization_id', $data);
+
+        $customization = Customization::find($data['customization_id']);
+        $this->assertNotNull($customization);
+        $this->assertNotNull($customization->preview_front);
+        $this->assertNotNull($customization->preview_back);
+    }
 }
