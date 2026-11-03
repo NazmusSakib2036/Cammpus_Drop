@@ -585,7 +585,7 @@
 
                         <!-- Aspect Ratio Lock Checkbox -->
                         <div class="flex items-center gap-2 pt-1">
-                            <input type="checkbox" id="aspectLock" x-model="aspectRatioLocked" class="rounded bg-slate-950 border-slate-700 text-violet-600 focus:ring-violet-500">
+                            <input type="checkbox" id="aspectLock" x-model="aspectRatioLocked" @change="toggleAspectLock()" class="rounded bg-slate-950 border-slate-700 text-violet-600 focus:ring-violet-500">
                             <label for="aspectLock" class="text-xs text-slate-300 cursor-pointer">Lock Proportions (Aspect Ratio)</label>
                         </div>
 
@@ -601,12 +601,15 @@
                         </div>
                     </div>
 
-                    <!-- ROTATION & OPACITY SLIDERS -->
+                    <!-- ROTATION & OPACITY CONTROLS -->
                     <div class="space-y-3 pb-3 border-b border-slate-800">
                         <div>
                             <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
                                 <span>Rotation</span>
-                                <span x-text="selectedProps.angle + '°'">0°</span>
+                                <div class="flex items-center gap-1">
+                                    <input type="number" min="0" max="360" x-model="selectedProps.angle" @input="updateAngle(selectedProps.angle)" class="w-12 px-1.5 py-0.5 rounded bg-slate-950 border border-slate-700 text-white text-[11px] text-right">
+                                    <span class="text-[11px] text-slate-400">°</span>
+                                </div>
                             </div>
                             <input type="range" min="0" max="360" step="1" x-model="selectedProps.angle" @input="updateAngle(selectedProps.angle)" class="w-full accent-violet-500 cursor-pointer">
                         </div>
@@ -614,7 +617,10 @@
                         <div>
                             <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
                                 <span>Opacity</span>
-                                <span x-text="selectedProps.opacity + '%'">100%</span>
+                                <div class="flex items-center gap-1">
+                                    <input type="number" min="10" max="100" x-model="selectedProps.opacity" @input="updateOpacity(selectedProps.opacity)" class="w-12 px-1.5 py-0.5 rounded bg-slate-950 border border-slate-700 text-white text-[11px] text-right">
+                                    <span class="text-[11px] text-slate-400">%</span>
+                                </div>
                             </div>
                             <input type="range" min="10" max="100" step="5" x-model="selectedProps.opacity" @input="updateOpacity(selectedProps.opacity)" class="w-full accent-violet-500 cursor-pointer">
                         </div>
@@ -810,6 +816,7 @@
 <script>
 function editorApp() {
     return {
+        customizationId: '{{ $customization->id ?? "" }}',
         productId: '{{ $selectedProduct->id ?? 1 }}',
         designTitle: '{{ $customization->title ?? ($importedTitle ?? "My Custom Campus Merch") }}',
         activeSidebarTab: 'upload',
@@ -866,6 +873,18 @@ function editorApp() {
                 }
                 if (this.editor) return;
 
+                if (window.READY_THEMES) {
+                    this.readyThemes = window.READY_THEMES;
+                    this.sampleGraphics = [
+                        { name: 'BUET Robotics', svg: window.READY_THEMES.cyber_mecha?.graphicSvg },
+                        { name: 'DU Heritage', svg: window.READY_THEMES.du_varsity?.graphicSvg },
+                        { name: 'NSU CyberFest', svg: window.READY_THEMES.nsu_cyberfest?.graphicSvg },
+                        { name: 'Apex Esports', svg: window.READY_THEMES.apex_esports?.graphicSvg },
+                        { name: 'Urban Minimal', svg: window.READY_THEMES.urban_minimal?.graphicSvg },
+                        { name: 'CSE Matrix', svg: window.READY_THEMES.cse_matrix?.graphicSvg },
+                    ];
+                }
+
                 // Instantiate 2D Fabric Engine
                 this.editor = new window.CampusDropEditor('fabric-canvas', {
                     width: 360,
@@ -887,6 +906,8 @@ function editorApp() {
                     }
                 });
 
+                this.editor.aspectRatioLocked = this.aspectRatioLocked;
+
                 // Auto-load existing customization if opened for editing
                 @if(!empty($customization) && !empty($customization->config_json))
                     this.editor.loadDesignJSON(@json($customization->config_json));
@@ -895,7 +916,9 @@ function editorApp() {
                     this.editor.addImageFromUrl('{{ $importedArtwork }}');
                 @else
                     // Load starter template
-                    this.insertGraphic(this.sampleGraphics[0].svg);
+                    if (this.sampleGraphics[0] && this.sampleGraphics[0].svg) {
+                        this.insertGraphic(this.sampleGraphics[0].svg);
+                    }
                 @endif
 
                 this.recalculateCost();
@@ -904,6 +927,12 @@ function editorApp() {
             this.$nextTick(() => {
                 startEditor();
             });
+        },
+
+        toggleAspectLock() {
+            if (this.editor) {
+                this.editor.aspectRatioLocked = this.aspectRatioLocked;
+            }
         },
 
         /* ==================== WORKSPACE CONTROLS ==================== */
@@ -987,7 +1016,22 @@ function editorApp() {
         },
 
         uploadFile(file) {
-            if (!this.editor) return;
+            if (!this.editor) {
+                let attempts = 0;
+                const checkInterval = setInterval(() => {
+                    attempts++;
+                    if (this.editor) {
+                        clearInterval(checkInterval);
+                        this.uploadFile(file);
+                    } else if (attempts > 20) {
+                        clearInterval(checkInterval);
+                        if (typeof window.showToast === 'function') {
+                            window.showToast('error', 'Editor is initializing. Please try again.');
+                        }
+                    }
+                }, 100);
+                return;
+            }
             this.editor.uploadImage(file)
                 .then(() => {
                     if (typeof window.showToast === 'function') {
@@ -1165,7 +1209,7 @@ function editorApp() {
                     },
                     body: JSON.stringify({
                         product_id: this.productId,
-                        customization_id: '{{ $customization->id ?? "" }}',
+                        customization_id: this.customizationId || '',
                         title: this.designTitle,
                         product_color: this.productColor,
                         garment_size: this.garmentSize,
@@ -1180,15 +1224,25 @@ function editorApp() {
                 this.saving = false;
 
                 if (data.success) {
-                    window.showToast('success', data.message);
+                    if (data.customization_id) {
+                        this.customizationId = data.customization_id;
+                        window.history.replaceState({}, '', '?customization_id=' + data.customization_id);
+                    }
+                    if (typeof window.showToast === 'function') {
+                        window.showToast('success', data.message);
+                    }
                 } else if (data.redirect) {
                     window.location.href = data.redirect;
                 } else {
-                    window.showToast('error', data.message || 'Error saving design.');
+                    if (typeof window.showToast === 'function') {
+                        window.showToast('error', data.message || 'Error saving design.');
+                    }
                 }
             } catch (err) {
                 this.saving = false;
-                window.showToast('error', 'Network error while saving design.');
+                if (typeof window.showToast === 'function') {
+                    window.showToast('error', 'Network error while saving design.');
+                }
             }
         },
 

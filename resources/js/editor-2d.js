@@ -116,10 +116,24 @@ export class CampusDropEditor {
             this.checkBounds();
         });
 
-        // Keyboard Shortcuts (Delete, Backspace, Arrow movement)
+        // Keyboard Shortcuts (Undo, Redo, Delete, Backspace, Arrow movement)
         window.addEventListener('keydown', (e) => {
             const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
             if (activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select') {
+                return;
+            }
+
+            // Undo (Ctrl+Z or Cmd+Z)
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+                e.preventDefault();
+                this.undo();
+                return;
+            }
+
+            // Redo (Ctrl+Y or Ctrl+Shift+Z or Cmd+Shift+Z)
+            if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') || ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'z')) {
+                e.preventDefault();
+                this.redo();
                 return;
             }
 
@@ -135,23 +149,31 @@ export class CampusDropEditor {
             } else if (e.key === 'ArrowLeft') {
                 e.preventDefault();
                 activeObj.set('left', activeObj.left - (e.shiftKey ? 10 : 2));
+                activeObj.setCoords();
                 this.canvas.renderAll();
                 this.handleObjectChange(activeObj);
+                this.checkBounds();
             } else if (e.key === 'ArrowRight') {
                 e.preventDefault();
                 activeObj.set('left', activeObj.left + (e.shiftKey ? 10 : 2));
+                activeObj.setCoords();
                 this.canvas.renderAll();
                 this.handleObjectChange(activeObj);
+                this.checkBounds();
             } else if (e.key === 'ArrowUp') {
                 e.preventDefault();
                 activeObj.set('top', activeObj.top - (e.shiftKey ? 10 : 2));
+                activeObj.setCoords();
                 this.canvas.renderAll();
                 this.handleObjectChange(activeObj);
+                this.checkBounds();
             } else if (e.key === 'ArrowDown') {
                 e.preventDefault();
                 activeObj.set('top', activeObj.top + (e.shiftKey ? 10 : 2));
+                activeObj.setCoords();
                 this.canvas.renderAll();
                 this.handleObjectChange(activeObj);
+                this.checkBounds();
             }
         });
     }
@@ -216,8 +238,11 @@ export class CampusDropEditor {
             }
 
             const validTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/svg+xml'];
-            if (!validTypes.includes(file.type)) {
-                reject(new Error('Unsupported file type. Please upload PNG, JPG, WEBP, or SVG.'));
+            const ext = file.name ? file.name.split('.').pop().toLowerCase() : '';
+            const validExts = ['png', 'jpg', 'jpeg', 'webp', 'svg'];
+
+            if (!validTypes.includes(file.type) && !validExts.includes(ext)) {
+                reject(new Error('Unsupported file format. Please upload PNG, JPG, JPEG, WEBP, or SVG.'));
                 return;
             }
 
@@ -236,33 +261,61 @@ export class CampusDropEditor {
     addImageFromUrl(url) {
         return new Promise((resolve, reject) => {
             const fabric = window.fabric;
+            if (!fabric) {
+                reject(new Error('Fabric.js is not loaded on window'));
+                return;
+            }
+
+            if (!url) {
+                reject(new Error('Empty image URL provided'));
+                return;
+            }
+
+            const isDataOrBlob = typeof url === 'string' && (url.startsWith('data:') || url.startsWith('blob:'));
+            const imgOptions = isDataOrBlob ? {} : { crossOrigin: 'anonymous' };
+
             fabric.Image.fromURL(url, (img) => {
-                if (!img || img.width === 0) {
-                    reject(new Error('Invalid image file.'));
+                if (!img || !img.width || !img.height) {
+                    reject(new Error('Could not parse image on canvas.'));
                     return;
                 }
 
-                // Auto-scale to fit within ~70% of printable canvas width
+                // Auto-scale to fit within ~70% of printable canvas width and height
                 const targetWidth = this.canvas.width * 0.70;
+                const targetHeight = this.canvas.height * 0.70;
+
                 if (img.width > targetWidth) {
                     img.scaleToWidth(targetWidth);
+                }
+                if (img.getScaledHeight() > targetHeight) {
+                    img.scaleToHeight(targetHeight);
                 }
 
                 // Center on printable area
                 img.set({
-                    left: (this.canvas.width - img.getScaledWidth()) / 2,
-                    top: (this.canvas.height - img.getScaledHeight()) / 2 - 30,
+                    left: Math.round((this.canvas.width - img.getScaledWidth()) / 2),
+                    top: Math.round((this.canvas.height - img.getScaledHeight()) / 2 - 20),
                     name: 'Artwork Image',
+                    cornerColor: '#7C3AED',
+                    cornerStrokeColor: '#FFFFFF',
+                    borderColor: '#A78BFA',
+                    cornerSize: 10,
+                    cornerStyle: 'circle',
+                    borderScaleFactor: 2,
+                    transparentCorners: false,
+                    padding: 4,
                 });
 
+                img.setCoords();
                 this.canvas.add(img);
                 this.canvas.setActiveObject(img);
                 this.canvas.renderAll();
                 this.pushHistory();
                 this.updateLayers();
                 this.checkBounds();
+                this.handleSelection(img);
                 resolve(img);
-            }, { crossOrigin: 'anonymous' });
+            }, imgOptions);
         });
     }
 
@@ -395,40 +448,47 @@ export class CampusDropEditor {
 
         if (prop === 'width') {
             const num = Math.max(10, parseFloat(value) || 10);
-            if (this.aspectRatioLocked && obj.width) {
-                const ratio = obj.height / obj.width;
+            if (this.aspectRatioLocked) {
                 obj.scaleToWidth(num);
             } else {
-                obj.set('width', num);
+                obj.set('scaleX', num / (obj.width || 1));
             }
+            obj.setCoords();
         } else if (prop === 'height') {
             const num = Math.max(10, parseFloat(value) || 10);
-            if (this.aspectRatioLocked && obj.height) {
+            if (this.aspectRatioLocked) {
                 obj.scaleToHeight(num);
             } else {
-                obj.set('height', num);
+                obj.set('scaleY', num / (obj.height || 1));
             }
+            obj.setCoords();
         } else if (prop === 'scale') {
-            const num = Math.max(0.05, Math.min(3.0, parseFloat(value) || 1));
+            const num = Math.max(0.05, Math.min(5.0, parseFloat(value) || 1));
             obj.scale(num);
+            obj.setCoords();
         } else if (prop === 'angle') {
             obj.set('angle', parseFloat(value) || 0);
+            obj.setCoords();
         } else if (prop === 'opacity') {
             obj.set('opacity', Math.max(0.05, Math.min(1.0, (parseFloat(value) || 100) / 100)));
         } else if (prop === 'left') {
             obj.set('left', parseFloat(value) || 0);
+            obj.setCoords();
         } else if (prop === 'top') {
             obj.set('top', parseFloat(value) || 0);
+            obj.setCoords();
         } else if (prop === 'fill') {
             obj.set('fill', value);
         } else if (prop === 'stroke') {
             obj.set('stroke', value);
         } else if (prop === 'strokeWidth') {
             obj.set('strokeWidth', parseFloat(value) || 0);
+            obj.setCoords();
         }
 
         this.canvas.renderAll();
         this.isUpdatingProps = false;
+        this.handleObjectChange(obj);
         this.pushHistory();
         this.checkBounds();
     }
@@ -463,6 +523,7 @@ export class CampusDropEditor {
                 break;
         }
 
+        obj.setCoords();
         this.canvas.renderAll();
         this.handleObjectChange(obj);
         this.pushHistory();
@@ -478,13 +539,23 @@ export class CampusDropEditor {
                 left: obj.left + 24,
                 top: obj.top + 24,
                 name: (obj.name || 'Object') + ' (Copy)',
+                cornerColor: '#7C3AED',
+                cornerStrokeColor: '#FFFFFF',
+                borderColor: '#A78BFA',
+                cornerSize: 10,
+                cornerStyle: 'circle',
+                borderScaleFactor: 2,
+                transparentCorners: false,
+                padding: 4,
             });
+            cloned.setCoords();
             this.canvas.add(cloned);
             this.canvas.setActiveObject(cloned);
             this.canvas.renderAll();
             this.pushHistory();
             this.updateLayers();
             this.checkBounds();
+            this.handleSelection(cloned);
         });
     }
 
@@ -565,6 +636,7 @@ export class CampusDropEditor {
         if (objects[actualIndex]) {
             this.canvas.setActiveObject(objects[actualIndex]);
             this.canvas.renderAll();
+            this.handleSelection(objects[actualIndex]);
         }
     }
 

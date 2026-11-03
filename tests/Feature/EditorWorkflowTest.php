@@ -100,5 +100,35 @@ class EditorWorkflowTest extends TestCase
         $this->assertTrue($loadData['success']);
         $this->assertEquals('BUET RoboCarnival Official Crew Tee', $loadData['customization']['title']);
         $this->assertEquals('#7C3AED', $loadData['customization']['config_json']['product_color']);
+
+        // Test updating the existing customization
+        $updateResponse = $this->actingAs($user)->postJson('/editor/save', [
+            'product_id' => $product->id,
+            'customization_id' => $customizationId,
+            'title' => 'BUET RoboCarnival Updated Tee',
+            'product_color' => '#0F172A',
+            'garment_size' => 'L',
+            'current_view' => 'front',
+            'front_canvas' => json_encode(['objects' => [['type' => 'i-text', 'text' => 'BUET Robotics Updated']]]),
+            'back_canvas' => json_encode(['objects' => []]),
+            'preview_front' => 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+        ]);
+
+        $updateResponse->assertStatus(200);
+        $customization->refresh();
+        $this->assertEquals('BUET RoboCarnival Updated Tee', $customization->title);
+        $this->assertEquals('#0F172A', $customization->config_json['product_color']);
+
+        // Test viewing editor with customization_id
+        $editorViewResponse = $this->actingAs($user)->get("/editor?customization_id={$customizationId}");
+        $editorViewResponse->assertStatus(200);
+        $editorViewResponse->assertSee('BUET RoboCarnival Updated Tee');
+
+        // Test unauthorized access by another user
+        $anotherUser = User::where('role', 'customer')->where('id', '!=', $user->id)->first();
+        if ($anotherUser) {
+            $unauthorizedResponse = $this->actingAs($anotherUser)->getJson("/editor/load/{$customizationId}");
+            $unauthorizedResponse->assertStatus(403);
+        }
     }
 }
