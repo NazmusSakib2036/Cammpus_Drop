@@ -57,6 +57,7 @@ export class CampusDropEditor {
             preserveObjectStacking: true,
             selection: true,
             backgroundColor: 'transparent',
+            uniformScaling: this.aspectRatioLocked,
         });
 
         // Set professional control handles styling
@@ -76,6 +77,7 @@ export class CampusDropEditor {
             hasControls: true,
             hasBorders: true,
             selectable: true,
+            lockUniScaling: this.aspectRatioLocked,
         });
 
         this.bindEvents();
@@ -195,7 +197,111 @@ export class CampusDropEditor {
         });
     }
 
+    setControlCorners(obj) {
+        if (!obj) return;
+        obj.set({
+            transparentCorners: false,
+            cornerColor: '#7C3AED',
+            cornerStrokeColor: '#FFFFFF',
+            cornerStrokeWidth: 2,
+            borderColor: '#A78BFA',
+            cornerSize: 14,
+            touchCornerSize: 28,
+            cornerStyle: 'circle',
+            borderScaleFactor: 2,
+            borderDashArray: [4, 4],
+            padding: 6,
+            rotatingPointOffset: 32,
+            hasControls: true,
+            hasBorders: true,
+            selectable: true,
+            lockUniScaling: this.aspectRatioLocked,
+        });
+
+        if (typeof obj.setControlsVisibility === 'function') {
+            const isTextbox = (window.fabric && obj instanceof window.fabric.Textbox);
+            obj.setControlsVisibility({
+                tl: true,
+                tr: true,
+                bl: true,
+                br: true,
+                ml: true,
+                mr: true,
+                mt: !isTextbox,
+                mb: !isTextbox,
+                mtr: true,
+            });
+        }
+    }
+
+    setAspectLocked(locked) {
+        this.aspectRatioLocked = !!locked;
+        if (this.canvas) {
+            this.canvas.uniformScaling = this.aspectRatioLocked;
+        }
+        const activeObj = this.canvas ? this.canvas.getActiveObject() : null;
+        if (activeObj) {
+            activeObj.set('lockUniScaling', this.aspectRatioLocked);
+            this.canvas.requestRenderAll();
+        }
+    }
+
+    resetAspectRatio() {
+        const obj = this.canvas ? this.canvas.getActiveObject() : null;
+        if (!obj) return;
+        const currentWidth = obj.getScaledWidth();
+        obj.scaleToWidth(currentWidth);
+        obj.set('scaleY', obj.scaleX);
+        obj.setCoords();
+        this.canvas.renderAll();
+        this.handleObjectChange(obj);
+        this.pushHistory();
+        this.checkBounds();
+    }
+
+    fitPrintArea() {
+        const obj = this.canvas ? this.canvas.getActiveObject() : null;
+        if (!obj) return;
+        const targetW = this.canvas.width * 0.85;
+        const targetH = this.canvas.height * 0.85;
+        obj.scaleToWidth(targetW);
+        if (obj.getScaledHeight() > targetH) {
+            obj.scaleToHeight(targetH);
+        }
+        obj.set({
+            left: Math.round((this.canvas.width - obj.getScaledWidth()) / 2),
+            top: Math.round((this.canvas.height - obj.getScaledHeight()) / 2),
+        });
+        obj.setCoords();
+        this.canvas.renderAll();
+        this.handleObjectChange(obj);
+        this.pushHistory();
+        this.checkBounds();
+    }
+
+    scaleStep(factor = 1.1) {
+        const obj = this.canvas ? this.canvas.getActiveObject() : null;
+        if (!obj) return;
+        const nextScaleX = Math.max(0.05, Math.min(5.0, obj.scaleX * factor));
+        const nextScaleY = Math.max(0.05, Math.min(5.0, obj.scaleY * factor));
+        obj.set({
+            scaleX: nextScaleX,
+            scaleY: nextScaleY,
+        });
+        obj.setCoords();
+        this.canvas.renderAll();
+        this.handleObjectChange(obj);
+        this.pushHistory();
+        this.checkBounds();
+    }
+
     handleSelection(target) {
+        if (target) {
+            this.setControlCorners(target);
+            if (this.canvas) {
+                this.canvas.uniformScaling = this.aspectRatioLocked;
+            }
+        }
         if (typeof this.options.onSelectionChange === 'function') {
             this.options.onSelectionChange(target ? this.serializeObjectProperties(target) : null);
         }
@@ -315,21 +421,8 @@ export class CampusDropEditor {
                     left: Math.round((this.canvas.width - img.getScaledWidth()) / 2),
                     top: Math.round((this.canvas.height - img.getScaledHeight()) / 2 - 20),
                     name: 'Artwork Image',
-                    cornerColor: '#7C3AED',
-                    cornerStrokeColor: '#FFFFFF',
-                    cornerStrokeWidth: 2,
-                    borderColor: '#A78BFA',
-                    cornerSize: 14,
-                    touchCornerSize: 28,
-                    cornerStyle: 'circle',
-                    borderScaleFactor: 2,
-                    transparentCorners: false,
-                    padding: 6,
-                    rotatingPointOffset: 32,
-                    hasControls: true,
-                    hasBorders: true,
-                    selectable: true,
                 });
+                this.setControlCorners(img);
 
                 img.setCoords();
                 this.canvas.add(img);

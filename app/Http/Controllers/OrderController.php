@@ -47,8 +47,13 @@ class OrderController extends Controller
             $product = Product::first();
         }
 
-        $selectedSize = $request->query('size', 'L');
-        $selectedColor = $request->query('color', 'Obsidian Black');
+        if ($customization) {
+            $selectedSize = $request->query('size', $customization->config_json['garment_size'] ?? 'L');
+            $selectedColor = $request->query('color', $customization->config_json['product_color'] ?? 'Obsidian Black');
+        } else {
+            $selectedSize = $request->query('size', 'L');
+            $selectedColor = $request->query('color', 'Obsidian Black');
+        }
         $quantity = max(1, (int) $request->query('quantity', 1));
 
         return view('orders.checkout', compact('user', 'product', 'customization', 'design', 'selectedSize', 'selectedColor', 'quantity'));

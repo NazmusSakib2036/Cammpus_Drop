@@ -14,7 +14,7 @@ class GroupCampaignWorkflowTest extends TestCase
 {
     public function test_can_view_campaigns_and_details(): void
     {
-        $campaign = GroupCampaign::first();
+        $campaign = GroupCampaign::whereIn('status', ['active', 'target_reached'])->latest()->first();
         $this->assertNotNull($campaign);
 
         $response = $this->get('/campaigns');

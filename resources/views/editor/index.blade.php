@@ -42,16 +42,6 @@
         left: 130px !important;
         z-index: 15 !important;
     }
-
-    /* Shading Overlay for Fabric Realism */
-    .mockup-shading {
-        position: absolute;
-        inset: 0;
-        pointer-events: none;
-        z-index: 5;
-        mix-blend-mode: multiply;
-        opacity: 0.35;
-    }
 </style>
 @endpush
 
@@ -188,6 +178,13 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Direct Order Now Button -->
+            <button type="button" @click="proceedToOrder()" :disabled="ordering || saving" class="flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 hover:from-emerald-500 hover:to-cyan-500 text-xs font-black text-white shadow-lg shadow-emerald-600/30 transition transform hover:-translate-y-0.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" /></svg>
+                <span x-show="!ordering">Order Now</span>
+                <span x-show="ordering">Preparing...</span>
+            </button>
         </div>
     </header>
 
@@ -618,22 +615,6 @@
                         </svg>
                     </template>
 
-                    <!-- Fabric Realism Lighting & Fold Gradient Overlay -->
-                    <div class="mockup-shading">
-                        <svg class="w-full h-full" viewBox="0 0 620 680" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <defs>
-                                <linearGradient id="fabricShading" x1="0%" y1="0%" x2="100%" y2="0%">
-                                    <stop offset="0%" stop-color="#000000" stop-opacity="0.3" />
-                                    <stop offset="25%" stop-color="#FFFFFF" stop-opacity="0.1" />
-                                    <stop offset="50%" stop-color="#000000" stop-opacity="0.05" />
-                                    <stop offset="75%" stop-color="#FFFFFF" stop-opacity="0.1" />
-                                    <stop offset="100%" stop-color="#000000" stop-opacity="0.3" />
-                                </linearGradient>
-                            </defs>
-                            <path fill="url(#fabricShading)" d="M200,60 C230,110 390,110 420,60 L570,140 L500,260 L440,230 L440,640 L180,640 L180,230 L120,260 L50,140 Z" />
-                        </svg>
-                    </div>
-
                     <!-- Dashed Printable Area Boundary Box -->
                     <div class="printable-boundary" :class="{'boundary-warning': !isWithinBounds}">
                         <div class="absolute -top-6 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded text-[9px] font-bold bg-slate-900/90 text-violet-300 border border-violet-500/40 whitespace-nowrap shadow">
@@ -761,33 +742,71 @@
 
                     <!-- SIZE & POSITION INPUTS -->
                     <div class="space-y-3 pb-3 border-b border-slate-800">
-                        <div class="text-[11px] font-bold text-slate-400 uppercase">Dimensions & Position</div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Dimensions & Sizing</span>
+                            <!-- Aspect Ratio Lock / Unlock Toggle Button -->
+                            <button type="button" @click="toggleAspectLock()" class="flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold transition border" :class="aspectRatioLocked ? 'bg-violet-600/20 text-violet-300 border-violet-500/40' : 'bg-amber-500/10 text-amber-300 border-amber-500/40'">
+                                <span x-show="aspectRatioLocked">🔒 Locked</span>
+                                <span x-show="!aspectRatioLocked">🔓 Freeform</span>
+                            </button>
+                        </div>
                         
+                        <!-- Width & Height Inputs -->
                         <div class="grid grid-cols-2 gap-2">
                             <div>
-                                <label class="block text-[10px] text-slate-500 mb-0.5">Width (px)</label>
-                                <input type="number" min="10" max="600" x-model="selectedProps.width" @input="updateWidth(selectedProps.width)" class="w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+                                <div class="flex items-center justify-between text-[10px] text-slate-400 mb-0.5">
+                                    <span>Width (px)</span>
+                                    <span class="text-slate-500 font-mono" x-text="selectedProps ? selectedProps.width : ''"></span>
+                                </div>
+                                <input type="number" min="10" max="1000" x-model.number="selectedProps.width" @input="updateWidth(selectedProps.width)" class="w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:border-violet-500">
                             </div>
                             <div>
-                                <label class="block text-[10px] text-slate-500 mb-0.5">Height (px)</label>
-                                <input type="number" min="10" max="600" x-model="selectedProps.height" @input="updateHeight(selectedProps.height)" class="w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+                                <div class="flex items-center justify-between text-[10px] text-slate-400 mb-0.5">
+                                    <span>Height (px)</span>
+                                    <span class="text-slate-500 font-mono" x-text="selectedProps ? selectedProps.height : ''"></span>
+                                </div>
+                                <input type="number" min="10" max="1000" x-model.number="selectedProps.height" @input="updateHeight(selectedProps.height)" class="w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:border-violet-500">
                             </div>
                         </div>
 
-                        <!-- Aspect Ratio Lock Checkbox -->
-                        <div class="flex items-center gap-2 pt-1">
-                            <input type="checkbox" id="aspectLock" x-model="aspectRatioLocked" @change="toggleAspectLock()" class="rounded bg-slate-950 border-slate-700 text-violet-600 focus:ring-violet-500">
-                            <label for="aspectLock" class="text-xs text-slate-300 cursor-pointer">Lock Proportions (Aspect Ratio)</label>
+                        <!-- Range Sliders for Instant Drag Sizing -->
+                        <div class="space-y-1.5 pt-0.5">
+                            <div>
+                                <div class="flex items-center justify-between text-[9px] text-slate-500">
+                                    <span>Width Drag Slider</span>
+                                    <span class="font-mono" x-text="(selectedProps ? selectedProps.width : 0) + 'px'"></span>
+                                </div>
+                                <input type="range" min="20" max="420" step="2" x-model.number="selectedProps.width" @input="updateWidth(selectedProps.width)" class="w-full accent-violet-500 cursor-pointer h-1 bg-slate-800 rounded">
+                            </div>
+                            <div>
+                                <div class="flex items-center justify-between text-[9px] text-slate-500">
+                                    <span>Height Drag Slider</span>
+                                    <span class="font-mono" x-text="(selectedProps ? selectedProps.height : 0) + 'px'"></span>
+                                </div>
+                                <input type="range" min="20" max="500" step="2" x-model.number="selectedProps.height" @input="updateHeight(selectedProps.height)" class="w-full accent-violet-500 cursor-pointer h-1 bg-slate-800 rounded">
+                            </div>
                         </div>
 
+                        <!-- Quick Presets -->
+                        <div class="pt-1">
+                            <div class="text-[9px] text-slate-500 uppercase font-semibold mb-1">Quick Scale Actions</div>
+                            <div class="grid grid-cols-4 gap-1 text-[10px]">
+                                <button type="button" @click="scaleStep(1.15)" class="py-1 px-1 rounded bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-300 transition text-center font-bold">+15%</button>
+                                <button type="button" @click="scaleStep(0.85)" class="py-1 px-1 rounded bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-300 transition text-center font-bold">-15%</button>
+                                <button type="button" @click="fitPrintArea()" class="py-1 px-1 rounded bg-slate-950 hover:bg-slate-800 border border-cyan-500/40 text-cyan-300 transition text-center font-bold">Fit Area</button>
+                                <button type="button" @click="resetAspectRatio()" class="py-1 px-1 rounded bg-slate-950 hover:bg-slate-800 border border-violet-500/40 text-violet-300 transition text-center font-bold" title="Reset natural proportions">Reset 1:1</button>
+                            </div>
+                        </div>
+
+                        <!-- Position X & Y -->
                         <div class="grid grid-cols-2 gap-2 pt-1">
                             <div>
                                 <label class="block text-[10px] text-slate-500 mb-0.5">Position X</label>
-                                <input type="number" x-model="selectedProps.left" @input="updateLeft(selectedProps.left)" class="w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+                                <input type="number" x-model.number="selectedProps.left" @input="updateLeft(selectedProps.left)" class="w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
                             </div>
                             <div>
                                 <label class="block text-[10px] text-slate-500 mb-0.5">Position Y</label>
-                                <input type="number" x-model="selectedProps.top" @input="updateTop(selectedProps.top)" class="w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+                                <input type="number" x-model.number="selectedProps.top" @input="updateTop(selectedProps.top)" class="w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
                             </div>
                         </div>
                     </div>
@@ -866,6 +885,33 @@
                             <li class="flex justify-between"><span>Print Method:</span> <strong class="text-violet-400">DTF & Screen Ready</strong></li>
                             <li class="flex justify-between"><span>Print Zone:</span> <strong class="text-slate-200">12" x 16" (Front/Back)</strong></li>
                         </ul>
+                    </div>
+
+                    <!-- Direct Campus Order Card -->
+                    <div class="p-3.5 rounded-2xl bg-gradient-to-b from-slate-900 to-slate-950 border border-emerald-500/30 space-y-3 shadow-xl">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                                Direct Production Order
+                            </span>
+                            <span class="text-xs font-black text-cyan-300" x-text="costCalculation ? '৳' + costCalculation.unit_price + '/pc' : '৳450 - ৳650'"></span>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] text-slate-400">
+                            <span>Garment:</span>
+                            <strong class="text-slate-200 capitalize" x-text="garmentType + ' (' + garmentSize + ')'"></strong>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <label class="text-[11px] text-slate-400">Order Quantity:</label>
+                            <div class="flex items-center gap-1">
+                                <input type="number" min="1" max="500" x-model.number="costQty" class="w-16 px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white text-center font-bold">
+                                <span class="text-[10px] text-slate-500">pcs</span>
+                            </div>
+                        </div>
+                        <button type="button" @click="proceedToOrder(costQty)" :disabled="ordering || saving" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 hover:from-emerald-500 hover:to-cyan-500 text-white font-bold text-xs shadow-md shadow-emerald-600/30 transition flex items-center justify-center gap-2">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" /></svg>
+                            <span x-show="!ordering">Order This Design &rarr;</span>
+                            <span x-show="ordering">Preparing Checkout...</span>
+                        </button>
                     </div>
                 </div>
             </template>
@@ -1015,7 +1061,8 @@ function editorApp() {
         activeView: 'front',
         productColor: '{{ $customization->config_json["product_color"] ?? "#0F172A" }}',
         garmentSize: '{{ $customization->config_json["garment_size"] ?? "L" }}',
-        aspectRatioLocked: true,
+        aspectRatioLocked: false,
+        ordering: false,
         zoomLevel: 1.0,
         dragOver: false,
         saving: false,
@@ -1084,7 +1131,15 @@ function editorApp() {
                     productColor: this.productColor,
                     garmentSize: this.garmentSize,
                     onSelectionChange: (props) => {
-                        this.selectedProps = props;
+                        if (!props) {
+                            this.selectedProps = null;
+                            return;
+                        }
+                        if (this.selectedProps) {
+                            Object.assign(this.selectedProps, props);
+                        } else {
+                            this.selectedProps = { ...props };
+                        }
                     },
                     onHistoryChange: (historyState) => {
                         this.canUndo = historyState.canUndo;
@@ -1098,7 +1153,9 @@ function editorApp() {
                     }
                 });
 
-                this.editor.aspectRatioLocked = this.aspectRatioLocked;
+                if (typeof this.editor.setAspectLocked === 'function') {
+                    this.editor.setAspectLocked(this.aspectRatioLocked);
+                }
 
                 // Auto-load existing customization if opened for editing
                 @if(!empty($customization) && !empty($customization->config_json))
@@ -1122,8 +1179,40 @@ function editorApp() {
         },
 
         toggleAspectLock() {
+            this.aspectRatioLocked = !this.aspectRatioLocked;
             if (this.editor) {
-                this.editor.aspectRatioLocked = this.aspectRatioLocked;
+                if (typeof this.editor.setAspectLocked === 'function') {
+                    this.editor.setAspectLocked(this.aspectRatioLocked);
+                } else {
+                    this.editor.aspectRatioLocked = this.aspectRatioLocked;
+                }
+            }
+            if (typeof window.showToast === 'function') {
+                window.showToast('info', this.aspectRatioLocked ? 'Aspect Ratio Locked (Proportional)' : 'Freeform Scaling (Width & Height Independent)');
+            }
+        },
+
+        scaleStep(factor) {
+            if (this.editor && typeof this.editor.scaleStep === 'function') {
+                this.editor.scaleStep(factor);
+            }
+        },
+
+        fitPrintArea() {
+            if (this.editor && typeof this.editor.fitPrintArea === 'function') {
+                this.editor.fitPrintArea();
+                if (typeof window.showToast === 'function') {
+                    window.showToast('info', 'Fitted to printable area.');
+                }
+            }
+        },
+
+        resetAspectRatio() {
+            if (this.editor && typeof this.editor.resetAspectRatio === 'function') {
+                this.editor.resetAspectRatio();
+                if (typeof window.showToast === 'function') {
+                    window.showToast('info', 'Restored natural 1:1 aspect ratio.');
+                }
             }
         },
 
@@ -1940,9 +2029,80 @@ function editorApp() {
             }
         },
 
+        /* ==================== DIRECT ORDERING ENGINE ==================== */
+        async proceedToOrder(customQty = null) {
+            if (!this.editor) return;
+            this.ordering = true;
+            if (typeof window.showToast === 'function') {
+                window.showToast('info', 'Saving your custom design for checkout...');
+            }
+
+            try {
+                // Save design to database first to get customization_id
+                const fullConfig = this.editor.exportDesignJSON();
+                let previewFront = null;
+                let previewBack = null;
+
+                if (typeof this.editor.getViewArtworkAsync === 'function') {
+                    previewFront = await this.editor.getViewArtworkAsync('front', 'png', 1.5);
+                    previewBack = await this.editor.getViewArtworkAsync('back', 'png', 1.5);
+                } else {
+                    previewFront = this.editor.exportPrintArtwork('png', 1.5);
+                }
+
+                const res = await fetch("{{ route('editor.save') }}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                        'Accept': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        product_id: this.productId,
+                        customization_id: this.customizationId || '',
+                        title: this.designTitle,
+                        product_color: this.productColor,
+                        garment_size: this.garmentSize,
+                        current_view: this.activeView,
+                        front_canvas: fullConfig.front_canvas,
+                        back_canvas: fullConfig.back_canvas,
+                        preview_front: previewFront,
+                        preview_back: previewBack,
+                    })
+                });
+
+                const data = await res.json();
+                this.ordering = false;
+
+                if (data.success && data.customization_id) {
+                    this.customizationId = data.customization_id;
+                    const targetQty = customQty || this.costQty || 1;
+                    const checkoutUrl = "{{ route('checkout') }}?customization_id=" + data.customization_id +
+                        "&product_id=" + this.productId +
+                        "&size=" + encodeURIComponent(this.garmentSize) +
+                        "&color=" + encodeURIComponent(this.productColor) +
+                        "&quantity=" + targetQty;
+
+                    window.location.href = checkoutUrl;
+                } else if (data.redirect) {
+                    window.location.href = data.redirect;
+                } else {
+                    if (typeof window.showToast === 'function') {
+                        window.showToast('error', data.message || 'Could not prepare order.');
+                    }
+                }
+            } catch (err) {
+                this.ordering = false;
+                console.error(err);
+                if (typeof window.showToast === 'function') {
+                    window.showToast('error', 'Error preparing order: ' + err.message);
+                }
+            }
+        },
+
         async proceedToBulkOrder() {
-            await this.saveDesign();
-            window.location.href = "{{ route('checkout') }}?product_id=" + this.productId;
+            this.showCostModal = false;
+            await this.proceedToOrder(this.costQty);
         }
     };
 }
