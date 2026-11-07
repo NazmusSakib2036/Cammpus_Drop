@@ -82,13 +82,6 @@
 @endpush
 
 @section('content')
-<!-- Fabric.js Library Check -->
-<script>
-    if (typeof window.fabric === 'undefined') {
-        document.write('<script src="{{ asset("js/fabric.min.js") }}"><\/script>');
-    }
-</script>
-
 <div class="h-[100dvh] w-full bg-slate-50 dark:bg-[#07090E] flex flex-col overflow-hidden text-slate-800 dark:text-slate-100 transition-colors duration-300 select-none relative"
      x-data="editorApp()"
      x-init="init()"
@@ -254,7 +247,7 @@
                     @click="open3DPreview()" 
                     class="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-2xl bg-cyan-500/10 hover:bg-cyan-500/20 dark:bg-cyan-500/20 dark:hover:bg-cyan-500/30 border border-cyan-500/40 text-xs font-black text-cyan-700 dark:text-cyan-300 transition-all hover:scale-105 shadow-sm shrink-0">
                 <span class="px-1.5 py-0.5 rounded-md text-[9px] bg-gradient-to-r from-cyan-500 to-teal-400 text-slate-950 font-black">3D</span>
-                <span class="hidden md:inline">Preview</span>
+                <span class="hidden xl:inline">Preview</span>
             </button>
 
             <!-- Instant Dark / Light Theme Capsule Toggle -->
@@ -277,10 +270,10 @@
                     @click="saveDesign()" 
                     :disabled="saving" 
                     class="hidden sm:flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-900/90 dark:hover:bg-slate-800 text-xs font-black text-slate-900 dark:text-white border border-slate-200/80 dark:border-white/10 transition-all hover:scale-105 shadow-sm shrink-0">
-                <span x-show="!saving">💾 <span class="hidden lg:inline">Save</span></span>
+                <span x-show="!saving">💾 <span class="hidden xl:inline">Save</span></span>
                 <span x-show="saving" class="flex items-center gap-1.5">
                     <span class="w-3.5 h-3.5 border-2 border-violet-500 border-t-transparent rounded-full animate-spin"></span>
-                    <span class="hidden lg:inline">Saving...</span>
+                    <span class="hidden xl:inline">Saving...</span>
                 </span>
             </button>
 
@@ -1158,7 +1151,12 @@ function editorApp() {
         costCalculation: null,
         costWarnings: [],
         costRecommendations: [],
-        editor: null,
+        get editor() {
+            return window.CampusDropEditorInstance;
+        },
+        set editor(val) {
+            window.CampusDropEditorInstance = (typeof window.Alpine !== 'undefined' && typeof window.Alpine.raw === 'function') ? window.Alpine.raw(val) : val;
+        },
         threeEngine: null,
         
         // Mobile UI drawer state
@@ -1373,7 +1371,9 @@ function editorApp() {
                     setTimeout(startEditor, 40);
                     return;
                 }
-                if (this.editor) return;
+                if (window.CampusDropEditorInstance) {
+                    return;
+                }
 
                 if (window.READY_THEMES) {
                     this.readyThemes = window.READY_THEMES;
@@ -1399,7 +1399,7 @@ function editorApp() {
                 const initialConf = (this.layoutConfigs[this.garmentType] || this.layoutConfigs.tshirt).front;
 
                 // Instantiate 2D Fabric Engine
-                this.editor = new window.CampusDropEditor('fabric-canvas', {
+                window.CampusDropEditorInstance = new window.CampusDropEditor('fabric-canvas', {
                     width: initialConf.width,
                     height: initialConf.height,
                     productColor: this.productColor,

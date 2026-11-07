@@ -87,12 +87,19 @@ function installFabricPatches(fabric) {
         return pointer;
     };
 
-    // 2. High-precision Distance-based Corner Hit Detection
+    // 2. High-precision Distance-based Corner Hit Detection (Proxy-safe for Alpine.js & reactive frameworks)
     fabric.Object.prototype._findTargetCorner = function(pointer, forTouch) {
-        if (!this.hasControls || this.group || (!this.canvas || this.canvas._activeObject !== this)) {
+        if (!this.hasControls || this.group || !this.canvas) {
             return false;
         }
         if (!pointer) return false;
+
+        const activeObj = this.canvas._activeObject;
+        if (!activeObj) return false;
+
+        const isMatch = (activeObj === this) || 
+                        (typeof window !== 'undefined' && window.Alpine && typeof window.Alpine.raw === 'function' && (window.Alpine.raw(activeObj) === window.Alpine.raw(this)));
+        if (!isMatch) return false;
 
         if (!this.oCoords) {
             this.setCoords();
@@ -122,6 +129,26 @@ function installFabricPatches(fabric) {
 
         this.__corner = bestCorner || 0;
         return bestCorner || false;
+    };
+
+    // Proxy-safe Canvas setActiveObject & _setupCurrentTransform
+    const origSetActiveObject = fabric.Canvas.prototype.setActiveObject;
+    fabric.Canvas.prototype.setActiveObject = function(object, e) {
+        if (typeof window !== 'undefined' && window.Alpine && typeof window.Alpine.raw === 'function') {
+            object = window.Alpine.raw(object);
+        }
+        return origSetActiveObject.call(this, object, e);
+    };
+
+    const origSetupTransform = fabric.Canvas.prototype._setupCurrentTransform;
+    fabric.Canvas.prototype._setupCurrentTransform = function(e, target, alreadySelected) {
+        if (typeof window !== 'undefined' && window.Alpine && typeof window.Alpine.raw === 'function') {
+            target = window.Alpine.raw(target);
+            if (!alreadySelected && this._activeObject) {
+                alreadySelected = (window.Alpine.raw(this._activeObject) === target);
+            }
+        }
+        return origSetupTransform.call(this, e, target, alreadySelected);
     };
 
     // 3. Bidirectional 2-way Cursors on all 8 controls

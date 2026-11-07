@@ -13,11 +13,6 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\SupplierController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/dev-login-test', function() {
-    auth()->loginUsingId(15);
-    return redirect('/editor');
-});
-
 // 1. Public & Marketing Pages
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/about', [HomeController::class, 'about'])->name('about');
