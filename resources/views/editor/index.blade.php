@@ -559,20 +559,16 @@
                                 <line x1="42" y1="140" x2="115" y2="265" :stroke="jerseyAccentColor" stroke-width="6" stroke-linecap="round" />
                                 <line x1="578" y1="140" x2="505" y2="265" :stroke="jerseyAccentColor" stroke-width="6" stroke-linecap="round" />
 
-                                <template x-if="activeView === 'front'">
-                                    <g>
-                                        <path d="M260,112 L360,112 L310,172 Z" fill="#0B132B" stroke="#64748B" stroke-width="2.5" />
-                                        <path d="M264,112 L310,165 L356,112" :stroke="jerseyAccentColor" stroke-width="4.5" fill="none" stroke-linecap="round" />
-                                        <path d="M272,112 L310,154 L348,112" stroke="#FFFFFF" stroke-width="1.5" fill="none" opacity="0.6" />
-                                    </g>
-                                </template>
-                                <template x-if="activeView === 'back'">
-                                    <g>
-                                        <path d="M255,108 C280,128 340,128 365,108 C345,120 275,120 255,108 Z" fill="#0B132B" stroke="#64748B" stroke-width="2.5" />
-                                        <line x1="220" y1="175" x2="400" y2="175" stroke="#38BDF8" stroke-dasharray="6 4" stroke-width="1.5" opacity="0.4" />
-                                        <text x="310" y="195" font-family="'Space Grotesk', sans-serif" font-size="10" font-weight="bold" fill="#64748B" text-anchor="middle" letter-spacing="4">PLAYER NAME AREA</text>
-                                    </g>
-                                </template>
+                                <g x-show="activeView === 'front'">
+                                    <path d="M260,112 L360,112 L310,172 Z" fill="#0B132B" stroke="#64748B" stroke-width="2.5" />
+                                    <path d="M264,112 L310,165 L356,112" :stroke="jerseyAccentColor" stroke-width="4.5" fill="none" stroke-linecap="round" />
+                                    <path d="M272,112 L310,154 L348,112" stroke="#FFFFFF" stroke-width="1.5" fill="none" opacity="0.6" />
+                                </g>
+                                <g x-show="activeView === 'back'">
+                                    <path d="M255,108 C280,128 340,128 365,108 C345,120 275,120 255,108 Z" fill="#0B132B" stroke="#64748B" stroke-width="2.5" />
+                                    <line x1="220" y1="175" x2="400" y2="175" stroke="#38BDF8" stroke-dasharray="6 4" stroke-width="1.5" opacity="0.4" />
+                                    <text x="310" y="195" font-family="'Space Grotesk', sans-serif" font-size="10" font-weight="bold" fill="#64748B" text-anchor="middle" letter-spacing="4">PLAYER NAME AREA</text>
+                                </g>
 
                                 <g transform="translate(182, 608)">
                                     <rect width="45" height="32" rx="3" fill="#0F172A" stroke="#38BDF8" stroke-width="1" />
@@ -635,26 +631,22 @@
                                 <rect x="500" y="380" width="30" height="28" rx="3" transform="rotate(-30 500 380)" fill="rgba(0,0,0,0.3)" stroke="#475569" stroke-width="1.5" />
                                 <rect x="90" y="395" width="30" height="28" rx="3" transform="rotate(30 90 395)" fill="rgba(0,0,0,0.3)" stroke="#475569" stroke-width="1.5" />
 
-                                <template x-if="activeView === 'front'">
-                                    <g>
-                                        <circle cx="282" cy="100" r="4" fill="#0F172A" stroke="#94A3B8" stroke-width="1.5" />
-                                        <circle cx="338" cy="100" r="4" fill="#0F172A" stroke="#94A3B8" stroke-width="1.5" />
-                                        <path d="M282,104 C280,150 275,190 272,240" fill="none" stroke="#E2E8F0" stroke-width="4.5" stroke-linecap="round" />
-                                        <rect x="269.5" y="240" width="5" height="15" rx="1.5" fill="url(#agletGrad)" stroke="#475569" stroke-width="0.5" />
-                                        <path d="M338,104 C340,150 345,190 348,240" fill="none" stroke="#E2E8F0" stroke-width="4.5" stroke-linecap="round" />
-                                        <rect x="345.5" y="240" width="5" height="15" rx="1.5" fill="url(#agletGrad)" stroke="#475569" stroke-width="0.5" />
-                                        <path d="M210,470 L410,470 L445,605 L175,605 Z" fill="rgba(0,0,0,0.22)" stroke="#475569" stroke-width="2" />
-                                        <line x1="210" y1="470" x2="175" y2="605" stroke="rgba(255,255,255,0.18)" stroke-width="2.5" />
-                                        <line x1="410" y1="470" x2="445" y2="605" stroke="rgba(255,255,255,0.18)" stroke-width="2.5" />
-                                        <line x1="210" y1="470" x2="410" y2="470" stroke="rgba(0,0,0,0.35)" stroke-width="2.5" />
-                                    </g>
-                                </template>
+                                <g x-show="activeView === 'front'">
+                                    <circle cx="282" cy="100" r="4" fill="#0F172A" stroke="#94A3B8" stroke-width="1.5" />
+                                    <circle cx="338" cy="100" r="4" fill="#0F172A" stroke="#94A3B8" stroke-width="1.5" />
+                                    <path d="M282,104 C280,150 275,190 272,240" fill="none" stroke="#E2E8F0" stroke-width="4.5" stroke-linecap="round" />
+                                    <rect x="269.5" y="240" width="5" height="15" rx="1.5" fill="url(#agletGrad)" stroke="#475569" stroke-width="0.5" />
+                                    <path d="M338,104 C340,150 345,190 348,240" fill="none" stroke="#E2E8F0" stroke-width="4.5" stroke-linecap="round" />
+                                    <rect x="345.5" y="240" width="5" height="15" rx="1.5" fill="url(#agletGrad)" stroke="#475569" stroke-width="0.5" />
+                                    <path d="M210,470 L410,470 L445,605 L175,605 Z" fill="rgba(0,0,0,0.22)" stroke="#475569" stroke-width="2" />
+                                    <line x1="210" y1="470" x2="175" y2="605" stroke="rgba(255,255,255,0.18)" stroke-width="2.5" />
+                                    <line x1="410" y1="470" x2="445" y2="605" stroke="rgba(255,255,255,0.18)" stroke-width="2.5" />
+                                    <line x1="210" y1="470" x2="410" y2="470" stroke="rgba(0,0,0,0.35)" stroke-width="2.5" />
+                                </g>
 
-                                <template x-if="activeView === 'back'">
-                                    <g>
-                                        <path d="M220,85 C250,150 370,150 400,85 Z" fill="rgba(0,0,0,0.3)" stroke="#475569" stroke-width="2" />
-                                    </g>
-                                </template>
+                                <g x-show="activeView === 'back'">
+                                    <path d="M220,85 C250,150 370,150 400,85 Z" fill="rgba(0,0,0,0.3)" stroke="#475569" stroke-width="2" />
+                                </g>
 
                                 <rect x="160" y="615" width="300" height="35" fill="rgba(0,0,0,0.28)" stroke="#475569" stroke-width="1.5" />
                                 <line x1="160" y1="615" x2="460" y2="615" stroke="rgba(255,255,255,0.12)" stroke-width="1.5" />
@@ -672,18 +664,14 @@
                                 </defs>
                                 <path :fill="productColor" d="M195,65 C225,108 395,108 425,65 L572,142 C545,190 520,240 495,270 L442,235 L442,640 C442,648 435,650 420,650 L200,650 C185,650 178,648 178,640 L178,235 L125,270 C100,240 75,190 48,142 Z" stroke="#334155" stroke-width="2.5" />
                                 <path fill="url(#teeShade)" d="M195,65 C225,108 395,108 425,65 L572,142 C545,190 520,240 495,270 L442,235 L442,640 C442,648 435,650 420,650 L200,650 C185,650 178,648 178,640 L178,235 L125,270 C100,240 75,190 48,142 Z" />
-                                <template x-if="activeView === 'front'">
-                                    <g>
-                                        <path d="M195,65 C225,115 395,115 425,65 C395,95 225,95 195,65 Z" fill="rgba(0,0,0,0.3)" stroke="#475569" stroke-width="2" />
-                                        <path d="M210,75 C240,118 380,118 410,75" stroke="rgba(255,255,255,0.15)" stroke-width="1.5" fill="none" />
-                                    </g>
-                                </template>
-                                <template x-if="activeView === 'back'">
-                                    <g>
-                                        <path d="M195,65 C225,85 395,85 425,65 C395,78 225,78 195,65 Z" fill="rgba(0,0,0,0.3)" stroke="#475569" stroke-width="2" />
-                                        <line x1="220" y1="120" x2="400" y2="120" stroke="rgba(255,255,255,0.12)" stroke-dasharray="4 4" stroke-width="1.5" />
-                                    </g>
-                                </template>
+                                <g x-show="activeView === 'front'">
+                                    <path d="M195,65 C225,115 395,115 425,65 C395,95 225,95 195,65 Z" fill="rgba(0,0,0,0.3)" stroke="#475569" stroke-width="2" />
+                                    <path d="M210,75 C240,118 380,118 410,75" stroke="rgba(255,255,255,0.15)" stroke-width="1.5" fill="none" />
+                                </g>
+                                <g x-show="activeView === 'back'">
+                                    <path d="M195,65 C225,85 395,85 425,65 C395,78 225,78 195,65 Z" fill="rgba(0,0,0,0.3)" stroke="#475569" stroke-width="2" />
+                                    <line x1="220" y1="120" x2="400" y2="120" stroke="rgba(255,255,255,0.12)" stroke-dasharray="4 4" stroke-width="1.5" />
+                                </g>
                                 <line x1="178" y1="235" x2="160" y2="125" stroke="rgba(255,255,255,0.12)" stroke-width="2" />
                                 <line x1="442" y1="235" x2="460" y2="125" stroke="rgba(255,255,255,0.12)" stroke-width="2" />
                                 <line x1="178" y1="628" x2="442" y2="628" stroke="rgba(0,0,0,0.22)" stroke-width="2" />
@@ -716,31 +704,27 @@
                                 <ellipse cx="310" cy="135" rx="14" ry="9" fill="#0B132B" stroke="#64748B" stroke-width="2" />
                                 <ellipse cx="310" cy="134" rx="10" ry="6" :fill="productColor" />
 
-                                <template x-if="activeView === 'front'">
-                                    <g>
-                                        <path d="M145,418 C180,515 440,515 475,418 C415,448 205,448 145,418 Z" :fill="productColor" stroke="#334155" stroke-width="2.5" />
-                                        <path d="M145,418 C180,515 440,515 475,418 C415,448 205,448 145,418 Z" fill="url(#capVisorShadow)" />
-                                        <path d="M165,428 C195,490 425,490 455,428" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" stroke-dasharray="6 3" fill="none" />
-                                        <path d="M175,438 C205,495 415,495 445,438" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" stroke-dasharray="6 3" fill="none" />
-                                        <path d="M185,448 C215,500 405,500 435,448" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" stroke-dasharray="6 3" fill="none" />
-                                        <path d="M195,458 C225,505 395,505 425,458" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" stroke-dasharray="6 3" fill="none" />
-                                    </g>
-                                </template>
+                                <g x-show="activeView === 'front'">
+                                    <path d="M145,418 C180,515 440,515 475,418 C415,448 205,448 145,418 Z" :fill="productColor" stroke="#334155" stroke-width="2.5" />
+                                    <path d="M145,418 C180,515 440,515 475,418 C415,448 205,448 145,418 Z" fill="url(#capVisorShadow)" />
+                                    <path d="M165,428 C195,490 425,490 455,428" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" stroke-dasharray="6 3" fill="none" />
+                                    <path d="M175,438 C205,495 415,495 445,438" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" stroke-dasharray="6 3" fill="none" />
+                                    <path d="M185,448 C215,500 405,500 435,448" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" stroke-dasharray="6 3" fill="none" />
+                                    <path d="M195,458 C225,505 395,505 425,458" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" stroke-dasharray="6 3" fill="none" />
+                                </g>
 
-                                <template x-if="activeView === 'back'">
-                                    <g>
-                                        <path d="M235,420 C250,360 370,360 385,420 Z" fill="#0B132B" stroke="#475569" stroke-width="2" />
-                                        <path d="M245,420 C258,375 362,375 375,420" fill="none" stroke="#64748B" stroke-width="3" />
-                                        <rect x="235" y="405" width="150" height="20" rx="4" fill="#1E293B" stroke="#475569" stroke-width="1.5" />
-                                        <circle cx="255" cy="415" r="3.5" fill="#0B132B" stroke="#94A3B8" stroke-width="1.5" />
-                                        <circle cx="273" cy="415" r="3.5" fill="#0B132B" stroke="#94A3B8" stroke-width="1.5" />
-                                        <circle cx="291" cy="415" r="3.5" fill="#0B132B" stroke="#94A3B8" stroke-width="1.5" />
-                                        <circle cx="310" cy="415" r="3.5" fill="#0B132B" stroke="#94A3B8" stroke-width="1.5" />
-                                        <circle cx="328" cy="415" r="3.5" fill="#0B132B" stroke="#94A3B8" stroke-width="1.5" />
-                                        <circle cx="346" cy="415" r="3.5" fill="#0B132B" stroke="#94A3B8" stroke-width="1.5" />
-                                        <circle cx="365" cy="415" r="3.5" fill="#0B132B" stroke="#94A3B8" stroke-width="1.5" />
-                                    </g>
-                                </template>
+                                <g x-show="activeView === 'back'">
+                                    <path d="M235,420 C250,360 370,360 385,420 Z" fill="#0B132B" stroke="#475569" stroke-width="2" />
+                                    <path d="M245,420 C258,375 362,375 375,420" fill="none" stroke="#64748B" stroke-width="3" />
+                                    <rect x="235" y="405" width="150" height="20" rx="4" fill="#1E293B" stroke="#475569" stroke-width="1.5" />
+                                    <circle cx="255" cy="415" r="3.5" fill="#0B132B" stroke="#94A3B8" stroke-width="1.5" />
+                                    <circle cx="273" cy="415" r="3.5" fill="#0B132B" stroke="#94A3B8" stroke-width="1.5" />
+                                    <circle cx="291" cy="415" r="3.5" fill="#0B132B" stroke="#94A3B8" stroke-width="1.5" />
+                                    <circle cx="310" cy="415" r="3.5" fill="#0B132B" stroke="#94A3B8" stroke-width="1.5" />
+                                    <circle cx="328" cy="415" r="3.5" fill="#0B132B" stroke="#94A3B8" stroke-width="1.5" />
+                                    <circle cx="346" cy="415" r="3.5" fill="#0B132B" stroke="#94A3B8" stroke-width="1.5" />
+                                    <circle cx="365" cy="415" r="3.5" fill="#0B132B" stroke="#94A3B8" stroke-width="1.5" />
+                                </g>
                             </svg>
                         </template>
 
@@ -1241,8 +1225,17 @@ function editorApp() {
             this.$nextTick(() => {
                 if (this.editor && this.editor.canvas) {
                     this.editor.canvas.calcOffset();
+                    const active = this.editor.canvas.getActiveObject();
+                    if (active) active.setCoords();
                 }
             });
+            setTimeout(() => {
+                if (this.editor && this.editor.canvas) {
+                    this.editor.canvas.calcOffset();
+                    const active = this.editor.canvas.getActiveObject();
+                    if (active) active.setCoords();
+                }
+            }, 250);
         },
 
         openMobileSheet(tab) {
@@ -1345,6 +1338,14 @@ function editorApp() {
             if (this.editor && typeof this.editor.setDimensions === 'function') {
                 this.editor.setDimensions(cfg.width, cfg.height);
             }
+            this.$nextTick(() => {
+                if (this.editor && this.editor.canvas) {
+                    this.editor.canvas.calcOffset();
+                    const active = this.editor.canvas.getActiveObject();
+                    if (active) active.setCoords();
+                    this.editor.canvas.requestRenderAll();
+                }
+            });
         },
 
         get currentGarmentFabrics() {

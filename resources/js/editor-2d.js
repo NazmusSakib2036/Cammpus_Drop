@@ -3,27 +3,151 @@
  * Professional T-shirt print mockup & vector canvas studio.
  */
 
-// Universal Bidirectional (2-way) Resize Cursors
+// Universal Bidirectional (2-way) Resize Cursors & Control Angles
 const TWO_WAY_RESIZE_CURSORS = [
-    'ew-resize',   // 0: East (Horizontal ↔)
-    'nwse-resize', // 1: South-East (Diagonal ↖↘)
-    'ns-resize',   // 2: South (Vertical ↕)
-    'nesw-resize', // 3: South-West (Diagonal ↗↙)
-    'ew-resize',   // 4: West (Horizontal ↔)
-    'nwse-resize', // 5: North-West (Diagonal ↖↘)
-    'ns-resize',   // 6: North (Vertical ↕)
-    'nesw-resize', // 7: North-East (Diagonal ↗↙)
-    'ew-resize'
+    'ew-resize',   // 0: East (↔ 0°)
+    'nwse-resize', // 1: South-East (↖↘ 45°)
+    'ns-resize',   // 2: South (↕ 90°)
+    'nesw-resize', // 3: South-West (↗↙ 135°)
+    'ew-resize',   // 4: West (↔ 180°)
+    'nwse-resize', // 5: North-West (↖↘ 225°)
+    'ns-resize',   // 6: North (↕ 270°)
+    'nesw-resize', // 7: North-East (↗↙ 315°)
 ];
 
+const CORNER_BASE_ANGLES = {
+    mr: 0,
+    br: 45,
+    mb: 90,
+    bl: 135,
+    ml: 180,
+    tl: 225,
+    mt: 270,
+    tr: 315,
+};
+
+function computeTwoWayCursor(corner, fabricObject) {
+    if (!fabricObject || !corner) return 'default';
+    if (corner === 'mtr') return 'grab';
+    if (fabricObject.lockScalingX && fabricObject.lockScalingY) return 'not-allowed';
+    const baseAngle = CORNER_BASE_ANGLES[corner];
+    if (baseAngle === undefined) return 'nwse-resize';
+    const objAngle = fabricObject.angle || 0;
+    const totalAngle = ((objAngle + baseAngle) % 360 + 360) % 360;
+    const quadrant = Math.round(totalAngle / 45) % 8;
+    return TWO_WAY_RESIZE_CURSORS[quadrant] || 'nwse-resize';
+}
+
 function getTwoWayResizeCursor(eventData, control, fabricObject) {
-    if (!fabricObject || !control) return 'default';
-    if (fabricObject.lockScalingX && fabricObject.lockScalingY) {
-        return 'not-allowed';
+    if (!control || !fabricObject) return 'default';
+    for (const [key, ctrl] of Object.entries(fabricObject.controls || {})) {
+        if (ctrl === control) {
+            return computeTwoWayCursor(key, fabricObject);
+        }
     }
     const angle = (fabricObject.angle || 0) + (Math.atan2(control.y, control.x) * 180 / Math.PI) + 360;
     const quadrant = Math.round((angle % 360) / 45) % 8;
     return TWO_WAY_RESIZE_CURSORS[quadrant] || 'nwse-resize';
+}
+
+/**
+ * Global Fabric.js Engine Patches
+ * 1. Absolute Screen-to-Canvas Pointer translation (immune to parent scale/zoom transforms)
+ * 2. High-precision distance-based handle hit detection with generous grab radius
+ * 3. Bidirectional 2-way arrow cursors for all 8 handles (corner + middle)
+ * 4. Automatic scaleX / scaleY / scale action routing
+ */
+function installFabricPatches(fabric) {
+    if (!fabric || fabric.__campusDropPatched) return;
+    fabric.__campusDropPatched = true;
+
+    // 1. Accurate Coordinate Translation regardless of parent CSS transform scale / zoom / high DPI
+    fabric.Canvas.prototype.getPointer = function(e, ignoreZoom) {
+        if (this._absolutePointer && !ignoreZoom) {
+            return this._absolutePointer;
+        }
+        if (this._pointer && ignoreZoom) {
+            return this._pointer;
+        }
+
+        const upperEl = this.upperCanvasEl || this.lowerCanvasEl;
+        if (!upperEl) return { x: 0, y: 0 };
+        const rect = upperEl.getBoundingClientRect();
+        const touch = (e && e.touches && e.touches[0]) || (e && e.changedTouches && e.changedTouches[0]) || e || {};
+        const clientX = (touch.clientX !== undefined) ? touch.clientX : 0;
+        const clientY = (touch.clientY !== undefined) ? touch.clientY : 0;
+
+        let x = (rect.width > 0) ? ((clientX - rect.left) / rect.width) * this.width : 0;
+        let y = (rect.height > 0) ? ((clientY - rect.top) / rect.height) * this.height : 0;
+
+        let pointer = { x: x, y: y };
+        if (!ignoreZoom && this.viewportTransform) {
+            pointer = this.restorePointerVpt(pointer);
+        }
+        return pointer;
+    };
+
+    // 2. High-precision Distance-based Corner Hit Detection
+    fabric.Object.prototype._findTargetCorner = function(pointer, forTouch) {
+        if (!this.hasControls || this.group || (!this.canvas || this.canvas._activeObject !== this)) {
+            return false;
+        }
+        if (!pointer) return false;
+
+        if (!this.oCoords) {
+            this.setCoords();
+        }
+
+        const ex = pointer.x;
+        const ey = pointer.y;
+        // Generous, comfortable hit radius so handles are effortless to grab with mouse or touch
+        const hitRadius = Math.max((this.cornerSize || 18) * 1.5, this.touchCornerSize || 30, 26);
+        const hitRadiusSq = hitRadius * hitRadius;
+
+        let bestCorner = null;
+        let minDistanceSq = hitRadiusSq;
+
+        for (const corner in this.oCoords) {
+            if (!this.isControlVisible(corner)) continue;
+            const coord = this.oCoords[corner];
+            if (!coord) continue;
+            const dx = ex - coord.x;
+            const dy = ey - coord.y;
+            const distSq = dx * dx + dy * dy;
+            if (distSq <= minDistanceSq) {
+                minDistanceSq = distSq;
+                bestCorner = corner;
+            }
+        }
+
+        this.__corner = bestCorner || 0;
+        return bestCorner || false;
+    };
+
+    // 3. Bidirectional 2-way Cursors on all 8 controls
+    fabric.Canvas.prototype.getCornerCursor = function(corner, fabricObject, eventData) {
+        if (!fabricObject || !corner) return this.defaultCursor || 'default';
+        if (corner === 'mtr') {
+            return (this._currentTransform && this._currentTransform.action === 'rotate') ? 'grabbing' : 'grab';
+        }
+        return computeTwoWayCursor(corner, fabricObject);
+    };
+
+    // 4. Clean Transform Action mapping
+    fabric.Canvas.prototype._getActionFromCorner = function(alreadySelected, corner, e, target) {
+        if (!corner || !alreadySelected) {
+            return 'drag';
+        }
+        if (corner === 'mtr') return 'rotate';
+        if (corner === 'ml' || corner === 'mr') return 'scaleX';
+        if (corner === 'mt' || corner === 'mb') return 'scaleY';
+        return 'scale';
+    };
+}
+
+// Auto-run patches on module load if fabric is present
+if (typeof window !== 'undefined' && window.fabric) {
+    installFabricPatches(window.fabric);
 }
 
 export class CampusDropEditor {
@@ -73,6 +197,8 @@ export class CampusDropEditor {
             return;
         }
 
+        installFabricPatches(fabric);
+
         // Initialize Fabric Canvas
         this.canvas = new fabric.Canvas(this.canvasId, {
             width: this.options.width,
@@ -83,36 +209,19 @@ export class CampusDropEditor {
             uniformScaling: this.aspectRatioLocked,
         });
 
-        // Configure universal 2-way resize arrow cursors on Fabric controls
-        if (fabric.controlsUtils) {
-            fabric.controlsUtils.scaleCursorStyleHandler = getTwoWayResizeCursor;
-            fabric.controlsUtils.scaleSkewCursorStyleHandler = getTwoWayResizeCursor;
-        }
-
-        if (fabric.Object.prototype.controls) {
-            ['tl', 'tr', 'bl', 'br', 'ml', 'mr', 'mt', 'mb'].forEach((corner) => {
-                if (fabric.Object.prototype.controls[corner]) {
-                    fabric.Object.prototype.controls[corner].cursorStyleHandler = getTwoWayResizeCursor;
-                }
-            });
-            if (fabric.Object.prototype.controls.mtr) {
-                fabric.Object.prototype.controls.mtr.cursorStyleHandler = () => 'grab';
-            }
-        }
-
-        // Set professional control handles styling
+        // Set professional control handles styling on prototype
         fabric.Object.prototype.set({
             transparentCorners: false,
-            cornerColor: '#7C3AED',
+            cornerColor: '#8B5CF6',
             cornerStrokeColor: '#FFFFFF',
             cornerStrokeWidth: 2.5,
             borderColor: '#A78BFA',
-            cornerSize: 16,
-            touchCornerSize: 32,
+            cornerSize: 18,
+            touchCornerSize: 36,
             cornerStyle: 'circle',
             borderScaleFactor: 2.5,
             borderDashArray: [4, 4],
-            padding: 8,
+            padding: 4,
             rotatingPointOffset: 32,
             hasControls: true,
             hasBorders: true,
@@ -250,12 +359,12 @@ export class CampusDropEditor {
             cornerStrokeColor: '#FFFFFF',
             cornerStrokeWidth: 2.5,
             borderColor: '#A78BFA',
-            cornerSize: 16,
-            touchCornerSize: 32,
+            cornerSize: 18,
+            touchCornerSize: 36,
             cornerStyle: 'circle',
             borderScaleFactor: 2.5,
             borderDashArray: [4, 4],
-            padding: 8,
+            padding: 4,
             rotatingPointOffset: 32,
             hasControls: true,
             hasBorders: true,
@@ -263,22 +372,47 @@ export class CampusDropEditor {
             lockUniScaling: false,
             lockScalingX: false,
             lockScalingY: false,
+            lockRotation: false,
+            lockMovementX: false,
+            lockMovementY: false,
         });
 
-        // Ensure 2-way arrow cursor handler is assigned to each handle of this object
-        if (obj.controls) {
-            ['tl', 'tr', 'bl', 'br', 'ml', 'mr', 'mt', 'mb'].forEach((corner) => {
-                if (obj.controls[corner]) {
-                    obj.controls[corner].cursorStyleHandler = getTwoWayResizeCursor;
+        // Ensure 2-way arrow cursor handler and accurate scaling actions are bound to each handle
+        const fabric = window.fabric;
+        if (obj.controls && fabric && fabric.controlsUtils) {
+            const bindControl = (key, actionHandler) => {
+                if (obj.controls[key]) {
+                    if (actionHandler) {
+                        obj.controls[key].actionHandler = actionHandler;
+                    }
+                    obj.controls[key].cursorStyleHandler = (eventData, control, fabricObject) => 
+                        computeTwoWayCursor(key, fabricObject);
                 }
-            });
+            };
+
+            // Corner handles (Equally / proportional or freeform depending on canvas uniformScaling)
+            bindControl('tl', fabric.controlsUtils.scalingEqually);
+            bindControl('tr', fabric.controlsUtils.scalingEqually);
+            bindControl('bl', fabric.controlsUtils.scalingEqually);
+            bindControl('br', fabric.controlsUtils.scalingEqually);
+
+            // Middle Horizontal handles (Width stretch / compress)
+            bindControl('ml', fabric.controlsUtils.scalingXOrSkewingY);
+            bindControl('mr', fabric.controlsUtils.scalingXOrSkewingY);
+
+            // Middle Vertical handles (Height stretch / compress)
+            bindControl('mt', fabric.controlsUtils.scalingYOrSkewingX);
+            bindControl('mb', fabric.controlsUtils.scalingYOrSkewingX);
+
+            // Rotation handle
             if (obj.controls.mtr) {
+                obj.controls.mtr.actionHandler = fabric.controlsUtils.rotationWithSnapping;
                 obj.controls.mtr.cursorStyleHandler = () => 'grab';
             }
         }
 
         if (typeof obj.setControlsVisibility === 'function') {
-            const isTextbox = (window.fabric && obj instanceof window.fabric.Textbox);
+            const isTextbox = (window.fabric && (obj instanceof window.fabric.Textbox || obj instanceof window.fabric.IText));
             obj.setControlsVisibility({
                 tl: true,
                 tr: true,
@@ -524,10 +658,10 @@ export class CampusDropEditor {
                     top: Math.round((this.canvas.height - img.getScaledHeight()) / 2 - 20),
                     name: 'Artwork Image',
                 });
-                this.setControlCorners(img);
 
-                img.setCoords();
                 this.canvas.add(img);
+                this.setControlCorners(img);
+                img.setCoords();
                 this.canvas.setActiveObject(img);
                 this.canvas.calcOffset();
                 this.canvas.renderAll();
@@ -573,9 +707,9 @@ export class CampusDropEditor {
             name: type === 'heading' ? 'Heading Text' : 'Subtitle Text',
         });
 
+        this.canvas.add(textObj);
         this.setControlCorners(textObj);
         textObj.setCoords();
-        this.canvas.add(textObj);
         this.canvas.setActiveObject(textObj);
         this.canvas.calcOffset();
         this.canvas.renderAll();
@@ -655,9 +789,9 @@ export class CampusDropEditor {
                 left: (this.canvas.width - (shape.getScaledWidth())) / 2,
                 top: (this.canvas.height - (shape.getScaledHeight())) / 2,
             });
+            this.canvas.add(shape);
             this.setControlCorners(shape);
             shape.setCoords();
-            this.canvas.add(shape);
             this.canvas.setActiveObject(shape);
             this.canvas.calcOffset();
             this.canvas.renderAll();
@@ -770,18 +904,12 @@ export class CampusDropEditor {
                 left: obj.left + 24,
                 top: obj.top + 24,
                 name: (obj.name || 'Object') + ' (Copy)',
-                cornerColor: '#7C3AED',
-                cornerStrokeColor: '#FFFFFF',
-                borderColor: '#A78BFA',
-                cornerSize: 10,
-                cornerStyle: 'circle',
-                borderScaleFactor: 2,
-                transparentCorners: false,
-                padding: 4,
             });
-            cloned.setCoords();
             this.canvas.add(cloned);
+            this.setControlCorners(cloned);
+            cloned.setCoords();
             this.canvas.setActiveObject(cloned);
+            this.canvas.calcOffset();
             this.canvas.renderAll();
             this.pushHistory();
             this.updateLayers();
@@ -957,6 +1085,7 @@ export class CampusDropEditor {
     loadHistoryState(jsonStr) {
         this.isHistoryLocked = true;
         this.canvas.loadFromJSON(jsonStr, () => {
+            this.canvas.getObjects().forEach(o => this.setControlCorners(o));
             this.canvas.renderAll();
             this.isHistoryLocked = false;
             this.notifyHistoryState();
@@ -994,6 +1123,7 @@ export class CampusDropEditor {
 
         if (targetState.json) {
             this.canvas.loadFromJSON(targetState.json, () => {
+                this.canvas.getObjects().forEach(o => this.setControlCorners(o));
                 this.canvas.renderAll();
                 this.isHistoryLocked = false;
                 this.notifyHistoryState();
@@ -1140,6 +1270,7 @@ export class CampusDropEditor {
         if (targetJson) {
             this.isHistoryLocked = true;
             this.canvas.loadFromJSON(targetJson, () => {
+                this.canvas.getObjects().forEach(o => this.setControlCorners(o));
                 this.canvas.renderAll();
                 this.isHistoryLocked = false;
                 this.pushHistory();
