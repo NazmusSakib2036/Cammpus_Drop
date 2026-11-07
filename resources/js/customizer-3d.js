@@ -625,9 +625,9 @@ export class Customizer3D {
                 fontFamily: "'Space Grotesk', sans-serif",
                 fontSize: 72,
                 textPosition: 'below', // 'below', 'above', 'center'
-                scale: 0.65,
+                scale: 1.0,
                 x: 0,
-                y: 0.05,
+                y: 0,
                 rotation: 0,
             },
             back: {
@@ -637,9 +637,9 @@ export class Customizer3D {
                 fontFamily: "'Space Grotesk', sans-serif",
                 fontSize: 72,
                 textPosition: 'below',
-                scale: 0.65,
+                scale: 1.0,
                 x: 0,
-                y: 0.05,
+                y: 0,
                 rotation: 0,
             }
         };
@@ -671,35 +671,84 @@ export class Customizer3D {
         this.container.innerHTML = '';
         this.container.appendChild(this.renderer.domElement);
 
-        // Studio Lighting Setup
-        const ambient = new THREE.AmbientLight(0xffffff, 0.95);
+        // Studio Lighting Setup - Commercial 3D Apparel Showcase
+        const ambient = new THREE.AmbientLight(0xffffff, 1.4);
         this.scene.add(ambient);
 
-        const keyLight = new THREE.DirectionalLight(0xffffff, 1.8);
-        keyLight.position.set(4, 6, 4);
+        // Key light: direct front-top-right (illuminates front decal brilliantly)
+        const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
+        keyLight.position.set(2.5, 4.0, 3.5);
         this.scene.add(keyLight);
 
-        const fillLight = new THREE.DirectionalLight(0xffffff, 1.1);
-        fillLight.position.set(-4, -2, -3);
+        // Fill light: front-left (softens deep shadows on dark fabrics)
+        const fillLight = new THREE.DirectionalLight(0xf1f5f9, 1.5);
+        fillLight.position.set(-3.0, 1.5, 3.0);
         this.scene.add(fillLight);
 
-        const accentViolet = new THREE.PointLight(0x7C3AED, 2.0, 8);
-        accentViolet.position.set(-3, 2, 2.5);
-        this.scene.add(accentViolet);
+        // Top / Shoulder light: gives crisp highlights along collar, hood, and shoulders
+        const topLight = new THREE.DirectionalLight(0xffffff, 1.2);
+        topLight.position.set(0, 5.0, 1.0);
+        this.scene.add(topLight);
 
-        const accentCyan = new THREE.PointLight(0x06B6D4, 1.5, 8);
-        accentCyan.position.set(3, -1, 2.5);
-        this.scene.add(accentCyan);
+        // Back Key Rim Light (Violet glow) - separates garment silhouette from dark background
+        const rimLightViolet = new THREE.DirectionalLight(0x818CF8, 2.4);
+        rimLightViolet.position.set(-4.0, 2.5, -3.5);
+        this.scene.add(rimLightViolet);
+
+        // Back Fill Rim Light (Cyan glow)
+        const rimLightCyan = new THREE.DirectionalLight(0x38BDF8, 2.4);
+        rimLightCyan.position.set(4.0, 2.5, -3.5);
+        this.scene.add(rimLightCyan);
+
+        // Studio Floor Soft Contact Shadow
+        try {
+            const shadowCanvas = document.createElement('canvas');
+            shadowCanvas.width = 256;
+            shadowCanvas.height = 256;
+            const sCtx = shadowCanvas.getContext('2d');
+            const radGrad = sCtx.createRadialGradient(128, 128, 10, 128, 128, 120);
+            radGrad.addColorStop(0, 'rgba(0, 0, 0, 0.6)');
+            radGrad.addColorStop(0.5, 'rgba(0, 0, 0, 0.25)');
+            radGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            sCtx.fillStyle = radGrad;
+            sCtx.fillRect(0, 0, 256, 256);
+            const shadowTexture = new THREE.CanvasTexture(shadowCanvas);
+            const shadowGeo = new THREE.PlaneGeometry(3.6, 3.6);
+            const shadowMat = new THREE.MeshBasicMaterial({
+                map: shadowTexture,
+                transparent: true,
+                opacity: 0.7,
+                depthWrite: false
+            });
+            const shadowMesh = new THREE.Mesh(shadowGeo, shadowMat);
+            shadowMesh.rotation.x = -Math.PI / 2;
+            shadowMesh.position.y = -1.35;
+            this.scene.add(shadowMesh);
+        } catch (e) {}
 
         // Garment Group
         this.garmentGroup = new THREE.Group();
         this.scene.add(this.garmentGroup);
 
-        // Garment Material
+        // Garment Material - High Definition Fabric Specular
         this.garmentMaterial = new THREE.MeshStandardMaterial({
             color: new THREE.Color(this.options.defaultColor),
-            roughness: 0.68,
-            metalness: 0.08,
+            roughness: 0.55,
+            metalness: 0.10,
+        });
+
+        // Accent Material for Athletic Trims, Collar, Stripes
+        this.accentMaterial = new THREE.MeshStandardMaterial({
+            color: new THREE.Color(this.options.accentColor || '#06B6D4'),
+            roughness: 0.40,
+            metalness: 0.18,
+        });
+
+        // Ribbing Material
+        this.ribbingMaterial = new THREE.MeshStandardMaterial({
+            color: new THREE.Color(this.options.defaultColor),
+            roughness: 0.85,
+            metalness: 0.05,
         });
 
         // Decal Canvas & Textures (Front & Back)
@@ -764,166 +813,423 @@ export class Customizer3D {
         }
 
         const mat = this.garmentMaterial;
+        const ribMat = this.ribbingMaterial || mat;
+        const accentMat = this.accentMaterial || mat;
 
         // Shared decal material options to eliminate z-fighting and occlusion
         const decalMatOptions = {
             transparent: true,
-            roughness: 0.75,
+            roughness: 0.50,
             metalness: 0.05,
             depthTest: true,
             depthWrite: false,
             polygonOffset: true,
-            polygonOffsetFactor: -3,
-            polygonOffsetUnits: -3,
+            polygonOffsetFactor: -4,
+            polygonOffsetUnits: -4,
             side: THREE.DoubleSide
         };
 
         if (type === 'hoodie') {
-            // Torso (Scaled by x: 1.15, z: 0.68)
-            const torsoGeo = new THREE.CylinderGeometry(0.78, 0.72, 1.7, 32);
-            torsoGeo.scale(1.15, 1.0, 0.68);
+            // ==================== 1. AERODROP HOODIE ====================
+            // Main Torso
+            const torsoGeo = new THREE.CylinderGeometry(0.82, 0.74, 1.55, 32);
+            torsoGeo.scale(1.15, 1.0, 0.70);
             const torso = new THREE.Mesh(torsoGeo, mat);
-            torso.position.y = -0.15;
+            torso.position.y = -0.12;
             this.garmentGroup.add(torso);
 
-            // Hood
-            const hoodGeo = new THREE.SphereGeometry(0.55, 32, 24, 0, Math.PI * 2, 0, Math.PI * 0.75);
+            // Natural Sloped Shoulders / Yoke
+            const yokeGeo = new THREE.CylinderGeometry(0.68, 0.82, 0.32, 32);
+            yokeGeo.scale(1.20, 1.0, 0.72);
+            const yoke = new THREE.Mesh(yokeGeo, mat);
+            yoke.position.y = 0.76;
+            this.garmentGroup.add(yoke);
+
+            // Waist Ribbing Hem
+            const waistGeo = new THREE.CylinderGeometry(0.72, 0.72, 0.16, 32);
+            waistGeo.scale(1.16, 1.0, 0.70);
+            const waist = new THREE.Mesh(waistGeo, ribMat);
+            waist.position.y = -0.94;
+            this.garmentGroup.add(waist);
+
+            // Sculpted 3D Hood
+            const hoodGeo = new THREE.SphereGeometry(0.60, 32, 24, 0, Math.PI * 2, 0, Math.PI * 0.72);
             const hood = new THREE.Mesh(hoodGeo, mat);
-            hood.position.set(0, 0.85, -0.15);
-            hood.rotation.x = 0.2;
+            hood.position.set(0, 0.94, -0.16);
+            hood.rotation.x = 0.22;
             this.garmentGroup.add(hood);
 
-            // Sleeves
-            const sleeveGeo = new THREE.CylinderGeometry(0.24, 0.19, 1.35, 24);
+            // Folded Neck Collar Band
+            const neckCollarGeo = new THREE.TorusGeometry(0.38, 0.10, 16, 32);
+            neckCollarGeo.rotateX(Math.PI / 2.2);
+            const neckCollar = new THREE.Mesh(neckCollarGeo, ribMat);
+            neckCollar.position.set(0, 0.86, -0.04);
+            this.garmentGroup.add(neckCollar);
+
+            // Drawstrings with Chrome Aglets
+            const drawstringMat = new THREE.MeshStandardMaterial({ color: 0xF8FAFC, roughness: 0.8 });
+            const agletMat = new THREE.MeshStandardMaterial({ color: 0xCBD5E1, metalness: 0.85, roughness: 0.2 });
+
+            const stringGeo = new THREE.CylinderGeometry(0.012, 0.012, 0.55, 12);
+            const agletGeo = new THREE.CylinderGeometry(0.018, 0.018, 0.08, 12);
+
+            const leftString = new THREE.Mesh(stringGeo, drawstringMat);
+            leftString.position.set(-0.12, 0.52, 0.56);
+            leftString.rotation.z = -0.05;
+            this.garmentGroup.add(leftString);
+
+            const leftAglet = new THREE.Mesh(agletGeo, agletMat);
+            leftAglet.position.set(-0.13, 0.22, 0.56);
+            this.garmentGroup.add(leftAglet);
+
+            const rightString = new THREE.Mesh(stringGeo, drawstringMat);
+            rightString.position.set(0.12, 0.52, 0.56);
+            rightString.rotation.z = 0.05;
+            this.garmentGroup.add(rightString);
+
+            const rightAglet = new THREE.Mesh(agletGeo, agletMat);
+            rightAglet.position.set(0.13, 0.22, 0.56);
+            this.garmentGroup.add(rightAglet);
+
+            // Natural Relaxed Sleeves & Cuffs
+            const sleeveGeo = new THREE.CylinderGeometry(0.26, 0.21, 1.35, 24);
+            const cuffGeo = new THREE.CylinderGeometry(0.21, 0.21, 0.14, 24);
+
             const leftSleeve = new THREE.Mesh(sleeveGeo, mat);
-            leftSleeve.position.set(-0.95, 0.2, 0);
+            leftSleeve.position.set(-0.96, 0.20, 0);
             leftSleeve.rotation.z = 0.42;
             this.garmentGroup.add(leftSleeve);
 
+            const leftCuff = new THREE.Mesh(cuffGeo, ribMat);
+            leftCuff.position.set(-1.26, -0.42, 0);
+            leftCuff.rotation.z = 0.42;
+            this.garmentGroup.add(leftCuff);
+
             const rightSleeve = new THREE.Mesh(sleeveGeo, mat);
-            rightSleeve.position.set(0.95, 0.2, 0);
+            rightSleeve.position.set(0.96, 0.20, 0);
             rightSleeve.rotation.z = -0.42;
             this.garmentGroup.add(rightSleeve);
 
-            // Pocket
-            const pocketGeo = new THREE.BoxGeometry(0.72, 0.38, 0.1);
+            const rightCuff = new THREE.Mesh(cuffGeo, ribMat);
+            rightCuff.position.set(1.26, -0.42, 0);
+            rightCuff.rotation.z = -0.42;
+            this.garmentGroup.add(rightCuff);
+
+            // Kangaroo Pocket on Belly
+            const pocketGeo = new THREE.BoxGeometry(0.74, 0.38, 0.12);
             const pocket = new THREE.Mesh(pocketGeo, mat);
-            pocket.position.set(0, -0.45, 0.45);
+            pocket.position.set(0, -0.44, 0.48);
             this.garmentGroup.add(pocket);
 
-            // Front Decal Mesh - Positioned on chest comfortably in front of torso (z = 0.54 > 0.517)
-            const frontDecalGeo = new THREE.PlaneGeometry(0.74, 0.74);
+            // Front Chest Decal Mesh (10" x 10" print area)
+            const frontDecalGeo = new THREE.PlaneGeometry(0.92, 0.92);
             this.frontDecalMesh = new THREE.Mesh(frontDecalGeo, new THREE.MeshStandardMaterial({
                 map: this.frontTexture,
                 ...decalMatOptions
             }));
-            this.frontDecalMesh.position.set(0, 0.14, 0.535);
+            this.frontDecalMesh.position.set(0, 0.16, 0.54);
             this.garmentGroup.add(this.frontDecalMesh);
 
-            // Back Decal Mesh - Positioned on back (z = -0.535)
-            const backDecalGeo = new THREE.PlaneGeometry(0.76, 0.76);
+            // Back Decal Mesh (12" x 16" back area)
+            const backDecalGeo = new THREE.PlaneGeometry(0.95, 1.25);
             this.backDecalMesh = new THREE.Mesh(backDecalGeo, new THREE.MeshStandardMaterial({
                 map: this.backTexture,
                 ...decalMatOptions
             }));
-            this.backDecalMesh.position.set(0, 0.16, -0.535);
+            this.backDecalMesh.position.set(0, 0.12, -0.54);
             this.backDecalMesh.rotation.y = Math.PI;
             this.garmentGroup.add(this.backDecalMesh);
 
-        } else if (type === 'tshirt' || type === 'jersey') {
-            // Torso (Scaled by x: 1.12, z: 0.65)
-            const torsoGeo = new THREE.CylinderGeometry(0.72, 0.68, 1.6, 32);
-            torsoGeo.scale(1.12, 1.0, 0.65);
+        } else if (type === 'jersey') {
+            // ==================== 2. APEX ESPORTS ATHLETIC JERSEY ====================
+            // Athletic Torso
+            const torsoGeo = new THREE.CylinderGeometry(0.78, 0.70, 1.62, 32);
+            torsoGeo.scale(1.14, 1.0, 0.66);
             const torso = new THREE.Mesh(torsoGeo, mat);
-            torso.position.y = -0.15;
+            torso.position.y = -0.14;
             this.garmentGroup.add(torso);
 
-            // Collar Ribbing
-            const collarGeo = new THREE.TorusGeometry(0.32, 0.04, 16, 32);
-            collarGeo.rotateX(Math.PI / 2);
-            const collar = new THREE.Mesh(collarGeo, mat);
-            collar.position.set(0, 0.68, 0);
-            this.garmentGroup.add(collar);
+            // Athletic Shoulder Yoke
+            const yokeGeo = new THREE.CylinderGeometry(0.66, 0.78, 0.32, 32);
+            yokeGeo.scale(1.20, 1.0, 0.68);
+            const yoke = new THREE.Mesh(yokeGeo, mat);
+            yoke.position.y = 0.74;
+            this.garmentGroup.add(yoke);
 
-            // Short Sleeves
-            const sleeveGeo = new THREE.CylinderGeometry(0.24, 0.22, 0.65, 24);
+            // Athletic Hem
+            const hemGeo = new THREE.CylinderGeometry(0.70, 0.70, 0.08, 32);
+            hemGeo.scale(1.15, 1.0, 0.66);
+            const hem = new THREE.Mesh(hemGeo, accentMat);
+            hem.position.y = -0.98;
+            this.garmentGroup.add(hem);
+
+            // Athletic V-Neck Collar with Contrast Accent Trim
+            const vLeftGeo = new THREE.BoxGeometry(0.05, 0.36, 0.04);
+            const vLeft = new THREE.Mesh(vLeftGeo, accentMat);
+            vLeft.position.set(-0.11, 0.76, 0.44);
+            vLeft.rotation.z = -0.42;
+            vLeft.rotation.x = 0.28;
+            this.garmentGroup.add(vLeft);
+
+            const vRight = new THREE.Mesh(vLeftGeo, accentMat);
+            vRight.position.set(0.11, 0.76, 0.44);
+            vRight.rotation.z = 0.42;
+            vRight.rotation.x = 0.28;
+            this.garmentGroup.add(vRight);
+
+            // Rear Collar Arch
+            const rearCollarGeo = new THREE.TorusGeometry(0.30, 0.04, 16, 32, Math.PI);
+            rearCollarGeo.rotateX(Math.PI / 2.2);
+            const rearCollar = new THREE.Mesh(rearCollarGeo, accentMat);
+            rearCollar.position.set(0, 0.82, -0.12);
+            rearCollar.rotation.y = Math.PI;
+            this.garmentGroup.add(rearCollar);
+
+            // V-Neck Triangle Throat Guard Accent
+            const throatGeo = new THREE.BufferGeometry();
+            const vertices = new Float32Array([
+                -0.08, 0.78, 0.43,
+                 0.08, 0.78, 0.43,
+                 0.00, 0.64, 0.45
+            ]);
+            throatGeo.setAttribute('position', new THREE.BufferAttribute(vertices, 3));
+            throatGeo.computeVertexNormals();
+            const throat = new THREE.Mesh(throatGeo, accentMat);
+            this.garmentGroup.add(throat);
+
+            // Raglan Athletic Sleeves
+            const sleeveGeo = new THREE.CylinderGeometry(0.24, 0.21, 0.70, 24);
+            const sleeveCuffGeo = new THREE.CylinderGeometry(0.215, 0.215, 0.08, 24);
+
             const leftSleeve = new THREE.Mesh(sleeveGeo, mat);
-            leftSleeve.position.set(-0.85, 0.45, 0);
-            leftSleeve.rotation.z = 0.65;
+            leftSleeve.position.set(-0.86, 0.48, 0);
+            leftSleeve.rotation.z = 0.62;
             this.garmentGroup.add(leftSleeve);
 
+            const leftCuff = new THREE.Mesh(sleeveCuffGeo, accentMat);
+            leftCuff.position.set(-1.14, 0.22, 0);
+            leftCuff.rotation.z = 0.62;
+            this.garmentGroup.add(leftCuff);
+
             const rightSleeve = new THREE.Mesh(sleeveGeo, mat);
-            rightSleeve.position.set(0.85, 0.45, 0);
-            rightSleeve.rotation.z = -0.65;
+            rightSleeve.position.set(0.86, 0.48, 0);
+            rightSleeve.rotation.z = -0.62;
             this.garmentGroup.add(rightSleeve);
 
-            // Front Decal
-            const frontDecalGeo = new THREE.PlaneGeometry(0.76, 0.76);
+            const rightCuff = new THREE.Mesh(sleeveCuffGeo, accentMat);
+            rightCuff.position.set(1.14, 0.22, 0);
+            rightCuff.rotation.z = -0.62;
+            this.garmentGroup.add(rightCuff);
+
+            // Side Flank Ventilation Stripes
+            const flankGeo = new THREE.BoxGeometry(0.04, 1.45, 0.26);
+            const leftFlank = new THREE.Mesh(flankGeo, accentMat);
+            leftFlank.position.set(-0.86, -0.16, 0);
+            this.garmentGroup.add(leftFlank);
+
+            const rightFlank = new THREE.Mesh(flankGeo, accentMat);
+            rightFlank.position.set(0.86, -0.16, 0);
+            this.garmentGroup.add(rightFlank);
+
+            // Front Torso Decal (11" x 15")
+            const frontDecalGeo = new THREE.PlaneGeometry(0.92, 1.25);
             this.frontDecalMesh = new THREE.Mesh(frontDecalGeo, new THREE.MeshStandardMaterial({
                 map: this.frontTexture,
                 ...decalMatOptions
             }));
-            this.frontDecalMesh.position.set(0, 0.08, 0.48);
+            this.frontDecalMesh.position.set(0, 0.06, 0.50);
             this.garmentGroup.add(this.frontDecalMesh);
 
-            // Back Decal
-            const backDecalGeo = new THREE.PlaneGeometry(0.78, 0.78);
+            // Back Torso Decal (Name & Number: 12" x 16")
+            const backDecalGeo = new THREE.PlaneGeometry(0.95, 1.30);
             this.backDecalMesh = new THREE.Mesh(backDecalGeo, new THREE.MeshStandardMaterial({
                 map: this.backTexture,
                 ...decalMatOptions
             }));
-            this.backDecalMesh.position.set(0, 0.12, -0.48);
+            this.backDecalMesh.position.set(0, 0.08, -0.50);
+            this.backDecalMesh.rotation.y = Math.PI;
+            this.garmentGroup.add(this.backDecalMesh);
+
+        } else if (type === 'tshirt') {
+            // ==================== 3. QUANTUM COTTON TEE ====================
+            // Torso
+            const torsoGeo = new THREE.CylinderGeometry(0.76, 0.70, 1.60, 32);
+            torsoGeo.scale(1.14, 1.0, 0.66);
+            const torso = new THREE.Mesh(torsoGeo, mat);
+            torso.position.y = -0.14;
+            this.garmentGroup.add(torso);
+
+            // Shoulders
+            const yokeGeo = new THREE.CylinderGeometry(0.66, 0.76, 0.32, 32);
+            yokeGeo.scale(1.20, 1.0, 0.68);
+            const yoke = new THREE.Mesh(yokeGeo, mat);
+            yoke.position.y = 0.73;
+            this.garmentGroup.add(yoke);
+
+            // Ribbed Crewneck Collar
+            const collarGeo = new THREE.TorusGeometry(0.32, 0.045, 16, 32);
+            collarGeo.rotateX(Math.PI / 2.1);
+            const collar = new THREE.Mesh(collarGeo, ribMat);
+            collar.position.set(0, 0.76, 0.02);
+            this.garmentGroup.add(collar);
+
+            // Drop-shoulder Sleeves
+            const sleeveGeo = new THREE.CylinderGeometry(0.25, 0.22, 0.68, 24);
+            const leftSleeve = new THREE.Mesh(sleeveGeo, mat);
+            leftSleeve.position.set(-0.86, 0.46, 0);
+            leftSleeve.rotation.z = 0.62;
+            this.garmentGroup.add(leftSleeve);
+
+            const rightSleeve = new THREE.Mesh(sleeveGeo, mat);
+            rightSleeve.position.set(0.86, 0.46, 0);
+            rightSleeve.rotation.z = -0.62;
+            this.garmentGroup.add(rightSleeve);
+
+            // Front Chest Decal (12" x 16")
+            const frontDecalGeo = new THREE.PlaneGeometry(0.92, 1.25);
+            this.frontDecalMesh = new THREE.Mesh(frontDecalGeo, new THREE.MeshStandardMaterial({
+                map: this.frontTexture,
+                ...decalMatOptions
+            }));
+            this.frontDecalMesh.position.set(0, 0.06, 0.49);
+            this.garmentGroup.add(this.frontDecalMesh);
+
+            // Back Decal
+            const backDecalGeo = new THREE.PlaneGeometry(0.92, 1.25);
+            this.backDecalMesh = new THREE.Mesh(backDecalGeo, new THREE.MeshStandardMaterial({
+                map: this.backTexture,
+                ...decalMatOptions
+            }));
+            this.backDecalMesh.position.set(0, 0.06, -0.49);
+            this.backDecalMesh.rotation.y = Math.PI;
+            this.garmentGroup.add(this.backDecalMesh);
+
+        } else if (type === 'bag' || type === 'tote') {
+            // ==================== 4. CAMPUS CANVAS TOTE BAG ====================
+            // Main Canvas Tote Body
+            const bagGeo = new THREE.BoxGeometry(1.24, 1.45, 0.30);
+            const bag = new THREE.Mesh(bagGeo, mat);
+            bag.position.y = -0.22;
+            this.garmentGroup.add(bag);
+
+            // Reinforced Top Opening Hem (folded canvas lip)
+            const topHemGeo = new THREE.BoxGeometry(1.28, 0.12, 0.34);
+            const topHem = new THREE.Mesh(topHemGeo, mat);
+            topHem.position.y = 0.50;
+            this.garmentGroup.add(topHem);
+
+            // Inner dark recess opening
+            const recessGeo = new THREE.PlaneGeometry(1.15, 0.22);
+            const recessMat = new THREE.MeshBasicMaterial({ color: 0x05070B });
+            const recess = new THREE.Mesh(recessGeo, recessMat);
+            recess.rotation.x = -Math.PI / 2;
+            recess.position.y = 0.55;
+            this.garmentGroup.add(recess);
+
+            // Webbing Shoulder Straps (Natural arched loop handles)
+            const strapGeo = new THREE.TorusGeometry(0.40, 0.038, 16, 32, Math.PI);
+            strapGeo.rotateZ(Math.PI);
+
+            const frontStrap = new THREE.Mesh(strapGeo, mat);
+            frontStrap.position.set(0, 0.70, 0.165);
+            this.garmentGroup.add(frontStrap);
+
+            const backStrap = new THREE.Mesh(strapGeo, mat);
+            backStrap.position.set(0, 0.70, -0.165);
+            this.garmentGroup.add(backStrap);
+
+            // Reinforced Strap Anchors
+            const anchorGeo = new THREE.BoxGeometry(0.08, 0.32, 0.025);
+            const anchorFL = new THREE.Mesh(anchorGeo, mat);
+            anchorFL.position.set(-0.40, 0.44, 0.165);
+            this.garmentGroup.add(anchorFL);
+
+            const anchorFR = new THREE.Mesh(anchorGeo, mat);
+            anchorFR.position.set(0.40, 0.44, 0.165);
+            this.garmentGroup.add(anchorFR);
+
+            const anchorBL = new THREE.Mesh(anchorGeo, mat);
+            anchorBL.position.set(-0.40, 0.44, -0.165);
+            this.garmentGroup.add(anchorBL);
+
+            const anchorBR = new THREE.Mesh(anchorGeo, mat);
+            anchorBR.position.set(0.40, 0.44, -0.165);
+            this.garmentGroup.add(anchorBR);
+
+            // Front Canvas Print Decal (10" x 12" print area)
+            const frontDecalGeo = new THREE.PlaneGeometry(0.96, 1.15);
+            this.frontDecalMesh = new THREE.Mesh(frontDecalGeo, new THREE.MeshStandardMaterial({
+                map: this.frontTexture,
+                ...decalMatOptions
+            }));
+            this.frontDecalMesh.position.set(0, -0.16, 0.168);
+            this.garmentGroup.add(this.frontDecalMesh);
+
+            // Back Canvas Print Decal (10" x 12" print area)
+            const backDecalGeo = new THREE.PlaneGeometry(0.96, 1.15);
+            this.backDecalMesh = new THREE.Mesh(backDecalGeo, new THREE.MeshStandardMaterial({
+                map: this.backTexture,
+                ...decalMatOptions
+            }));
+            this.backDecalMesh.position.set(0, -0.16, -0.168);
             this.backDecalMesh.rotation.y = Math.PI;
             this.garmentGroup.add(this.backDecalMesh);
 
         } else if (type === 'cap') {
-            // Crown
-            const crownGeo = new THREE.SphereGeometry(0.65, 32, 24, 0, Math.PI * 2, 0, Math.PI * 0.5);
+            // ==================== 5. HERITAGE SNAPBACK CAP ====================
+            // 6-Panel Structured Crown
+            const crownGeo = new THREE.SphereGeometry(0.70, 32, 24, 0, Math.PI * 2, 0, Math.PI * 0.52);
             const crown = new THREE.Mesh(crownGeo, mat);
-            crown.position.set(0, 0.1, 0);
+            crown.position.set(0, 0.05, 0);
             this.garmentGroup.add(crown);
 
-            // Visor / Brim
-            const visorGeo = new THREE.CylinderGeometry(0.75, 0.75, 0.04, 32, 1, false, 0, Math.PI * 0.65);
-            visorGeo.rotateX(0.15);
+            // Top Squatchee Button
+            const buttonGeo = new THREE.SphereGeometry(0.065, 16, 16);
+            const topButton = new THREE.Mesh(buttonGeo, accentMat);
+            topButton.position.set(0, 0.74, 0);
+            this.garmentGroup.add(topButton);
+
+            // Curved Visor / Brim
+            const visorGeo = new THREE.CylinderGeometry(0.82, 0.82, 0.045, 32, 1, false, 0, Math.PI * 0.65);
+            visorGeo.rotateX(0.18);
             const visor = new THREE.Mesh(visorGeo, mat);
-            visor.position.set(0, 0.08, 0.42);
+            visor.position.set(0, 0.04, 0.46);
             this.garmentGroup.add(visor);
 
-            // Front Logo Decal
-            const frontDecalGeo = new THREE.PlaneGeometry(0.52, 0.38);
+            // Sweatband Lower Rim
+            const rimGeo = new THREE.TorusGeometry(0.68, 0.035, 16, 32);
+            rimGeo.rotateX(Math.PI / 2);
+            const rim = new THREE.Mesh(rimGeo, accentMat);
+            rim.position.set(0, 0.04, 0);
+            this.garmentGroup.add(rim);
+
+            // Rear Arch Cutout Plastic Snapback Closure
+            const snapStrapGeo = new THREE.BoxGeometry(0.42, 0.06, 0.03);
+            const snapMat = new THREE.MeshStandardMaterial({ color: 0x1E293B, roughness: 0.3 });
+            const snapStrap = new THREE.Mesh(snapStrapGeo, snapMat);
+            snapStrap.position.set(0, 0.06, -0.68);
+            this.garmentGroup.add(snapStrap);
+
+            // Front Forehead Crown Decal (Tilted flush with forehead curve)
+            const frontDecalGeo = new THREE.PlaneGeometry(0.62, 0.42);
             this.frontDecalMesh = new THREE.Mesh(frontDecalGeo, new THREE.MeshStandardMaterial({
                 map: this.frontTexture,
                 ...decalMatOptions
             }));
-            this.frontDecalMesh.position.set(0, 0.32, 0.65);
+            this.frontDecalMesh.position.set(0, 0.32, 0.58);
+            this.frontDecalMesh.rotation.x = -0.24;
             this.garmentGroup.add(this.frontDecalMesh);
 
-        } else if (type === 'tote') {
-            // Tote Bag Body
-            const bagGeo = new THREE.BoxGeometry(1.2, 1.4, 0.28);
-            const bag = new THREE.Mesh(bagGeo, mat);
-            bag.position.y = -0.1;
-            this.garmentGroup.add(bag);
-
-            // Handles
-            const handleGeo = new THREE.TorusGeometry(0.38, 0.035, 16, 32, Math.PI);
-            const handle1 = new THREE.Mesh(handleGeo, mat);
-            handle1.position.set(0, 0.6, 0.12);
-            this.garmentGroup.add(handle1);
-
-            const handle2 = new THREE.Mesh(handleGeo, mat);
-            handle2.position.set(0, 0.6, -0.12);
-            this.garmentGroup.add(handle2);
-
-            // Decal
-            const frontDecalGeo = new THREE.PlaneGeometry(0.80, 0.80);
-            this.frontDecalMesh = new THREE.Mesh(frontDecalGeo, new THREE.MeshStandardMaterial({
-                map: this.frontTexture,
+            // Rear Arch Embroidery Decal
+            const backDecalGeo = new THREE.PlaneGeometry(0.48, 0.28);
+            this.backDecalMesh = new THREE.Mesh(backDecalGeo, new THREE.MeshStandardMaterial({
+                map: this.backTexture,
                 ...decalMatOptions
             }));
-            this.frontDecalMesh.position.set(0, -0.05, 0.16);
-            this.garmentGroup.add(this.frontDecalMesh);
+            this.backDecalMesh.position.set(0, 0.22, -0.60);
+            this.backDecalMesh.rotation.x = 0.22;
+            this.backDecalMesh.rotation.y = Math.PI;
+            this.garmentGroup.add(this.backDecalMesh);
         }
 
         this.renderCanvases();
@@ -988,13 +1294,55 @@ export class Customizer3D {
     }
 
     setProductColor(hex) {
+        if (!hex) return;
         this.garmentMaterial.color.set(hex);
+        if (this.ribbingMaterial) {
+            this.ribbingMaterial.color.set(hex);
+        }
         this.pushHistory();
+    }
+
+    setAccentColor(hex) {
+        if (!hex) return;
+        if (this.accentMaterial) {
+            this.accentMaterial.color.set(hex);
+        }
     }
 
     setProductType(type) {
         this.options.productType = type;
         this.buildModel(type);
+        if (type === 'cap') {
+            this.targetCameraZ = 2.8;
+            this.targetCameraY = 0.15;
+        } else if (type === 'bag' || type === 'tote') {
+            this.targetCameraZ = 3.8;
+            this.targetCameraY = -0.15;
+        } else {
+            this.targetCameraZ = 4.2;
+            this.targetCameraY = 0.0;
+        }
+        if (this.camera) {
+            this.camera.position.z = this.targetCameraZ;
+            this.camera.position.y = this.targetCameraY;
+        }
+    }
+
+    spinTo(side = 'front') {
+        if (side === 'front') {
+            this.targetRotY = 0;
+            this.targetRotX = 0;
+            this.currentSide = 'front';
+        } else {
+            this.targetRotY = Math.PI;
+            this.targetRotX = 0;
+            this.currentSide = 'back';
+        }
+    }
+
+    resetAngle() {
+        this.targetRotY = 0;
+        this.targetRotX = 0;
     }
 
     setMaterialFinish(finish) {
@@ -1036,6 +1384,11 @@ export class Customizer3D {
             this.pushHistory();
             return;
         }
+
+        // When imported from 2D editor, ensure full crisp scale is applied
+        this.layers[side].scale = 1.0;
+        this.layers[side].y = 0;
+        this.layers[side].x = 0;
 
         const img = new Image();
         if (!imageSrc.startsWith('data:') && !imageSrc.startsWith('blob:')) {
@@ -1122,7 +1475,8 @@ export class Customizer3D {
 
         // 1. Draw Image Artwork
         if (layer.image && layer.image.complete && layer.image.naturalWidth !== 0) {
-            const maxDimension = 680 * layer.scale;
+            const scale = (layer.scale !== undefined && layer.scale !== null) ? layer.scale : 1.0;
+            const maxDimension = 960 * scale;
             const aspect = layer.image.naturalWidth / layer.image.naturalHeight;
             let drawW = maxDimension;
             let drawH = maxDimension;
@@ -1137,10 +1491,6 @@ export class Customizer3D {
             if (layer.rotation) {
                 ctx.rotate((layer.rotation * Math.PI) / 180);
             }
-            // Drop shadow for natural fabric depth
-            ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
-            ctx.shadowBlur = 16;
-            ctx.shadowOffsetY = 6;
             ctx.drawImage(layer.image, -drawW / 2, -drawH / 2, drawW, drawH);
             ctx.restore();
         }
