@@ -3,6 +3,29 @@
  * Professional T-shirt print mockup & vector canvas studio.
  */
 
+// Universal Bidirectional (2-way) Resize Cursors
+const TWO_WAY_RESIZE_CURSORS = [
+    'ew-resize',   // 0: East (Horizontal ↔)
+    'nwse-resize', // 1: South-East (Diagonal ↖↘)
+    'ns-resize',   // 2: South (Vertical ↕)
+    'nesw-resize', // 3: South-West (Diagonal ↗↙)
+    'ew-resize',   // 4: West (Horizontal ↔)
+    'nwse-resize', // 5: North-West (Diagonal ↖↘)
+    'ns-resize',   // 6: North (Vertical ↕)
+    'nesw-resize', // 7: North-East (Diagonal ↗↙)
+    'ew-resize'
+];
+
+function getTwoWayResizeCursor(eventData, control, fabricObject) {
+    if (!fabricObject || !control) return 'default';
+    if (fabricObject.lockScalingX && fabricObject.lockScalingY) {
+        return 'not-allowed';
+    }
+    const angle = (fabricObject.angle || 0) + (Math.atan2(control.y, control.x) * 180 / Math.PI) + 360;
+    const quadrant = Math.round((angle % 360) / 45) % 8;
+    return TWO_WAY_RESIZE_CURSORS[quadrant] || 'nwse-resize';
+}
+
 export class CampusDropEditor {
     constructor(canvasId, options = {}) {
         this.canvasId = canvasId;
@@ -60,24 +83,43 @@ export class CampusDropEditor {
             uniformScaling: this.aspectRatioLocked,
         });
 
+        // Configure universal 2-way resize arrow cursors on Fabric controls
+        if (fabric.controlsUtils) {
+            fabric.controlsUtils.scaleCursorStyleHandler = getTwoWayResizeCursor;
+            fabric.controlsUtils.scaleSkewCursorStyleHandler = getTwoWayResizeCursor;
+        }
+
+        if (fabric.Object.prototype.controls) {
+            ['tl', 'tr', 'bl', 'br', 'ml', 'mr', 'mt', 'mb'].forEach((corner) => {
+                if (fabric.Object.prototype.controls[corner]) {
+                    fabric.Object.prototype.controls[corner].cursorStyleHandler = getTwoWayResizeCursor;
+                }
+            });
+            if (fabric.Object.prototype.controls.mtr) {
+                fabric.Object.prototype.controls.mtr.cursorStyleHandler = () => 'grab';
+            }
+        }
+
         // Set professional control handles styling
         fabric.Object.prototype.set({
             transparentCorners: false,
             cornerColor: '#7C3AED',
             cornerStrokeColor: '#FFFFFF',
-            cornerStrokeWidth: 2,
+            cornerStrokeWidth: 2.5,
             borderColor: '#A78BFA',
-            cornerSize: 14,
-            touchCornerSize: 28,
+            cornerSize: 16,
+            touchCornerSize: 32,
             cornerStyle: 'circle',
-            borderScaleFactor: 2,
+            borderScaleFactor: 2.5,
             borderDashArray: [4, 4],
-            padding: 6,
+            padding: 8,
             rotatingPointOffset: 32,
             hasControls: true,
             hasBorders: true,
             selectable: true,
-            lockUniScaling: this.aspectRatioLocked,
+            lockUniScaling: false,
+            lockScalingX: false,
+            lockScalingY: false,
         });
 
         this.bindEvents();
@@ -125,7 +167,10 @@ export class CampusDropEditor {
             this.checkBounds();
         });
 
-        this.canvas.on('object:added', () => {
+        this.canvas.on('object:added', (e) => {
+            if (e.target) {
+                this.setControlCorners(e.target);
+            }
             this.updateLayers();
             this.checkBounds();
         });
@@ -215,7 +260,22 @@ export class CampusDropEditor {
             hasControls: true,
             hasBorders: true,
             selectable: true,
+            lockUniScaling: false,
+            lockScalingX: false,
+            lockScalingY: false,
         });
+
+        // Ensure 2-way arrow cursor handler is assigned to each handle of this object
+        if (obj.controls) {
+            ['tl', 'tr', 'bl', 'br', 'ml', 'mr', 'mt', 'mb'].forEach((corner) => {
+                if (obj.controls[corner]) {
+                    obj.controls[corner].cursorStyleHandler = getTwoWayResizeCursor;
+                }
+            });
+            if (obj.controls.mtr) {
+                obj.controls.mtr.cursorStyleHandler = () => 'grab';
+            }
+        }
 
         if (typeof obj.setControlsVisibility === 'function') {
             const isTextbox = (window.fabric && obj instanceof window.fabric.Textbox);
@@ -231,6 +291,8 @@ export class CampusDropEditor {
                 mtr: true,
             });
         }
+
+        obj.setCoords();
     }
 
     setAspectLocked(locked) {
@@ -509,22 +571,9 @@ export class CampusDropEditor {
             fill: '#FFFFFF',
             textAlign: 'center',
             name: type === 'heading' ? 'Heading Text' : 'Subtitle Text',
-            cornerColor: '#7C3AED',
-            cornerStrokeColor: '#FFFFFF',
-            cornerStrokeWidth: 2,
-            borderColor: '#A78BFA',
-            cornerSize: 14,
-            touchCornerSize: 28,
-            cornerStyle: 'circle',
-            borderScaleFactor: 2,
-            transparentCorners: false,
-            padding: 6,
-            rotatingPointOffset: 32,
-            hasControls: true,
-            hasBorders: true,
-            selectable: true,
         });
 
+        this.setControlCorners(textObj);
         textObj.setCoords();
         this.canvas.add(textObj);
         this.canvas.setActiveObject(textObj);
@@ -605,21 +654,8 @@ export class CampusDropEditor {
                 originY: 'top',
                 left: (this.canvas.width - (shape.getScaledWidth())) / 2,
                 top: (this.canvas.height - (shape.getScaledHeight())) / 2,
-                cornerColor: '#7C3AED',
-                cornerStrokeColor: '#FFFFFF',
-                cornerStrokeWidth: 2,
-                borderColor: '#A78BFA',
-                cornerSize: 14,
-                touchCornerSize: 28,
-                cornerStyle: 'circle',
-                borderScaleFactor: 2,
-                transparentCorners: false,
-                padding: 6,
-                rotatingPointOffset: 32,
-                hasControls: true,
-                hasBorders: true,
-                selectable: true,
             });
+            this.setControlCorners(shape);
             shape.setCoords();
             this.canvas.add(shape);
             this.canvas.setActiveObject(shape);

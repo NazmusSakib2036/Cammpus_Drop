@@ -43,13 +43,22 @@ window.showToast = (icon, title) => {
 window.toggleTheme = () => {
     const html = document.documentElement;
     const isDark = html.classList.contains('dark');
+    const nextTheme = isDark ? 'light' : 'dark';
     if (isDark) {
         html.classList.remove('dark');
+        html.setAttribute('data-theme', 'light');
         localStorage.setItem('theme', 'light');
     } else {
         html.classList.add('dark');
+        html.setAttribute('data-theme', 'dark');
         localStorage.setItem('theme', 'dark');
     }
+    window.dispatchEvent(new CustomEvent('theme-changed', {
+        detail: { theme: nextTheme, isDark: nextTheme === 'dark' }
+    }));
+    document.dispatchEvent(new CustomEvent('theme-changed', {
+        detail: { theme: nextTheme, isDark: nextTheme === 'dark' }
+    }));
 };
 
 // Initialize Theme on Page Load
@@ -57,8 +66,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const savedTheme = localStorage.getItem('theme');
     if (savedTheme === 'light') {
         document.documentElement.classList.remove('dark');
-    } else {
+        document.documentElement.setAttribute('data-theme', 'light');
+    } else if (savedTheme === 'dark') {
         document.documentElement.classList.add('dark');
+        document.documentElement.setAttribute('data-theme', 'dark');
     }
 
     // Hero Entry Animation if hero elements exist
