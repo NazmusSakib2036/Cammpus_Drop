@@ -15,27 +15,61 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        transition: transform 0.2s ease-out;
+        transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        will-change: transform;
     }
 
     .printable-boundary {
         position: absolute;
-        border: 2px dashed rgba(167, 139, 250, 0.55);
-        border-radius: 8px;
+        border: 2px dashed rgba(139, 92, 246, 0.65);
+        border-radius: 12px;
         pointer-events: none;
         z-index: 10;
-        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        box-shadow: inset 0 0 14px rgba(139, 92, 246, 0.12);
     }
 
     .printable-boundary.boundary-warning {
-        border-color: rgba(244, 63, 94, 0.95);
-        box-shadow: 0 0 18px rgba(244, 63, 94, 0.35);
+        border-color: rgba(244, 63, 94, 0.95) !important;
+        box-shadow: 0 0 24px rgba(244, 63, 94, 0.4), inset 0 0 16px rgba(244, 63, 94, 0.2) !important;
+        animation: pulseWarning 1.8s infinite;
+    }
+
+    @keyframes pulseWarning {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.6; }
     }
 
     .canvas-container {
         position: absolute !important;
         z-index: 15 !important;
-        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Custom Scrollbar for Studio Drawers */
+    .studio-scroll::-webkit-scrollbar {
+        width: 5px;
+        height: 5px;
+    }
+    .studio-scroll::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    .studio-scroll::-webkit-scrollbar-thumb {
+        background: rgba(148, 163, 184, 0.25);
+        border-radius: 9999px;
+    }
+    .studio-scroll::-webkit-scrollbar-thumb:hover {
+        background: rgba(139, 92, 246, 0.5);
+    }
+
+    /* Shimmer Effect for Primary Buttons */
+    @keyframes shimmer {
+        0% { background-position: -200% 0; }
+        100% { background-position: 200% 0; }
+    }
+    .btn-shimmer {
+        background-size: 200% auto;
+        animation: shimmer 4s linear infinite;
     }
 </style>
 @endpush
@@ -48,82 +82,101 @@
     }
 </script>
 
-<div class="h-[calc(100vh-65px)] bg-slate-950 flex flex-col overflow-hidden text-slate-100" x-data="editorApp()">
-    
+<div class="h-[calc(100dvh-64px)] bg-slate-100 dark:bg-slate-950 flex flex-col overflow-hidden text-slate-800 dark:text-slate-100 transition-colors duration-200 select-none"
+     x-data="editorApp()"
+     x-init="init()"
+     @resize.window.debounce.100ms="calcResponsiveScale()">
+
     <!-- ======================================================== -->
-    <!-- 1. TOP TOOLBAR -->
+    <!-- 1. TOP STUDIO TOOLBAR (Desktop & Mobile Responsive) -->
     <!-- ======================================================== -->
-    <header class="h-14 bg-slate-900 border-b border-slate-800 px-4 flex items-center justify-between shrink-0 z-30">
+    <header class="h-14 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800/80 px-3 sm:px-4 flex items-center justify-between shrink-0 z-30 transition-colors">
+        
         <!-- Left: Back & Project Title -->
-        <div class="flex items-center gap-3">
-            <a href="{{ route('products.index') }}" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition" title="Back to Catalog">
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+        <div class="flex items-center gap-2 sm:gap-3">
+            <a href="{{ route('products.index') }}" class="p-2 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Back to Catalog">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
             </a>
             
-            <div class="h-5 w-px bg-slate-800"></div>
+            <div class="h-5 w-px bg-slate-200 dark:bg-slate-800 hidden sm:block"></div>
 
-            <div class="flex items-center gap-2">
-                <input type="text" x-model="designTitle" class="bg-transparent border border-transparent hover:border-slate-700 focus:border-violet-500 rounded-lg px-2 py-1 text-sm font-bold text-white focus:outline-none transition w-48 sm:w-64" placeholder="Untitled Campus Design">
-                <span class="hidden sm:inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-violet-500/20 text-violet-300 border border-violet-500/30">
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <input type="text" x-model="designTitle" class="bg-transparent border border-transparent hover:border-slate-300 dark:hover:border-slate-700 focus:border-violet-500 rounded-lg px-2 py-1 text-xs sm:text-sm font-bold text-slate-900 dark:text-white focus:outline-none transition w-32 sm:w-56 md:w-64 truncate" placeholder="Untitled Campus Design">
+                <span class="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-500/10 dark:bg-violet-500/20 text-violet-700 dark:text-violet-300 border border-violet-500/30">
+                    <span class="w-1.5 h-1.5 rounded-full bg-violet-500 animate-pulse"></span>
                     2D Print Studio
                 </span>
             </div>
         </div>
 
-        <!-- Center: Undo / Redo / History Controls -->
-        <div class="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
-            <button type="button" @click="undo()" :disabled="!canUndo" title="Undo (Ctrl+Z)" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 disabled:opacity-30 disabled:pointer-events-none transition">
+        <!-- Center: Undo / Redo / Reset Canvas Controls -->
+        <div class="flex items-center gap-0.5 sm:gap-1 bg-slate-100 dark:bg-slate-950 p-1 rounded-xl border border-slate-200 dark:border-slate-800 shadow-inner">
+            <button type="button" @click="undo()" :disabled="!canUndo" title="Undo (Ctrl+Z)" class="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white dark:hover:bg-slate-800 disabled:opacity-30 disabled:pointer-events-none transition">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
             </button>
-            <button type="button" @click="redo()" :disabled="!canRedo" title="Redo (Ctrl+Y)" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 disabled:opacity-30 disabled:pointer-events-none transition">
+            <button type="button" @click="redo()" :disabled="!canRedo" title="Redo (Ctrl+Y)" class="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white dark:hover:bg-slate-800 disabled:opacity-30 disabled:pointer-events-none transition">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 10h-10a8 8 0 00-8 8v2M21 10l-6 6m6-6l-6-6"/></svg>
             </button>
-            <div class="h-4 w-px bg-slate-800 my-auto"></div>
-            <button type="button" @click="resetDesign()" title="Clear Canvas" class="px-2 py-1 text-xs text-slate-400 hover:text-rose-400 transition">
+            <div class="h-4 w-px bg-slate-200 dark:bg-slate-800 my-auto hidden sm:block"></div>
+            <button type="button" @click="resetDesign()" title="Clear Canvas" class="hidden sm:inline-block px-2 py-1 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-rose-500 dark:hover:text-rose-400 transition">
                 Reset
             </button>
         </div>
 
-        <!-- Right: Actions (Save, 3D Preview, Cost Checker, Export) -->
-        <div class="flex items-center gap-2">
-            <!-- Cost Checker Trigger -->
-            <button type="button" @click="openCostModal()" class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 transition">
-                <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+        <!-- Right: Actions (Theme Toggle, 3D Preview, Save, Export, Order Now) -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+            
+            <!-- Quick Dark/Light Theme Toggle -->
+            <button type="button" onclick="window.toggleTheme()" title="Toggle Dark/Light Mode" class="p-2 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition border border-slate-200 dark:border-slate-800">
+                <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+                <svg class="w-4 h-4 block dark:hidden text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                </svg>
+            </button>
+
+            <!-- Cost Checker Trigger (Desktop) -->
+            <button type="button" @click="openCostModal()" class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition">
+                <svg class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
                 <span>Print Cost</span>
             </button>
 
             <!-- 3D Preview Trigger -->
-            <button type="button" @click="open3DPreview()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-600/20 hover:bg-cyan-600 border border-cyan-500/30 text-xs font-bold text-cyan-300 hover:text-white transition">
+            <button type="button" @click="open3DPreview()" class="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 dark:bg-cyan-500/20 dark:hover:bg-cyan-600 border border-cyan-500/30 text-xs font-bold text-cyan-700 dark:text-cyan-300 dark:hover:text-white transition">
                 <span class="px-1 py-0.2 rounded text-[9px] bg-cyan-500 text-slate-950 font-black">3D</span>
-                <span>Preview</span>
+                <span class="hidden sm:inline">Preview</span>
             </button>
 
             <!-- Save Design -->
-            <button type="button" @click="saveDesign()" :disabled="saving" class="flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white border border-slate-700 transition">
+            <button type="button" @click="saveDesign()" :disabled="saving" class="hidden sm:flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold text-slate-800 dark:text-white border border-slate-200 dark:border-slate-700 transition shadow-sm">
                 <span x-show="!saving">💾 Save</span>
-                <span x-show="saving">Saving...</span>
+                <span x-show="saving" class="flex items-center gap-1">
+                    <span class="w-3 h-3 border-2 border-violet-500 border-t-transparent rounded-full animate-spin"></span>
+                    <span>Saving...</span>
+                </span>
             </button>
 
             <!-- Export Dropdown -->
             <div class="relative" x-data="{ exportOpen: false }">
-                <button type="button" @click="exportOpen = !exportOpen" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-xs font-bold text-white shadow-md shadow-violet-600/30 transition">
+                <button type="button" @click="exportOpen = !exportOpen" class="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-xs font-bold text-white shadow-md shadow-violet-600/25 transition">
                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                    <span>Export / Download</span>
-                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    <span class="hidden sm:inline">Export</span>
+                    <svg class="w-3 h-3 transition-transform" :class="exportOpen ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                 </button>
 
-                <div x-show="exportOpen" @click.outside="exportOpen = false" x-transition class="absolute right-0 mt-2 w-72 rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl py-2.5 z-50 text-xs divide-y divide-slate-800/70">
+                <div x-show="exportOpen" @click.outside="exportOpen = false" x-transition class="absolute right-0 mt-2 w-72 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl py-2.5 z-50 text-xs divide-y divide-slate-100 dark:divide-slate-800/80">
                     <div class="px-2 pb-2">
                         <!-- Primary Combined Mockup (Front + Back) -->
-                        <button type="button" @click="exportCombinedMockup(); exportOpen = false" class="w-full text-left p-2.5 rounded-xl bg-gradient-to-r from-violet-600/25 to-indigo-600/25 hover:from-violet-600/35 hover:to-indigo-600/35 border border-violet-500/40 text-white flex items-center justify-between group transition">
+                        <button type="button" @click="exportCombinedMockup(); exportOpen = false" class="w-full text-left p-2.5 rounded-xl bg-gradient-to-r from-violet-500/10 to-indigo-500/10 dark:from-violet-600/25 dark:to-indigo-600/25 hover:from-violet-500/20 hover:to-indigo-500/20 dark:hover:from-violet-600/35 dark:hover:to-indigo-600/35 border border-violet-500/30 dark:border-violet-500/40 text-slate-900 dark:text-white flex items-center justify-between group transition">
                             <div class="flex items-center gap-2.5">
                                 <div class="w-8 h-8 rounded-lg bg-violet-600 flex items-center justify-center text-white font-extrabold text-[11px] shadow-sm">2-in-1</div>
                                 <div>
-                                    <div class="font-bold text-violet-200 group-hover:text-white flex items-center gap-1.5">
+                                    <div class="font-bold text-violet-700 dark:text-violet-200 group-hover:text-violet-800 dark:group-hover:text-white flex items-center gap-1.5">
                                         Front & Back Merged Mockup
-                                        <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-violet-500/40 text-violet-200 font-extrabold uppercase">Top</span>
+                                        <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-violet-600 text-white font-extrabold uppercase">Top</span>
                                     </div>
-                                    <div class="text-[10px] text-slate-400">1 single image with both views</div>
+                                    <div class="text-[10px] text-slate-500 dark:text-slate-400">1 single image with both views</div>
                                 </div>
                             </div>
                         </button>
@@ -131,714 +184,533 @@
 
                     <div class="px-2 py-1.5 space-y-1">
                         <!-- Individual Front Mockup -->
-                        <button type="button" @click="exportMockupPNG('front'); exportOpen = false" class="w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white flex items-center justify-between transition">
-                            <span class="flex items-center gap-2">
-                                <span class="w-2 h-2 rounded-full bg-violet-400"></span>
+                        <button type="button" @click="exportMockupPNG('front'); exportOpen = false" class="w-full text-left px-3 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white flex items-center justify-between transition">
+                            <span class="flex items-center gap-2 font-medium">
+                                <span class="w-2 h-2 rounded-full bg-violet-500"></span>
                                 Front View Mockup
                             </span>
-                            <span class="text-[10px] text-slate-400">PNG</span>
+                            <span class="text-[10px] text-slate-400 font-mono">PNG</span>
                         </button>
 
                         <!-- Individual Back Mockup -->
-                        <button type="button" @click="exportMockupPNG('back'); exportOpen = false" class="w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white flex items-center justify-between transition">
-                            <span class="flex items-center gap-2">
-                                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        <button type="button" @click="exportMockupPNG('back'); exportOpen = false" class="w-full text-left px-3 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white flex items-center justify-between transition">
+                            <span class="flex items-center gap-2 font-medium">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                                 Back View Mockup
                             </span>
-                            <span class="text-[10px] text-slate-400">PNG</span>
+                            <span class="text-[10px] text-slate-400 font-mono">PNG</span>
                         </button>
 
                         <!-- Download Both Views -->
-                        <button type="button" @click="exportBothSeparateMockups(); exportOpen = false" class="w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white flex items-center justify-between transition">
-                            <span class="flex items-center gap-2">
-                                <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2" /></svg>
+                        <button type="button" @click="exportBothSeparateMockups(); exportOpen = false" class="w-full text-left px-3 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white flex items-center justify-between transition">
+                            <span class="flex items-center gap-2 font-medium">
+                                <svg class="w-3.5 h-3.5 text-cyan-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2" /></svg>
                                 Download Both Views (2 Files)
                             </span>
-                            <span class="text-[10px] text-cyan-400">Separate</span>
+                            <span class="text-[10px] text-cyan-600 dark:text-cyan-400 font-semibold">Separate</span>
                         </button>
                     </div>
 
                     <div class="px-2 pt-1.5 space-y-1">
                         <!-- Print File -->
-                        <button type="button" @click="exportPrintPNG(); exportOpen = false" class="w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white flex items-center justify-between transition">
-                            <span>Print-Ready Transparent Artwork</span>
-                            <span class="text-[10px] text-emerald-400 font-semibold">300 DPI</span>
+                        <button type="button" @click="exportPrintPNG(); exportOpen = false" class="w-full text-left px-3 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white flex items-center justify-between transition">
+                            <span class="font-medium">Print-Ready Transparent Artwork</span>
+                            <span class="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">300 DPI</span>
                         </button>
 
                         <!-- JSON Project -->
-                        <button type="button" @click="exportJSON(); exportOpen = false" class="w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white flex items-center justify-between transition">
-                            <span>Editable Project JSON</span>
-                            <span class="text-[10px] text-violet-400 font-semibold">.json</span>
+                        <button type="button" @click="exportJSON(); exportOpen = false" class="w-full text-left px-3 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white flex items-center justify-between transition">
+                            <span class="font-medium">Editable Project JSON</span>
+                            <span class="text-[10px] text-violet-600 dark:text-violet-400 font-bold font-mono">.json</span>
                         </button>
                     </div>
                 </div>
             </div>
 
             <!-- Direct Order Now Button -->
-            <button type="button" @click="proceedToOrder()" :disabled="ordering || saving" class="flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 hover:from-emerald-500 hover:to-cyan-500 text-xs font-black text-white shadow-lg shadow-emerald-600/30 transition transform hover:-translate-y-0.5">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" /></svg>
-                <span x-show="!ordering">Order Now</span>
+            <button type="button" @click="proceedToOrder()" :disabled="ordering || saving" class="flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:from-emerald-600 hover:to-cyan-600 text-xs font-black text-white shadow-md shadow-emerald-500/25 transition transform hover:-translate-y-0.5 active:translate-y-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" /></svg>
+                <span x-show="!ordering" class="hidden sm:inline">Order Now</span>
+                <span x-show="!ordering" class="sm:hidden">Order</span>
                 <span x-show="ordering">Preparing...</span>
             </button>
         </div>
     </header>
 
     <!-- ======================================================== -->
-    <!-- 2. MAIN 3-PANEL STUDIO BODY -->
+    <!-- 2. STUDIO SUB-BAR (Garments, Sides, Colors & Specs) -->
     <!-- ======================================================== -->
-    <div class="flex-1 flex overflow-hidden">
+    <div class="h-12 border-b border-slate-200 dark:border-slate-800/80 px-3 sm:px-4 flex items-center justify-between shrink-0 bg-white/70 dark:bg-slate-900/60 backdrop-blur-md z-20 gap-2 sm:gap-3 overflow-x-auto no-scrollbar transition-colors">
         
-        <!-- LEFT: TOOLBAR & ASSET DRAWER -->
-        <div class="w-80 bg-slate-900 border-r border-slate-800 flex flex-col shrink-0">
+        <!-- Left group: Garment Silhouette & Front/Back Switcher -->
+        <div class="flex items-center gap-2 shrink-0">
+            <!-- Garment Silhouette Selector -->
+            <div class="flex items-center gap-1.5">
+                <span class="text-xs text-slate-500 dark:text-slate-400 font-semibold hidden lg:inline">Garment:</span>
+                <select x-model="garmentType" @change="switchGarmentType(garmentType)" class="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:border-violet-500 cursor-pointer transition">
+                    <option value="jersey">🎽 Apex Pro Esports Jersey</option>
+                    <option value="bag">👜 Campus Minimalist Tote (Bag)</option>
+                    <option value="tshirt">👕 Quantum Boxy Heavy Cotton Tee</option>
+                    <option value="hoodie">🧥 AeroDrop Heavyweight Hoodie</option>
+                    <option value="cap">🧢 Heritage 6-Panel Snapback Cap</option>
+                </select>
+            </div>
+
+            <!-- Front / Back Switcher -->
+            <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-950 p-1 rounded-xl border border-slate-200 dark:border-slate-800 shadow-inner">
+                <button type="button" @click="switchView('front')" :class="activeView === 'front' ? 'bg-violet-600 text-white font-bold shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'" class="px-2.5 sm:px-3 py-1 rounded-lg text-xs transition">
+                    Front
+                </button>
+                <button type="button" @click="switchView('back')" :class="activeView === 'back' ? 'bg-violet-600 text-white font-bold shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'" class="px-2.5 sm:px-3 py-1 rounded-lg text-xs transition">
+                    Back
+                </button>
+            </div>
+        </div>
+
+        <!-- Center group: Fabric Color Swatches & Custom Color Picker -->
+        <div class="flex items-center gap-2 shrink-0">
+            <span class="text-xs text-slate-500 dark:text-slate-400 font-semibold hidden md:inline">Fabric Color:</span>
+            <div class="flex items-center gap-1 sm:gap-1.5">
+                <template x-for="c in colorOptions" :key="c.hex">
+                    <button type="button" @click="setProductColor(c.hex)" :class="productColor.toLowerCase() === c.hex.toLowerCase() ? 'scale-110 ring-2 ring-violet-500 shadow-md' : 'opacity-80 hover:opacity-100 hover:scale-105'" class="w-6 h-6 rounded-full border border-slate-300 dark:border-slate-700 transition" :style="'background-color:' + c.hex" :title="c.name"></button>
+                </template>
+
+                <!-- Custom Color Picker Tool -->
+                <div class="relative flex items-center group ml-1" title="Pick Any Custom Fabric Color">
+                    <label class="w-6 h-6 rounded-full border-2 border-slate-400 dark:border-slate-500 cursor-pointer overflow-hidden flex items-center justify-center p-0 shadow-sm transition hover:scale-110 hover:border-violet-500 ring-1 ring-slate-200 dark:ring-slate-800" :style="'background-color:' + productColor">
+                        <input type="color" :value="productColor" @input="setProductColor($event.target.value)" class="opacity-0 w-0 h-0 absolute cursor-pointer">
+                        <svg class="w-3.5 h-3.5 text-white drop-shadow mix-blend-difference pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4 4 4 0 014-4c1.1 0 2.1.4 2.8 1.2l6.4-6.4a2 2 0 112.8 2.8l-6.4 6.4c.8.7 1.2 1.7 1.2 2.8a4 4 0 01-4 4z"/>
+                        </svg>
+                    </label>
+                    <span class="ml-1.5 text-[10px] font-mono font-bold text-violet-700 dark:text-cyan-400 uppercase tracking-wider hidden xl:inline" x-text="productColor"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right group: Fabric Grade & Sizing -->
+        <div class="flex items-center gap-2 shrink-0">
+            <!-- Fabric Grade Selector -->
+            <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-950 px-2.5 py-1 rounded-xl border border-slate-200 dark:border-slate-800">
+                <span class="text-[11px] text-slate-500 dark:text-slate-400 font-semibold hidden xl:inline">Fabric:</span>
+                <select x-model="selectedFabricId" @change="onFabricSelect()" class="bg-transparent text-xs font-bold text-violet-700 dark:text-cyan-300 focus:outline-none cursor-pointer">
+                    <template x-for="f in currentGarmentFabrics" :key="f.id">
+                        <option :value="f.id" x-text="f.name + (f.additional_cost > 0 ? ' (+৳' + Math.round(f.additional_cost) + ')' : '')" class="bg-white dark:bg-slate-900 text-slate-900 dark:text-white"></option>
+                    </template>
+                </select>
+            </div>
+
+            <!-- Jersey Sublimation Pattern / Style (When Jersey is selected) -->
+            <div x-show="garmentType === 'jersey'" class="flex items-center gap-2 shrink-0 bg-violet-500/10 dark:bg-violet-950/40 px-2.5 py-1 rounded-xl border border-violet-500/30">
+                <span class="text-[11px] font-bold text-violet-700 dark:text-violet-300">Style:</span>
+                <select x-model="jerseyPattern" class="bg-white dark:bg-slate-950 px-2 py-0.5 rounded-lg border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-900 dark:text-white focus:outline-none cursor-pointer">
+                    <option value="solid">Solid Minimal</option>
+                    <option value="cyber_stripes">⚡ Speed Racing Stripes</option>
+                    <option value="hex_mesh">🔷 Tech Hex Grid</option>
+                    <option value="varsity_split">🌓 Split Two-Tone</option>
+                    <option value="chevron_rise">🔺 Chevron Rise</option>
+                </select>
+                <!-- Accent Color for Pattern -->
+                <div class="flex items-center gap-1" title="Kit Accent Color">
+                    <template x-for="ac in jerseyAccentColors" :key="ac">
+                        <button type="button" @click="jerseyAccentColor = ac" :class="jerseyAccentColor === ac ? 'scale-125 ring-2 ring-violet-500 dark:ring-white shadow' : 'opacity-70 hover:opacity-100'" class="w-3.5 h-3.5 rounded-full border border-slate-300 dark:border-slate-700 transition" :style="'background-color:' + ac"></button>
+                    </template>
+                </div>
+            </div>
+
+            <!-- Garment Size Selector -->
+            <div class="hidden sm:flex items-center gap-1.5 shrink-0">
+                <span class="text-xs text-slate-500 dark:text-slate-400 font-semibold hidden lg:inline">Size:</span>
+                <select x-model="garmentSize" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white font-semibold focus:outline-none focus:border-violet-500">
+                    <option value="XS">XS (Chest 36")</option>
+                    <option value="S">S (Chest 38")</option>
+                    <option value="M">M (Chest 40")</option>
+                    <option value="L">L (Chest 42")</option>
+                    <option value="XL">XL (Chest 44")</option>
+                    <option value="XXL">XXL (Chest 46")</option>
+                </select>
+            </div>
+
+            <!-- Desktop Drawer Toggle Buttons -->
+            <div class="hidden lg:flex items-center gap-1 border-l border-slate-200 dark:border-slate-800 pl-2">
+                <button type="button" @click="desktopLeftOpen = !desktopLeftOpen; $nextTick(() => calcResponsiveScale())" :title="desktopLeftOpen ? 'Collapse Tools Panel' : 'Expand Tools Panel'" class="p-1 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800 transition" :class="!desktopLeftOpen ? 'text-violet-600 bg-violet-500/10' : ''">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h8m-8 6h16"/></svg>
+                </button>
+                <button type="button" @click="desktopRightOpen = !desktopRightOpen; $nextTick(() => calcResponsiveScale())" :title="desktopRightOpen ? 'Collapse Properties Panel' : 'Expand Properties Panel'" class="p-1 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800 transition" :class="!desktopRightOpen ? 'text-violet-600 bg-violet-500/10' : ''">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- 3. MAIN STUDIO BODY (3-Panel Desktop / Fluid Mobile) -->
+    <!-- ======================================================== -->
+    <div class="flex-1 flex overflow-hidden relative">
+        
+        <!-- ======================================================== -->
+        <!-- LEFT: TOOLBAR & ASSET DRAWER (Desktop) -->
+        <!-- ======================================================== -->
+        <div x-show="desktopLeftOpen" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="-translate-x-full opacity-0" x-transition:enter-end="translate-x-0 opacity-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="translate-x-0 opacity-100" x-transition:leave-end="-translate-x-full opacity-0" class="hidden lg:flex w-80 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-r border-slate-200 dark:border-slate-800 flex-col shrink-0 z-20 transition-colors shadow-lg">
+            
             <!-- Sidebar Tab Navigation -->
-            <div class="grid grid-cols-5 p-1.5 bg-slate-950 border-b border-slate-800 text-[11px] font-semibold text-slate-400">
-                <button type="button" @click="activeSidebarTab = 'upload'" :class="activeSidebarTab === 'upload' ? 'bg-violet-600 text-white rounded-lg shadow' : 'hover:text-white'" class="py-2 flex flex-col items-center gap-1 transition">
+            <div class="grid grid-cols-5 p-1.5 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                <button type="button" @click="activeSidebarTab = 'upload'" :class="activeSidebarTab === 'upload' ? 'bg-violet-600 text-white rounded-lg shadow-sm' : 'hover:text-slate-900 dark:hover:text-white'" class="py-2 flex flex-col items-center gap-1 transition">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                     <span>Upload</span>
                 </button>
-                <button type="button" @click="activeSidebarTab = 'text'" :class="activeSidebarTab === 'text' ? 'bg-violet-600 text-white rounded-lg shadow' : 'hover:text-white'" class="py-2 flex flex-col items-center gap-1 transition">
+                <button type="button" @click="activeSidebarTab = 'text'" :class="activeSidebarTab === 'text' ? 'bg-violet-600 text-white rounded-lg shadow-sm' : 'hover:text-slate-900 dark:hover:text-white'" class="py-2 flex flex-col items-center gap-1 transition">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h8m-8 6h16"/></svg>
                     <span>Text</span>
                 </button>
-                <button type="button" @click="activeSidebarTab = 'shapes'" :class="activeSidebarTab === 'shapes' ? 'bg-violet-600 text-white rounded-lg shadow' : 'hover:text-white'" class="py-2 flex flex-col items-center gap-1 transition">
+                <button type="button" @click="activeSidebarTab = 'shapes'" :class="activeSidebarTab === 'shapes' ? 'bg-violet-600 text-white rounded-lg shadow-sm' : 'hover:text-slate-900 dark:hover:text-white'" class="py-2 flex flex-col items-center gap-1 transition">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z"/></svg>
                     <span>Shapes</span>
                 </button>
-                <button type="button" @click="activeSidebarTab = 'templates'" :class="activeSidebarTab === 'templates' ? 'bg-violet-600 text-white rounded-lg shadow' : 'hover:text-white'" class="py-2 flex flex-col items-center gap-1 transition">
+                <button type="button" @click="activeSidebarTab = 'templates'" :class="activeSidebarTab === 'templates' ? 'bg-violet-600 text-white rounded-lg shadow-sm' : 'hover:text-slate-900 dark:hover:text-white'" class="py-2 flex flex-col items-center gap-1 transition">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
                     <span>Themes</span>
                 </button>
-                <button type="button" @click="activeSidebarTab = 'layers'" :class="activeSidebarTab === 'layers' ? 'bg-violet-600 text-white rounded-lg shadow' : 'hover:text-white'" class="py-2 flex flex-col items-center gap-1 transition">
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2"/></svg>
+                <button type="button" @click="activeSidebarTab = 'layers'" :class="activeSidebarTab === 'layers' ? 'bg-violet-600 text-white rounded-lg shadow-sm' : 'hover:text-slate-900 dark:hover:text-white'" class="py-2 flex flex-col items-center gap-1 transition">
+                    <div class="relative">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2"/></svg>
+                        <span x-show="layersList.length > 0" class="absolute -top-1 -right-2 px-1 rounded-full bg-violet-600 text-white text-[9px] font-black" x-text="layersList.length"></span>
+                    </div>
                     <span>Layers</span>
                 </button>
             </div>
 
-            <!-- Tab Content Body -->
-            <div class="flex-1 overflow-y-auto p-4 space-y-4">
-                
-                <!-- TAB 1: UPLOAD IMAGE -->
-                <div x-show="activeSidebarTab === 'upload'" class="space-y-4">
-                    <div>
-                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Upload Custom Image</h3>
-                        
-                        <!-- Drag & Drop Zone -->
-                        <div @dragover.prevent="dragOver = true" @dragleave.prevent="dragOver = false" @drop.prevent="handleDrop($event)"
-                            :class="dragOver ? 'border-violet-400 bg-violet-950/30' : 'border-slate-700 bg-slate-950/60 hover:border-slate-600'"
-                            class="border-2 border-dashed rounded-2xl p-6 text-center cursor-pointer transition flex flex-col items-center justify-center gap-2 group">
-                            
-                            <input type="file" id="file-uploader" accept="image/png,image/jpeg,image/jpg,image/webp,image/svg+xml" @change="handleFileSelect($event)" class="hidden">
-                            
-                            <label for="file-uploader" class="cursor-pointer flex flex-col items-center gap-2">
-                                <div class="w-12 h-12 rounded-full bg-violet-500/10 group-hover:bg-violet-500/20 text-violet-400 flex items-center justify-center transition">
-                                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
-                                </div>
-                                <span class="text-xs font-bold text-white group-hover:text-violet-300 transition">Click to Browse File</span>
-                                <span class="text-[11px] text-slate-400">or Drag and drop image here</span>
-                                <span class="text-[10px] text-slate-500">PNG, JPG, WEBP, SVG (Max 15MB)</span>
-                            </label>
-                        </div>
-                    </div>
-
-                    <!-- AI Studio Shortcut -->
-                    <div class="p-3.5 rounded-2xl bg-gradient-to-r from-violet-950/50 to-indigo-950/50 border border-violet-500/30 flex items-center justify-between">
-                        <div>
-                            <div class="text-xs font-bold text-white flex items-center gap-1.5">
-                                <span>✨ AI Design Studio</span>
-                            </div>
-                            <div class="text-[10px] text-slate-400">Generate custom campus art</div>
-                        </div>
-                        <a href="{{ route('ai-studio.index') }}" class="px-2.5 py-1 rounded-lg bg-violet-600 hover:bg-violet-500 text-xs font-bold text-white transition">
-                            Open AI
-                        </a>
-                    </div>
-
-                    <!-- Curated Sample Graphics -->
-                    <div>
-                        <div class="text-[11px] font-bold text-slate-400 mb-2">Sample Graphics (1-Click Insert)</div>
-                        <div class="grid grid-cols-3 gap-2">
-                            <template x-for="(sample, key) in sampleGraphics" :key="key">
-                                <button type="button" @click="insertGraphic(sample.svg)" class="p-2 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 hover:border-violet-500/50 flex flex-col items-center gap-1.5 transition group">
-                                    <img :src="sample.svg" :alt="sample.name" class="w-10 h-10 object-contain group-hover:scale-105 transition">
-                                    <span class="text-[9px] text-slate-400 truncate w-full text-center" x-text="sample.name"></span>
-                                </button>
-                            </template>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- TAB 2: TEXT TYPOGRAPHY -->
-                <div x-show="activeSidebarTab === 'text'" class="space-y-4">
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Add Typography</h3>
-                    
-                    <div class="space-y-2">
-                        <button type="button" @click="addText('heading')" class="w-full p-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-left transition flex items-center justify-between group">
-                            <div>
-                                <div class="text-lg font-black text-white group-hover:text-violet-300 font-display">Add Heading</div>
-                                <div class="text-[10px] text-slate-500">Bold statement text (48px)</div>
-                            </div>
-                            <span class="text-xs text-violet-400 font-bold">+</span>
-                        </button>
-
-                        <button type="button" @click="addText('subheading')" class="w-full p-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-left transition flex items-center justify-between group">
-                            <div>
-                                <div class="text-sm font-bold text-slate-200 group-hover:text-violet-300">Add Subheading</div>
-                                <div class="text-[10px] text-slate-500">Department / Event tag (28px)</div>
-                            </div>
-                            <span class="text-xs text-violet-400 font-bold">+</span>
-                        </button>
-
-                        <button type="button" @click="addText('body')" class="w-full p-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-left transition flex items-center justify-between group">
-                            <div>
-                                <div class="text-xs text-slate-300 group-hover:text-violet-300">Add Body Text</div>
-                                <div class="text-[10px] text-slate-500">Motto / Details (20px)</div>
-                            </div>
-                            <span class="text-xs text-violet-400 font-bold">+</span>
-                        </button>
-                    </div>
-
-                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-400">
-                        💡 <em>Tip: Double-click any text on the T-shirt to edit directly on canvas, or adjust formatting in the right properties panel.</em>
-                    </div>
-                </div>
-
-                <!-- TAB 3: SHAPES -->
-                <div x-show="activeSidebarTab === 'shapes'" class="space-y-4">
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Insert Shapes & Badges</h3>
-                    <div class="grid grid-cols-2 gap-2">
-                        <button type="button" @click="addShape('rect')" class="p-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 flex flex-col items-center gap-2 transition group">
-                            <div class="w-10 h-7 rounded bg-violet-600 group-hover:scale-105 transition"></div>
-                            <span class="text-xs font-semibold text-slate-300">Rectangle</span>
-                        </button>
-
-                        <button type="button" @click="addShape('circle')" class="p-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 flex flex-col items-center gap-2 transition group">
-                            <div class="w-8 h-8 rounded-full bg-cyan-500 group-hover:scale-105 transition"></div>
-                            <span class="text-xs font-semibold text-slate-300">Circle</span>
-                        </button>
-
-                        <button type="button" @click="addShape('triangle')" class="p-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 flex flex-col items-center gap-2 transition group">
-                            <div class="w-0 h-0 border-l-[16px] border-l-transparent border-r-[16px] border-r-transparent border-b-[28px] border-b-amber-500 group-hover:scale-105 transition"></div>
-                            <span class="text-xs font-semibold text-slate-300">Triangle</span>
-                        </button>
-
-                        <button type="button" @click="addShape('star')" class="p-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 flex flex-col items-center gap-2 transition group">
-                            <svg class="w-8 h-8 text-yellow-400 group-hover:scale-105 transition" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                            <span class="text-xs font-semibold text-slate-300">Star Badge</span>
-                        </button>
-
-                        <button type="button" @click="addShape('line')" class="p-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 flex flex-col items-center gap-2 transition group col-span-2">
-                            <div class="w-24 h-1.5 bg-slate-300 rounded group-hover:scale-105 transition"></div>
-                            <span class="text-xs font-semibold text-slate-300">Divider Line</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- TAB 4: TEMPLATES -->
-                <div x-show="activeSidebarTab === 'templates'" class="space-y-3">
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Ready Campus Themes</h3>
-                    
-                    <div class="space-y-2">
-                        <template x-for="(theme, key) in readyThemes" :key="key">
-                            <button type="button" @click="applyTemplate(key)" class="w-full p-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 hover:border-violet-500/50 text-left transition flex items-center gap-3 group">
-                                <div class="w-10 h-10 rounded-lg p-1 bg-slate-900 border border-slate-800 shrink-0 flex items-center justify-center">
-                                    <img :src="theme.graphicSvg" :alt="theme.name" class="w-full h-full object-contain">
-                                </div>
-                                <div class="flex-1 truncate">
-                                    <div class="text-xs font-bold text-white group-hover:text-violet-300 transition" x-text="theme.name"></div>
-                                    <div class="text-[10px] text-slate-400 truncate" x-text="theme.subtitle"></div>
-                                </div>
-                                <span class="w-3.5 h-3.5 rounded-full border border-slate-600" :style="'background-color:' + theme.color"></span>
-                            </button>
-                        </template>
-                    </div>
-                </div>
-
-                <!-- TAB 5: LAYERS -->
-                <div x-show="activeSidebarTab === 'layers'" class="space-y-3">
-                    <div class="flex items-center justify-between">
-                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Canvas Layers</h3>
-                        <span class="text-[11px] text-slate-500" x-text="layersList.length + ' objects'"></span>
-                    </div>
-
-                    <div class="space-y-1.5">
-                        <template x-if="layersList.length === 0">
-                            <div class="p-6 text-center text-xs text-slate-500">
-                                No objects on canvas.<br>Add an image, text, or shape.
-                            </div>
-                        </template>
-
-                        <template x-for="(layer, rIdx) in layersList" :key="rIdx">
-                            <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-2 text-xs">
-                                <div class="flex items-center gap-2 truncate cursor-pointer flex-1" @click="selectLayer(rIdx)">
-                                    <span class="text-slate-500 text-[10px] font-mono" x-text="'#' + (layersList.length - rIdx)"></span>
-                                    <span class="font-semibold text-slate-200 truncate" x-text="layer.name"></span>
-                                </div>
-
-                                <div class="flex items-center gap-1">
-                                    <!-- Visibility Toggle -->
-                                    <button type="button" @click="toggleLayerVisibility(rIdx)" :class="layer.visible ? 'text-slate-400 hover:text-white' : 'text-slate-600 hover:text-slate-400'" class="p-1 rounded hover:bg-slate-800 transition">
-                                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                                    </button>
-                                    <!-- Lock Toggle -->
-                                    <button type="button" @click="toggleLayerLock(rIdx)" :class="layer.locked ? 'text-amber-400' : 'text-slate-400 hover:text-white'" class="p-1 rounded hover:bg-slate-800 transition">
-                                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                                    </button>
-                                    <!-- Delete Layer -->
-                                    <button type="button" @click="deleteLayer(rIdx)" class="p-1 rounded text-slate-500 hover:text-rose-400 hover:bg-rose-950/40 transition">
-                                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                                    </button>
-                                </div>
-                            </div>
-                        </template>
-                    </div>
-                </div>
-
+            <!-- Tab Content Body (Desktop) -->
+            <div class="flex-1 overflow-y-auto studio-scroll p-4 space-y-4">
+                @include('editor.partials.tab-content')
             </div>
         </div>
 
-        <!-- CENTER: WORKSPACE & T-SHIRT MOCKUP -->
-        <div class="flex-1 bg-slate-950 flex flex-col relative overflow-hidden bg-grid-pattern">
+        <!-- ======================================================== -->
+        <!-- CENTER: WORKSPACE & RESPONSIVE T-SHIRT MOCKUP STAGE -->
+        <!-- ======================================================== -->
+        <div class="flex-1 bg-slate-100 dark:bg-slate-950 flex flex-col relative overflow-hidden bg-[radial-gradient(rgba(100,116,139,0.18)_1.2px,transparent_1.2px)] dark:bg-[radial-gradient(rgba(148,163,184,0.1)_1.2px,transparent_1.2px)] [background-size:24px_24px] transition-colors"
+             id="stage-viewport">
             
-            <!-- Viewport Top Bar: Garment Silhouette, Front / Back Switcher & Fabric Color/Size -->
-            <div class="h-12 border-b border-slate-800/80 px-4 sm:px-6 flex items-center justify-between shrink-0 bg-slate-900/60 backdrop-blur-md z-20 gap-2 overflow-x-auto">
-                
-                <!-- Garment Silhouette Selector -->
-                <div class="flex items-center gap-1.5 shrink-0">
-                    <span class="text-xs text-slate-400 font-semibold hidden md:inline">Garment:</span>
-                    <select x-model="garmentType" @change="switchGarmentType(garmentType)" class="px-2.5 py-1 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-white focus:outline-none focus:border-violet-500 cursor-pointer">
-                        <option value="jersey">🎽 Apex Pro Esports Jersey</option>
-                        <option value="bag">👜 Campus Minimalist Tote (Bag)</option>
-                        <option value="tshirt">👕 Quantum Boxy Heavy Cotton Tee</option>
-                        <option value="hoodie">🧥 AeroDrop Heavyweight Hoodie</option>
-                        <option value="cap">🧢 Heritage 6-Panel Snapback Cap</option>
-                    </select>
-                </div>
-
-                <!-- Front / Back Switcher -->
-                <div class="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 shrink-0">
-                    <button type="button" @click="switchView('front')" :class="activeView === 'front' ? 'bg-violet-600 text-white font-bold' : 'text-slate-400 hover:text-white'" class="px-2.5 sm:px-3 py-1 rounded-lg text-xs transition">
-                        Front
-                    </button>
-                    <button type="button" @click="switchView('back')" :class="activeView === 'back' ? 'bg-violet-600 text-white font-bold' : 'text-slate-400 hover:text-white'" class="px-2.5 sm:px-3 py-1 rounded-lg text-xs transition">
-                        Back
-                    </button>
-                </div>
-
-                <!-- Product Color Swatches & Custom Color Picker -->
-                <div class="flex items-center gap-2 shrink-0">
-                    <span class="text-xs text-slate-400 hidden lg:inline">Fabric Color:</span>
-                    <div class="flex items-center gap-1.5">
-                        <template x-for="c in colorOptions" :key="c.hex">
-                            <button type="button" @click="setProductColor(c.hex)" :class="productColor.toLowerCase() === c.hex.toLowerCase() ? 'scale-110 ring-2 ring-violet-400 shadow-md' : 'opacity-80 hover:opacity-100'" class="w-6 h-6 rounded-full border border-slate-700 transition" :style="'background-color:' + c.hex" :title="c.name"></button>
-                        </template>
-
-                        <!-- Custom Color Picker Tool -->
-                        <div class="relative flex items-center group ml-1" title="Pick Any Custom Fabric Color">
-                            <label class="w-6 h-6 rounded-full border-2 border-slate-500 cursor-pointer overflow-hidden flex items-center justify-center p-0 shadow-md transition hover:scale-110 hover:border-violet-400 ring-1 ring-slate-800" :style="'background-color:' + productColor">
-                                <input type="color" :value="productColor" @input="setProductColor($event.target.value)" class="opacity-0 w-0 h-0 absolute cursor-pointer">
-                                <svg class="w-3.5 h-3.5 text-white drop-shadow mix-blend-difference pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4 4 4 0 014-4c1.1 0 2.1.4 2.8 1.2l6.4-6.4a2 2 0 112.8 2.8l-6.4 6.4c.8.7 1.2 1.7 1.2 2.8a4 4 0 01-4 4z"/>
-                                </svg>
-                            </label>
-                            <span class="ml-1.5 text-[10px] font-mono text-cyan-400 uppercase tracking-wider hidden xl:inline" x-text="productColor"></span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Fabric Grade Selector (Admin Controlled & Dynamic) -->
-                <div class="flex items-center gap-1.5 shrink-0 bg-slate-950 px-2.5 py-1 rounded-xl border border-slate-800">
-                    <span class="text-[11px] text-slate-400 font-semibold hidden xl:inline">Fabric:</span>
-                    <select x-model="selectedFabricId" @change="onFabricSelect()" class="bg-transparent text-xs font-bold text-cyan-300 focus:outline-none cursor-pointer">
-                        <template x-for="f in currentGarmentFabrics" :key="f.id">
-                            <option :value="f.id" x-text="f.name + (f.additional_cost > 0 ? ' (+৳' + Math.round(f.additional_cost) + ')' : '')" class="bg-slate-900 text-white"></option>
-                        </template>
-                    </select>
-                </div>
-
-                <!-- Jersey Sublimation Pattern / Style (When Jersey is selected) -->
-                <div x-show="garmentType === 'jersey'" class="flex items-center gap-2 shrink-0 bg-violet-950/40 px-2.5 py-1 rounded-xl border border-violet-500/30">
-                    <span class="text-[11px] font-bold text-violet-300">Kit Style:</span>
-                    <select x-model="jerseyPattern" class="bg-slate-950 px-2 py-0.5 rounded-lg border border-slate-700 text-[11px] font-semibold text-white focus:outline-none focus:border-cyan-400 cursor-pointer">
-                        <option value="solid">Solid Minimal</option>
-                        <option value="cyber_stripes">⚡ Speed Racing Stripes</option>
-                        <option value="hex_mesh">🔷 Tech Hex Grid</option>
-                        <option value="varsity_split">🌓 Split Two-Tone</option>
-                        <option value="chevron_rise">🔺 Chevron Rise</option>
-                    </select>
-                    <!-- Accent Color for Pattern -->
-                    <div class="flex items-center gap-1" title="Kit Accent Color">
-                        <template x-for="ac in jerseyAccentColors" :key="ac">
-                            <button type="button" @click="jerseyAccentColor = ac" :class="jerseyAccentColor === ac ? 'scale-125 ring-2 ring-white shadow' : 'opacity-70 hover:opacity-100'" class="w-3.5 h-3.5 rounded-full border border-slate-700 transition" :style="'background-color:' + ac"></button>
-                        </template>
-                    </div>
-                </div>
-
-                <!-- Garment Size Selector (Distinct from artwork size) -->
-                <div class="flex items-center gap-1.5 shrink-0">
-                    <span class="text-xs text-slate-400 hidden lg:inline">Garment Size:</span>
-                    <select x-model="garmentSize" class="px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-violet-500">
-                        <option value="XS">XS (Chest 36")</option>
-                        <option value="S">S (Chest 38")</option>
-                        <option value="M">M (Chest 40")</option>
-                        <option value="L">L (Chest 42")</option>
-                        <option value="XL">XL (Chest 44")</option>
-                        <option value="XXL">XXL (Chest 46")</option>
-                    </select>
-                </div>
-            </div>
-
             <!-- Warning Banner: Artwork Outside Print Area -->
-            <div x-show="!isWithinBounds" x-transition class="absolute top-14 left-6 right-6 z-30 p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/40 text-rose-300 text-xs flex items-center justify-between shadow-xl">
+            <div x-show="!isWithinBounds" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="-translate-y-4 opacity-0" x-transition:enter-end="translate-y-0 opacity-100" x-transition:leave="transition ease-in duration-150" class="absolute top-3 left-4 right-4 z-30 p-2.5 rounded-2xl bg-rose-500/15 dark:bg-rose-500/20 border border-rose-500/50 backdrop-blur-md text-rose-700 dark:text-rose-200 text-xs flex items-center justify-between shadow-xl">
                 <div class="flex items-center gap-2">
-                    <svg class="w-4 h-4 text-rose-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-                    <span><strong>Warning:</strong> Artwork elements extend outside the printable area! They will be clipped during production.</span>
+                    <svg class="w-4 h-4 text-rose-500 shrink-0 animate-bounce" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                    <span class="text-[11px] sm:text-xs"><strong>Caution:</strong> Elements extend outside the printable area and will be trimmed.</span>
                 </div>
-                <button type="button" @click="fitArtworkWithinBounds()" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold transition">
+                <button type="button" @click="fitArtworkWithinBounds()" class="px-2.5 py-1 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold shadow transition shrink-0 ml-2">
                     Auto-Fit Inside
                 </button>
             </div>
 
-            <!-- Center Mockup Stage -->
-            <div class="flex-1 flex items-center justify-center p-6 overflow-auto">
+            <!-- Center Mockup Canvas Stage (Auto-scaled for any mobile / tablet / desktop screen) -->
+            <div class="flex-1 flex items-center justify-center p-2 sm:p-4 md:p-6 overflow-hidden relative">
                 
-                <!-- Mockup Wrapper (Scales with Zoom and Garment Class) -->
-                <div class="mockup-container shadow-2xl" :class="'garment-' + garmentType" :style="'transform: scale(' + zoomLevel + ')'">
+                <!-- Mockup Scaler Wrapper -->
+                <div class="transition-transform duration-200 ease-out origin-center"
+                     :style="`transform: scale(${effectiveScale}); transform-origin: center center;`">
                     
-                    <!-- 1. APEX PRO ESPORTS JERSEY SILHOUETTE -->
-                    <template x-if="garmentType === 'jersey'">
-                        <svg class="w-full h-full drop-shadow-2xl" viewBox="0 0 620 680" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <defs>
-                                <pattern id="jerseyHexPattern" width="24" height="41.569" patternUnits="userSpaceOnUse" patternTransform="scale(0.8)">
-                                    <path d="M12,0 L24,6.928 L24,20.785 L12,27.713 L0,20.785 L0,6.928 Z" fill="none" :stroke="jerseyAccentColor" stroke-width="1.2" opacity="0.35"/>
-                                    <path d="M0,41.569 L12,34.641 L24,41.569" fill="none" :stroke="jerseyAccentColor" stroke-width="1.2" opacity="0.35"/>
-                                </pattern>
-                                <linearGradient id="jerseyShade" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.08" />
-                                    <stop offset="60%" stop-color="#000000" stop-opacity="0" />
-                                    <stop offset="100%" stop-color="#000000" stop-opacity="0.28" />
-                                </linearGradient>
-                                <linearGradient id="speedStripeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                    <stop offset="0%" :stop-color="jerseyAccentColor" stop-opacity="0.9" />
-                                    <stop offset="100%" :stop-color="jerseyAccentColor" stop-opacity="0.1" />
-                                </linearGradient>
-                            </defs>
+                    <div class="mockup-container shadow-2xl rounded-2xl relative" :class="'garment-' + garmentType">
+                        
+                        <!-- 1. APEX PRO ESPORTS JERSEY SILHOUETTE -->
+                        <template x-if="garmentType === 'jersey'">
+                            <svg class="w-full h-full drop-shadow-2xl" viewBox="0 0 620 680" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <pattern id="jerseyHexPattern" width="24" height="41.569" patternUnits="userSpaceOnUse" patternTransform="scale(0.8)">
+                                        <path d="M12,0 L24,6.928 L24,20.785 L12,27.713 L0,20.785 L0,6.928 Z" fill="none" :stroke="jerseyAccentColor" stroke-width="1.2" opacity="0.35"/>
+                                        <path d="M0,41.569 L12,34.641 L24,41.569" fill="none" :stroke="jerseyAccentColor" stroke-width="1.2" opacity="0.35"/>
+                                    </pattern>
+                                    <linearGradient id="jerseyShade" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.12" />
+                                        <stop offset="60%" stop-color="#000000" stop-opacity="0" />
+                                        <stop offset="100%" stop-color="#000000" stop-opacity="0.28" />
+                                    </linearGradient>
+                                    <linearGradient id="speedStripeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" :stop-color="jerseyAccentColor" stop-opacity="0.9" />
+                                        <stop offset="100%" :stop-color="jerseyAccentColor" stop-opacity="0.1" />
+                                    </linearGradient>
+                                </defs>
 
-                            <!-- Jersey Body Silhouette (Curved Ergonomic Athletic Cut) -->
-                            <path :fill="productColor" d="M190,68 C225,95 270,118 310,122 C350,118 395,95 430,68 L578,140 C555,185 530,230 505,265 L445,230 L445,635 C445,645 435,650 420,650 L200,650 C185,650 175,645 175,635 L175,230 L115,265 C90,230 65,185 42,140 Z" stroke="#334155" stroke-width="2.5" />
-                            <path fill="url(#jerseyShade)" d="M190,68 C225,95 270,118 310,122 C350,118 395,95 430,68 L578,140 C555,185 530,230 505,265 L445,230 L445,635 C445,645 435,650 420,650 L200,650 C185,650 175,645 175,635 L175,230 L115,265 C90,230 65,185 42,140 Z" />
+                                <!-- Jersey Body Silhouette -->
+                                <path :fill="productColor" d="M190,68 C225,95 270,118 310,122 C350,118 395,95 430,68 L578,140 C555,185 530,230 505,265 L445,230 L445,635 C445,645 435,650 420,650 L200,650 C185,650 175,645 175,635 L175,230 L115,265 C90,230 65,185 42,140 Z" stroke="#334155" stroke-width="2.5" />
+                                <path fill="url(#jerseyShade)" d="M190,68 C225,95 270,118 310,122 C350,118 395,95 430,68 L578,140 C555,185 530,230 505,265 L445,230 L445,635 C445,645 435,650 420,650 L200,650 C185,650 175,645 175,635 L175,230 L115,265 C90,230 65,185 42,140 Z" />
 
-                            <!-- Dynamic Jersey Sublimation Styles -->
-                            <template x-if="jerseyPattern === 'cyber_stripes'">
-                                <g fill="none" stroke-linecap="round">
-                                    <path d="M100,160 L380,640" stroke="url(#speedStripeGrad)" stroke-width="42" opacity="0.85" />
-                                    <path d="M150,140 L430,620" stroke="url(#speedStripeGrad)" stroke-width="16" opacity="0.6" />
-                                    <path d="M60,200 L280,640" stroke="url(#speedStripeGrad)" stroke-width="10" opacity="0.4" />
+                                <!-- Dynamic Jersey Sublimation Styles -->
+                                <template x-if="jerseyPattern === 'cyber_stripes'">
+                                    <g fill="none" stroke-linecap="round">
+                                        <path d="M100,160 L380,640" stroke="url(#speedStripeGrad)" stroke-width="42" opacity="0.85" />
+                                        <path d="M150,140 L430,620" stroke="url(#speedStripeGrad)" stroke-width="16" opacity="0.6" />
+                                        <path d="M60,200 L280,640" stroke="url(#speedStripeGrad)" stroke-width="10" opacity="0.4" />
+                                    </g>
+                                </template>
+
+                                <template x-if="jerseyPattern === 'hex_mesh'">
+                                    <rect x="175" y="125" width="270" height="520" fill="url(#jerseyHexPattern)" />
+                                </template>
+
+                                <template x-if="jerseyPattern === 'varsity_split'">
+                                    <path :fill="jerseyAccentColor" opacity="0.8" d="M310,122 L430,68 L578,140 L505,265 L445,230 L445,650 L310,650 Z" />
+                                </template>
+
+                                <template x-if="jerseyPattern === 'chevron_rise'">
+                                    <g fill="none" :stroke="jerseyAccentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity="0.75">
+                                        <polyline points="230,360 310,310 390,360" />
+                                        <polyline points="220,440 310,385 400,440" />
+                                        <polyline points="210,520 310,460 410,520" />
+                                    </g>
+                                </template>
+
+                                <!-- Raglan Sleeve Seam Flatlock Stitching -->
+                                <path d="M190,68 C210,110 205,170 175,230" fill="none" stroke="#64748B" stroke-width="2" stroke-dasharray="4 3" />
+                                <path d="M430,68 C410,110 415,170 445,230" fill="none" stroke="#64748B" stroke-width="2" stroke-dasharray="4 3" />
+
+                                <!-- Side Ventilation Mesh Panels -->
+                                <path d="M175,230 C195,260 200,320 200,650 L175,650 Z" fill="rgba(0,0,0,0.35)" stroke="#475569" stroke-width="1.5" />
+                                <path d="M445,230 C425,260 420,320 420,650 L445,650 Z" fill="rgba(0,0,0,0.35)" stroke="#475569" stroke-width="1.5" />
+
+                                <!-- Sleeve Cuffs -->
+                                <line x1="42" y1="140" x2="115" y2="265" :stroke="jerseyAccentColor" stroke-width="6" stroke-linecap="round" />
+                                <line x1="578" y1="140" x2="505" y2="265" :stroke="jerseyAccentColor" stroke-width="6" stroke-linecap="round" />
+
+                                <!-- Collar -->
+                                <template x-if="activeView === 'front'">
+                                    <g>
+                                        <path d="M260,112 L360,112 L310,172 Z" fill="#0B132B" stroke="#64748B" stroke-width="2.5" />
+                                        <path d="M264,112 L310,165 L356,112" :stroke="jerseyAccentColor" stroke-width="4.5" fill="none" stroke-linecap="round" />
+                                        <path d="M272,112 L310,154 L348,112" stroke="#FFFFFF" stroke-width="1.5" fill="none" opacity="0.6" />
+                                    </g>
+                                </template>
+                                <template x-if="activeView === 'back'">
+                                    <g>
+                                        <path d="M255,108 C280,128 340,128 365,108 C345,120 275,120 255,108 Z" fill="#0B132B" stroke="#64748B" stroke-width="2.5" />
+                                        <line x1="220" y1="175" x2="400" y2="175" stroke="#38BDF8" stroke-dasharray="6 4" stroke-width="1.5" opacity="0.4" />
+                                        <text x="310" y="195" font-family="'Space Grotesk', sans-serif" font-size="10" font-weight="bold" fill="#64748B" text-anchor="middle" letter-spacing="4">PLAYER NAME AREA</text>
+                                    </g>
+                                </template>
+
+                                <!-- Woven Jock Tag (Bottom Left) -->
+                                <g transform="translate(182, 608)">
+                                    <rect width="45" height="32" rx="3" fill="#0F172A" stroke="#38BDF8" stroke-width="1" />
+                                    <text x="22.5" y="11" font-family="'Space Grotesk', sans-serif" font-size="6" font-weight="900" fill="#38BDF8" text-anchor="middle" letter-spacing="1">AERO-TECH</text>
+                                    <text x="22.5" y="20" font-family="'Space Grotesk', sans-serif" font-size="5" font-weight="bold" fill="#E2E8F0" text-anchor="middle" letter-spacing="0.5">NUB COMBAT</text>
+                                    <text x="22.5" y="28" font-family="'Courier New', monospace" font-size="5" fill="#64748B" text-anchor="middle">SPEC-2026</text>
                                 </g>
-                            </template>
+                            </svg>
+                        </template>
 
-                            <template x-if="jerseyPattern === 'hex_mesh'">
-                                <rect x="175" y="125" width="270" height="520" fill="url(#jerseyHexPattern)" />
-                            </template>
-
-                            <template x-if="jerseyPattern === 'varsity_split'">
-                                <path :fill="jerseyAccentColor" opacity="0.8" d="M310,122 L430,68 L578,140 L505,265 L445,230 L445,650 L310,650 Z" />
-                            </template>
-
-                            <template x-if="jerseyPattern === 'chevron_rise'">
-                                <g fill="none" :stroke="jerseyAccentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity="0.75">
-                                    <polyline points="230,360 310,310 390,360" />
-                                    <polyline points="220,440 310,385 400,440" />
-                                    <polyline points="210,520 310,460 410,520" />
+                        <!-- 2. CAMPUS CANVAS MINIMALIST TOTE (BAG) SILHOUETTE -->
+                        <template x-if="garmentType === 'bag'">
+                            <svg class="w-full h-full drop-shadow-2xl" viewBox="0 0 620 680" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <linearGradient id="canvasShade" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.08" />
+                                        <stop offset="100%" stop-color="#000000" stop-opacity="0.22" />
+                                    </linearGradient>
+                                </defs>
+                                <path d="M230,215 C230,35 250,20 310,20 C370,20 390,35 390,215" fill="none" stroke="#1E293B" stroke-width="22" stroke-linecap="round" />
+                                <path d="M230,215 C230,35 250,20 310,20 C370,20 390,35 390,215" fill="none" stroke="#475569" stroke-width="14" stroke-linecap="round" />
+                                <path :fill="productColor" d="M120,200 L500,200 L475,640 C475,655 460,665 440,665 L180,665 C160,665 145,655 145,640 Z" stroke="#334155" stroke-width="3" />
+                                <path fill="url(#canvasShade)" d="M120,200 L500,200 L475,640 C475,655 460,665 440,665 L180,665 C160,665 145,655 145,640 Z" />
+                                <rect x="120" y="200" width="380" height="28" fill="rgba(0,0,0,0.22)" stroke="#475569" stroke-width="1.5" />
+                                <line x1="120" y1="228" x2="500" y2="228" stroke="rgba(255,255,255,0.18)" stroke-width="2" />
+                                <g stroke="#94A3B8" stroke-width="1.5" fill="none">
+                                    <rect x="218" y="202" width="24" height="24" rx="2" fill="rgba(0,0,0,0.2)" />
+                                    <line x1="218" y1="202" x2="242" y2="226" />
+                                    <line x1="242" y1="202" x2="218" y2="226" />
+                                    <rect x="378" y="202" width="24" height="24" rx="2" fill="rgba(0,0,0,0.2)" />
+                                    <line x1="378" y1="202" x2="402" y2="226" />
+                                    <line x1="402" y1="202" x2="378" y2="226" />
                                 </g>
-                            </template>
+                                <line x1="145" y1="228" x2="160" y2="640" stroke="rgba(0,0,0,0.25)" stroke-width="2" />
+                                <line x1="475" y1="228" x2="460" y2="640" stroke="rgba(0,0,0,0.25)" stroke-width="2" />
+                                <line x1="160" y1="640" x2="460" y2="640" stroke="rgba(0,0,0,0.3)" stroke-width="2" />
+                            </svg>
+                        </template>
 
-                            <!-- Raglan Sleeve Seam Flatlock Stitching -->
-                            <path d="M190,68 C210,110 205,170 175,230" fill="none" stroke="#64748B" stroke-width="2" stroke-dasharray="4 3" />
-                            <path d="M430,68 C410,110 415,170 445,230" fill="none" stroke="#64748B" stroke-width="2" stroke-dasharray="4 3" />
+                        <!-- 3. AERODROP HEAVYWEIGHT HOODIE SILHOUETTE -->
+                        <template x-if="garmentType === 'hoodie'">
+                            <svg class="w-full h-full drop-shadow-2xl" viewBox="0 0 620 680" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <linearGradient id="hoodieShade" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.08" />
+                                        <stop offset="100%" stop-color="#000000" stop-opacity="0.25" />
+                                    </linearGradient>
+                                    <linearGradient id="agletGrad" x1="0" y1="0" x2="1" y2="0">
+                                        <stop offset="0%" stop-color="#94A3B8" />
+                                        <stop offset="50%" stop-color="#F1F5F9" />
+                                        <stop offset="100%" stop-color="#64748B" />
+                                    </linearGradient>
+                                </defs>
+                                <path :fill="productColor" d="M190,82 C225,115 395,115 430,82 L588,155 C565,270 540,380 515,400 L460,375 L460,635 C460,645 450,650 435,650 L185,650 C170,650 160,645 160,635 L160,375 L105,400 C80,380 55,270 32,155 Z" stroke="#334155" stroke-width="2.5" />
+                                <path fill="url(#hoodieShade)" d="M190,82 C225,115 395,115 430,82 L588,155 C565,270 540,380 515,400 L460,375 L460,635 C460,645 450,650 435,650 L185,650 C170,650 160,645 160,635 L160,375 L105,400 C80,380 55,270 32,155 Z" />
+                                <path d="M190,82 C200,10 420,10 430,82 C390,52 230,52 190,82 Z" fill="rgba(0,0,0,0.35)" stroke="#475569" stroke-width="2" />
+                                <path d="M205,78 C215,22 405,22 415,78 C380,62 240,62 205,78 Z" :fill="productColor" />
+                                <line x1="160" y1="210" x2="160" y2="375" stroke="rgba(0,0,0,0.25)" stroke-width="2" />
+                                <line x1="460" y1="210" x2="460" y2="375" stroke="rgba(0,0,0,0.25)" stroke-width="2" />
+                                <rect x="500" y="380" width="30" height="28" rx="3" transform="rotate(-30 500 380)" fill="rgba(0,0,0,0.3)" stroke="#475569" stroke-width="1.5" />
+                                <rect x="90" y="395" width="30" height="28" rx="3" transform="rotate(30 90 395)" fill="rgba(0,0,0,0.3)" stroke="#475569" stroke-width="1.5" />
 
-                            <!-- Side Ventilation Mesh Panels (Honeycomb Airflow) -->
-                            <path d="M175,230 C195,260 200,320 200,650 L175,650 Z" fill="rgba(0,0,0,0.35)" stroke="#475569" stroke-width="1.5" />
-                            <path d="M445,230 C425,260 420,320 420,650 L445,650 Z" fill="rgba(0,0,0,0.35)" stroke="#475569" stroke-width="1.5" />
+                                <template x-if="activeView === 'front'">
+                                    <g>
+                                        <circle cx="282" cy="100" r="4" fill="#0F172A" stroke="#94A3B8" stroke-width="1.5" />
+                                        <circle cx="338" cy="100" r="4" fill="#0F172A" stroke="#94A3B8" stroke-width="1.5" />
+                                        <path d="M282,104 C280,150 275,190 272,240" fill="none" stroke="#E2E8F0" stroke-width="4.5" stroke-linecap="round" />
+                                        <rect x="269.5" y="240" width="5" height="15" rx="1.5" fill="url(#agletGrad)" stroke="#475569" stroke-width="0.5" />
+                                        <path d="M338,104 C340,150 345,190 348,240" fill="none" stroke="#E2E8F0" stroke-width="4.5" stroke-linecap="round" />
+                                        <rect x="345.5" y="240" width="5" height="15" rx="1.5" fill="url(#agletGrad)" stroke="#475569" stroke-width="0.5" />
+                                        <path d="M210,470 L410,470 L445,605 L175,605 Z" fill="rgba(0,0,0,0.22)" stroke="#475569" stroke-width="2" />
+                                        <line x1="210" y1="470" x2="175" y2="605" stroke="rgba(255,255,255,0.18)" stroke-width="2.5" />
+                                        <line x1="410" y1="470" x2="445" y2="605" stroke="rgba(255,255,255,0.18)" stroke-width="2.5" />
+                                        <line x1="210" y1="470" x2="410" y2="470" stroke="rgba(0,0,0,0.35)" stroke-width="2.5" />
+                                    </g>
+                                </template>
 
-                            <!-- Sleeve Cuffs with Contrast Varsity Trim -->
-                            <line x1="42" y1="140" x2="115" y2="265" :stroke="jerseyAccentColor" stroke-width="6" stroke-linecap="round" />
-                            <line x1="578" y1="140" x2="505" y2="265" :stroke="jerseyAccentColor" stroke-width="6" stroke-linecap="round" />
+                                <template x-if="activeView === 'back'">
+                                    <g>
+                                        <path d="M220,85 C250,150 370,150 400,85 Z" fill="rgba(0,0,0,0.3)" stroke="#475569" stroke-width="2" />
+                                    </g>
+                                </template>
 
-                            <!-- Authentic V-Neck Collar (Front) or High Athletic Collar (Back) -->
-                            <template x-if="activeView === 'front'">
-                                <g>
-                                    <path d="M260,112 L360,112 L310,172 Z" fill="#0B132B" stroke="#64748B" stroke-width="2.5" />
-                                    <path d="M264,112 L310,165 L356,112" :stroke="jerseyAccentColor" stroke-width="4.5" fill="none" stroke-linecap="round" />
-                                    <path d="M272,112 L310,154 L348,112" stroke="#FFFFFF" stroke-width="1.5" fill="none" opacity="0.6" />
-                                </g>
-                            </template>
-                            <template x-if="activeView === 'back'">
-                                <g>
-                                    <path d="M255,108 C280,128 340,128 365,108 C345,120 275,120 255,108 Z" fill="#0B132B" stroke="#64748B" stroke-width="2.5" />
-                                    <line x1="220" y1="175" x2="400" y2="175" stroke="#38BDF8" stroke-dasharray="6 4" stroke-width="1.5" opacity="0.4" />
-                                    <text x="310" y="195" font-family="'Space Grotesk', sans-serif" font-size="10" font-weight="bold" fill="#64748B" text-anchor="middle" letter-spacing="4">PLAYER NAME AREA</text>
-                                </g>
-                            </template>
+                                <rect x="160" y="615" width="300" height="35" fill="rgba(0,0,0,0.28)" stroke="#475569" stroke-width="1.5" />
+                                <line x1="160" y1="615" x2="460" y2="615" stroke="rgba(255,255,255,0.12)" stroke-width="1.5" />
+                            </svg>
+                        </template>
 
-                            <!-- Authentic Woven Athletic Hem Jock Tag (Bottom Left) -->
-                            <g transform="translate(182, 608)">
-                                <rect width="45" height="32" rx="3" fill="#0F172A" stroke="#38BDF8" stroke-width="1" />
-                                <text x="22.5" y="11" font-family="'Space Grotesk', sans-serif" font-size="6" font-weight="900" fill="#38BDF8" text-anchor="middle" letter-spacing="1">AERO-TECH</text>
-                                <text x="22.5" y="20" font-family="'Space Grotesk', sans-serif" font-size="5" font-weight="bold" fill="#E2E8F0" text-anchor="middle" letter-spacing="0.5">NUB COMBAT</text>
-                                <text x="22.5" y="28" font-family="'Courier New', monospace" font-size="5" fill="#64748B" text-anchor="middle">SPEC-2026</text>
-                            </g>
-                        </svg>
-                    </template>
+                        <!-- 4. QUANTUM BOXY-FIT T-SHIRT SILHOUETTE -->
+                        <template x-if="garmentType === 'tshirt'">
+                            <svg class="w-full h-full drop-shadow-2xl" viewBox="0 0 620 680" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <linearGradient id="teeShade" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.08" />
+                                        <stop offset="100%" stop-color="#000000" stop-opacity="0.22" />
+                                    </linearGradient>
+                                </defs>
+                                <path :fill="productColor" d="M195,65 C225,108 395,108 425,65 L572,142 C545,190 520,240 495,270 L442,235 L442,640 C442,648 435,650 420,650 L200,650 C185,650 178,648 178,640 L178,235 L125,270 C100,240 75,190 48,142 Z" stroke="#334155" stroke-width="2.5" />
+                                <path fill="url(#teeShade)" d="M195,65 C225,108 395,108 425,65 L572,142 C545,190 520,240 495,270 L442,235 L442,640 C442,648 435,650 420,650 L200,650 C185,650 178,648 178,640 L178,235 L125,270 C100,240 75,190 48,142 Z" />
+                                <template x-if="activeView === 'front'">
+                                    <g>
+                                        <path d="M195,65 C225,115 395,115 425,65 C395,95 225,95 195,65 Z" fill="rgba(0,0,0,0.3)" stroke="#475569" stroke-width="2" />
+                                        <path d="M210,75 C240,118 380,118 410,75" stroke="rgba(255,255,255,0.15)" stroke-width="1.5" fill="none" />
+                                    </g>
+                                </template>
+                                <template x-if="activeView === 'back'">
+                                    <g>
+                                        <path d="M195,65 C225,85 395,85 425,65 C395,78 225,78 195,65 Z" fill="rgba(0,0,0,0.3)" stroke="#475569" stroke-width="2" />
+                                        <line x1="220" y1="120" x2="400" y2="120" stroke="rgba(255,255,255,0.12)" stroke-dasharray="4 4" stroke-width="1.5" />
+                                    </g>
+                                </template>
+                                <line x1="178" y1="235" x2="160" y2="125" stroke="rgba(255,255,255,0.12)" stroke-width="2" />
+                                <line x1="442" y1="235" x2="460" y2="125" stroke="rgba(255,255,255,0.12)" stroke-width="2" />
+                                <line x1="178" y1="628" x2="442" y2="628" stroke="rgba(0,0,0,0.22)" stroke-width="2" />
+                                <line x1="178" y1="634" x2="442" y2="634" stroke="rgba(255,255,255,0.1)" stroke-width="1.5" />
+                            </svg>
+                        </template>
 
-                    <!-- 2. CAMPUS CANVAS MINIMALIST TOTE (BAG) SILHOUETTE -->
-                    <template x-if="garmentType === 'bag'">
-                        <svg class="w-full h-full drop-shadow-2xl" viewBox="0 0 620 680" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <defs>
-                                <linearGradient id="canvasShade" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.08" />
-                                    <stop offset="100%" stop-color="#000000" stop-opacity="0.22" />
-                                </linearGradient>
-                            </defs>
+                        <!-- 5. HERITAGE 6-PANEL SNAPBACK (CAP) SILHOUETTE -->
+                        <template x-if="garmentType === 'cap'">
+                            <svg class="w-full h-full drop-shadow-2xl" viewBox="0 0 620 680" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <linearGradient id="capVisorShadow" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#000000" stop-opacity="0.4" />
+                                        <stop offset="100%" stop-color="#000000" stop-opacity="0.1" />
+                                    </linearGradient>
+                                    <radialGradient id="capCrownGlow" cx="50%" cy="40%" r="60%">
+                                        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.12"/>
+                                        <stop offset="100%" stop-color="#000000" stop-opacity="0.3"/>
+                                    </radialGradient>
+                                </defs>
+                                <path :fill="productColor" d="M165,420 C165,210 230,135 310,135 C390,135 455,210 455,420 Z" stroke="#334155" stroke-width="2.5" />
+                                <path fill="url(#capCrownGlow)" d="M165,420 C165,210 230,135 310,135 C390,135 455,210 455,420 Z" />
+                                <line x1="310" y1="135" x2="310" y2="420" stroke="#475569" stroke-width="2" />
+                                <path d="M310,135 C260,215 220,320 200,420" stroke="#475569" stroke-width="1.8" />
+                                <path d="M310,135 C360,215 400,320 420,420" stroke="#475569" stroke-width="1.8" />
+                                <circle cx="250" cy="250" r="5" fill="#0F172A" stroke="#64748B" stroke-width="2" />
+                                <circle cx="370" cy="250" r="5" fill="#0F172A" stroke="#64748B" stroke-width="2" />
+                                <circle cx="215" cy="330" r="5" fill="#0F172A" stroke="#64748B" stroke-width="2" />
+                                <circle cx="405" cy="330" r="5" fill="#0F172A" stroke="#64748B" stroke-width="2" />
+                                <ellipse cx="310" cy="135" rx="14" ry="9" fill="#0B132B" stroke="#64748B" stroke-width="2" />
+                                <ellipse cx="310" cy="134" rx="10" ry="6" :fill="productColor" />
 
-                            <!-- Carrying Webbing Straps -->
-                            <path d="M230,215 C230,35 250,20 310,20 C370,20 390,35 390,215" fill="none" stroke="#1E293B" stroke-width="22" stroke-linecap="round" />
-                            <path d="M230,215 C230,35 250,20 310,20 C370,20 390,35 390,215" fill="none" stroke="#475569" stroke-width="14" stroke-linecap="round" />
+                                <template x-if="activeView === 'front'">
+                                    <g>
+                                        <path d="M145,418 C180,515 440,515 475,418 C415,448 205,448 145,418 Z" :fill="productColor" stroke="#334155" stroke-width="2.5" />
+                                        <path d="M145,418 C180,515 440,515 475,418 C415,448 205,448 145,418 Z" fill="url(#capVisorShadow)" />
+                                        <path d="M165,428 C195,490 425,490 455,428" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" stroke-dasharray="6 3" fill="none" />
+                                        <path d="M175,438 C205,495 415,495 445,438" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" stroke-dasharray="6 3" fill="none" />
+                                        <path d="M185,448 C215,500 405,500 435,448" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" stroke-dasharray="6 3" fill="none" />
+                                        <path d="M195,458 C225,505 395,505 425,458" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" stroke-dasharray="6 3" fill="none" />
+                                    </g>
+                                </template>
 
-                            <!-- Heavyweight Canvas Tote Body Base -->
-                            <path :fill="productColor" d="M120,200 L500,200 L475,640 C475,655 460,665 440,665 L180,665 C160,665 145,655 145,640 Z" stroke="#334155" stroke-width="3" />
-                            <path fill="url(#canvasShade)" d="M120,200 L500,200 L475,640 C475,655 460,665 440,665 L180,665 C160,665 145,655 145,640 Z" />
+                                <template x-if="activeView === 'back'">
+                                    <g>
+                                        <path d="M235,420 C250,360 370,360 385,420 Z" fill="#0B132B" stroke="#475569" stroke-width="2" />
+                                        <path d="M245,420 C258,375 362,375 375,420" fill="none" stroke="#64748B" stroke-width="3" />
+                                        <rect x="235" y="405" width="150" height="20" rx="4" fill="#1E293B" stroke="#475569" stroke-width="1.5" />
+                                        <circle cx="255" cy="415" r="3.5" fill="#0B132B" stroke="#94A3B8" stroke-width="1.5" />
+                                        <circle cx="273" cy="415" r="3.5" fill="#0B132B" stroke="#94A3B8" stroke-width="1.5" />
+                                        <circle cx="291" cy="415" r="3.5" fill="#0B132B" stroke="#94A3B8" stroke-width="1.5" />
+                                        <circle cx="310" cy="415" r="3.5" fill="#0B132B" stroke="#94A3B8" stroke-width="1.5" />
+                                        <circle cx="328" cy="415" r="3.5" fill="#0B132B" stroke="#94A3B8" stroke-width="1.5" />
+                                        <circle cx="346" cy="415" r="3.5" fill="#0B132B" stroke="#94A3B8" stroke-width="1.5" />
+                                        <circle cx="365" cy="415" r="3.5" fill="#0B132B" stroke="#94A3B8" stroke-width="1.5" />
+                                    </g>
+                                </template>
+                            </svg>
+                        </template>
 
-                            <!-- Top Hem Fold & Double Stitched Lines -->
-                            <rect x="120" y="200" width="380" height="28" fill="rgba(0,0,0,0.22)" stroke="#475569" stroke-width="1.5" />
-                            <line x1="120" y1="228" x2="500" y2="228" stroke="rgba(255,255,255,0.18)" stroke-width="2" />
-
-                            <!-- Reinforced X-Box Strap Stitches -->
-                            <g stroke="#94A3B8" stroke-width="1.5" fill="none">
-                                <rect x="218" y="202" width="24" height="24" rx="2" fill="rgba(0,0,0,0.2)" />
-                                <line x1="218" y1="202" x2="242" y2="226" />
-                                <line x1="242" y1="202" x2="218" y2="226" />
-
-                                <rect x="378" y="202" width="24" height="24" rx="2" fill="rgba(0,0,0,0.2)" />
-                                <line x1="378" y1="202" x2="402" y2="226" />
-                                <line x1="402" y1="202" x2="378" y2="226" />
-                            </g>
-
-                            <!-- Canvas Side Folds & Bottom Gusset Seams -->
-                            <line x1="145" y1="228" x2="160" y2="640" stroke="rgba(0,0,0,0.25)" stroke-width="2" />
-                            <line x1="475" y1="228" x2="460" y2="640" stroke="rgba(0,0,0,0.25)" stroke-width="2" />
-                            <line x1="160" y1="640" x2="460" y2="640" stroke="rgba(0,0,0,0.3)" stroke-width="2" />
-                        </svg>
-                    </template>
-
-                    <!-- 3. AERODROP HEAVYWEIGHT HOODIE SILHOUETTE -->
-                    <template x-if="garmentType === 'hoodie'">
-                        <svg class="w-full h-full drop-shadow-2xl" viewBox="0 0 620 680" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <defs>
-                                <linearGradient id="hoodieShade" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.07" />
-                                    <stop offset="100%" stop-color="#000000" stop-opacity="0.25" />
-                                </linearGradient>
-                                <linearGradient id="agletGrad" x1="0" y1="0" x2="1" y2="0">
-                                    <stop offset="0%" stop-color="#94A3B8" />
-                                    <stop offset="50%" stop-color="#F1F5F9" />
-                                    <stop offset="100%" stop-color="#64748B" />
-                                </linearGradient>
-                            </defs>
-
-                            <!-- Hoodie Body Base (Ergonomic Heavyweight Streetwear Drop Shoulder) -->
-                            <path :fill="productColor" d="M190,82 C225,115 395,115 430,82 L588,155 C565,270 540,380 515,400 L460,375 L460,635 C460,645 450,650 435,650 L185,650 C170,650 160,645 160,635 L160,375 L105,400 C80,380 55,270 32,155 Z" stroke="#334155" stroke-width="2.5" />
-                            <path fill="url(#hoodieShade)" d="M190,82 C225,115 395,115 430,82 L588,155 C565,270 540,380 515,400 L460,375 L460,635 C460,645 450,650 435,650 L185,650 C170,650 160,645 160,635 L160,375 L105,400 C80,380 55,270 32,155 Z" />
-
-                            <!-- Crossover Hood Silhouette -->
-                            <path d="M190,82 C200,10 420,10 430,82 C390,52 230,52 190,82 Z" fill="rgba(0,0,0,0.35)" stroke="#475569" stroke-width="2" />
-                            <path d="M205,78 C215,22 405,22 415,78 C380,62 240,62 205,78 Z" :fill="productColor" />
-
-                            <!-- Drop-Shoulder Seams -->
-                            <line x1="160" y1="210" x2="160" y2="375" stroke="rgba(0,0,0,0.25)" stroke-width="2" />
-                            <line x1="460" y1="210" x2="460" y2="375" stroke="rgba(0,0,0,0.25)" stroke-width="2" />
-
-                            <!-- 2x2 Ribbed Sleeve Cuffs -->
-                            <rect x="500" y="380" width="30" height="28" rx="3" transform="rotate(-30 500 380)" fill="rgba(0,0,0,0.3)" stroke="#475569" stroke-width="1.5" />
-                            <rect x="90" y="395" width="30" height="28" rx="3" transform="rotate(30 90 395)" fill="rgba(0,0,0,0.3)" stroke="#475569" stroke-width="1.5" />
-
-                            <!-- FRONT VIEW: Drawstrings & Kangaroo Pouch -->
-                            <template x-if="activeView === 'front'">
-                                <g>
-                                    <!-- Hood Eyelet Grommets -->
-                                    <circle cx="282" cy="100" r="4" fill="#0F172A" stroke="#94A3B8" stroke-width="1.5" />
-                                    <circle cx="338" cy="100" r="4" fill="#0F172A" stroke="#94A3B8" stroke-width="1.5" />
-
-                                    <!-- Left Drawstring with Metallic Aglet -->
-                                    <path d="M282,104 C280,150 275,190 272,240" fill="none" stroke="#E2E8F0" stroke-width="4.5" stroke-linecap="round" />
-                                    <rect x="269.5" y="240" width="5" height="15" rx="1.5" fill="url(#agletGrad)" stroke="#475569" stroke-width="0.5" />
-
-                                    <!-- Right Drawstring with Metallic Aglet -->
-                                    <path d="M338,104 C340,150 345,190 348,240" fill="none" stroke="#E2E8F0" stroke-width="4.5" stroke-linecap="round" />
-                                    <rect x="345.5" y="240" width="5" height="15" rx="1.5" fill="url(#agletGrad)" stroke="#475569" stroke-width="0.5" />
-
-                                    <!-- Kangaroo Pocket with Curved Hand Entries & Shadow -->
-                                    <path d="M210,470 L410,470 L445,605 L175,605 Z" fill="rgba(0,0,0,0.22)" stroke="#475569" stroke-width="2" />
-                                    <line x1="210" y1="470" x2="175" y2="605" stroke="rgba(255,255,255,0.18)" stroke-width="2.5" />
-                                    <line x1="410" y1="470" x2="445" y2="605" stroke="rgba(255,255,255,0.18)" stroke-width="2.5" />
-                                    <line x1="210" y1="470" x2="410" y2="470" stroke="rgba(0,0,0,0.35)" stroke-width="2.5" />
-                                </g>
-                            </template>
-
-                            <!-- BACK VIEW: Hood Drape Outline -->
-                            <template x-if="activeView === 'back'">
-                                <g>
-                                    <path d="M220,85 C250,150 370,150 400,85 Z" fill="rgba(0,0,0,0.3)" stroke="#475569" stroke-width="2" />
-                                </g>
-                            </template>
-
-                            <!-- Thick 2x2 Ribbed Hem Band -->
-                            <rect x="160" y="615" width="300" height="35" fill="rgba(0,0,0,0.28)" stroke="#475569" stroke-width="1.5" />
-                            <line x1="160" y1="615" x2="460" y2="615" stroke="rgba(255,255,255,0.12)" stroke-width="1.5" />
-                        </svg>
-                    </template>
-
-                    <!-- 4. QUANTUM BOXY-FIT T-SHIRT SILHOUETTE -->
-                    <template x-if="garmentType === 'tshirt'">
-                        <svg class="w-full h-full drop-shadow-2xl" viewBox="0 0 620 680" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <defs>
-                                <linearGradient id="teeShade" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.08" />
-                                    <stop offset="100%" stop-color="#000000" stop-opacity="0.22" />
-                                </linearGradient>
-                            </defs>
-                            <!-- T-Shirt Body Base -->
-                            <path :fill="productColor" d="M195,65 C225,108 395,108 425,65 L572,142 C545,190 520,240 495,270 L442,235 L442,640 C442,648 435,650 420,650 L200,650 C185,650 178,648 178,640 L178,235 L125,270 C100,240 75,190 48,142 Z" stroke="#334155" stroke-width="2.5" />
-                            <path fill="url(#teeShade)" d="M195,65 C225,108 395,108 425,65 L572,142 C545,190 520,240 495,270 L442,235 L442,640 C442,648 435,650 420,650 L200,650 C185,650 178,648 178,640 L178,235 L125,270 C100,240 75,190 48,142 Z" />
-
-                            <!-- Collar Ribbing -->
-                            <template x-if="activeView === 'front'">
-                                <g>
-                                    <path d="M195,65 C225,115 395,115 425,65 C395,95 225,95 195,65 Z" fill="rgba(0,0,0,0.3)" stroke="#475569" stroke-width="2" />
-                                    <path d="M210,75 C240,118 380,118 410,75" stroke="rgba(255,255,255,0.15)" stroke-width="1.5" fill="none" />
-                                </g>
-                            </template>
-                            <template x-if="activeView === 'back'">
-                                <g>
-                                    <path d="M195,65 C225,85 395,85 425,65 C395,78 225,78 195,65 Z" fill="rgba(0,0,0,0.3)" stroke="#475569" stroke-width="2" />
-                                    <line x1="220" y1="120" x2="400" y2="120" stroke="rgba(255,255,255,0.12)" stroke-dasharray="4 4" stroke-width="1.5" />
-                                </g>
-                            </template>
-
-                            <!-- Sleeve Stitch Lines -->
-                            <line x1="178" y1="235" x2="160" y2="125" stroke="rgba(255,255,255,0.12)" stroke-width="2" />
-                            <line x1="442" y1="235" x2="460" y2="125" stroke="rgba(255,255,255,0.12)" stroke-width="2" />
-
-                            <!-- Double-Needle Bottom Hem Line -->
-                            <line x1="178" y1="628" x2="442" y2="628" stroke="rgba(0,0,0,0.22)" stroke-width="2" />
-                            <line x1="178" y1="634" x2="442" y2="634" stroke="rgba(255,255,255,0.1)" stroke-width="1.5" />
-                        </svg>
-                    </template>
-
-                    <!-- 5. HERITAGE 6-PANEL SNAPBACK (CAP) SILHOUETTE -->
-                    <template x-if="garmentType === 'cap'">
-                        <svg class="w-full h-full drop-shadow-2xl" viewBox="0 0 620 680" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <defs>
-                                <linearGradient id="capVisorShadow" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="0%" stop-color="#000000" stop-opacity="0.4" />
-                                    <stop offset="100%" stop-color="#000000" stop-opacity="0.1" />
-                                </linearGradient>
-                                <radialGradient id="capCrownGlow" cx="50%" cy="40%" r="60%">
-                                    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.12"/>
-                                    <stop offset="100%" stop-color="#000000" stop-opacity="0.3"/>
-                                </radialGradient>
-                            </defs>
-
-                            <!-- Crown Dome Base (Smooth Natural Anatomical Curvature) -->
-                            <path :fill="productColor" d="M165,420 C165,210 230,135 310,135 C390,135 455,210 455,420 Z" stroke="#334155" stroke-width="2.5" />
-                            <path fill="url(#capCrownGlow)" d="M165,420 C165,210 230,135 310,135 C390,135 455,210 455,420 Z" />
-
-                            <!-- 6-Panel Structural Seams -->
-                            <line x1="310" y1="135" x2="310" y2="420" stroke="#475569" stroke-width="2" />
-                            <path d="M310,135 C260,215 220,320 200,420" stroke="#475569" stroke-width="1.8" />
-                            <path d="M310,135 C360,215 400,320 420,420" stroke="#475569" stroke-width="1.8" />
-
-                            <!-- Embroidered Ventilation Eyelet Grommets -->
-                            <circle cx="250" cy="250" r="5" fill="#0F172A" stroke="#64748B" stroke-width="2" />
-                            <circle cx="370" cy="250" r="5" fill="#0F172A" stroke="#64748B" stroke-width="2" />
-                            <circle cx="215" cy="330" r="5" fill="#0F172A" stroke="#64748B" stroke-width="2" />
-                            <circle cx="405" cy="330" r="5" fill="#0F172A" stroke="#64748B" stroke-width="2" />
-
-                            <!-- Top Squatchee Button -->
-                            <ellipse cx="310" cy="135" rx="14" ry="9" fill="#0B132B" stroke="#64748B" stroke-width="2" />
-                            <ellipse cx="310" cy="134" rx="10" ry="6" :fill="productColor" />
-
-                            <!-- FRONT VIEW: Curved Structured Visor (Brim) with 4 Concentric Topstitch Rows -->
-                            <template x-if="activeView === 'front'">
-                                <g>
-                                    <!-- Visor Base -->
-                                    <path d="M145,418 C180,515 440,515 475,418 C415,448 205,448 145,418 Z" :fill="productColor" stroke="#334155" stroke-width="2.5" />
-                                    <path d="M145,418 C180,515 440,515 475,418 C415,448 205,448 145,418 Z" fill="url(#capVisorShadow)" />
-                                    
-                                    <!-- 4 Rows of Visor Stitching -->
-                                    <path d="M165,428 C195,490 425,490 455,428" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" stroke-dasharray="6 3" fill="none" />
-                                    <path d="M175,438 C205,495 415,495 445,438" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" stroke-dasharray="6 3" fill="none" />
-                                    <path d="M185,448 C215,500 405,500 435,448" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" stroke-dasharray="6 3" fill="none" />
-                                    <path d="M195,458 C225,505 395,505 425,458" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" stroke-dasharray="6 3" fill="none" />
-                                </g>
-                            </template>
-
-                            <!-- BACK VIEW: Keyhole Opening & Snapback Adjustable Strap -->
-                            <template x-if="activeView === 'back'">
-                                <g>
-                                    <!-- Keyhole Arch Cutout -->
-                                    <path d="M235,420 C250,360 370,360 385,420 Z" fill="#0B132B" stroke="#475569" stroke-width="2" />
-                                    
-                                    <!-- Inner Sweatband Arch -->
-                                    <path d="M245,420 C258,375 362,375 375,420" fill="none" stroke="#64748B" stroke-width="3" />
-
-                                    <!-- Snapback Plastic Strap Base -->
-                                    <rect x="235" y="405" width="150" height="20" rx="4" fill="#1E293B" stroke="#475569" stroke-width="1.5" />
-                                    
-                                    <!-- 7 Snap Holes & Studs -->
-                                    <circle cx="255" cy="415" r="3.5" fill="#0B132B" stroke="#94A3B8" stroke-width="1.5" />
-                                    <circle cx="273" cy="415" r="3.5" fill="#0B132B" stroke="#94A3B8" stroke-width="1.5" />
-                                    <circle cx="291" cy="415" r="3.5" fill="#0B132B" stroke="#94A3B8" stroke-width="1.5" />
-                                    <circle cx="310" cy="415" r="3.5" fill="#0B132B" stroke="#94A3B8" stroke-width="1.5" />
-                                    <circle cx="328" cy="415" r="3.5" fill="#0B132B" stroke="#94A3B8" stroke-width="1.5" />
-                                    <circle cx="346" cy="415" r="3.5" fill="#0B132B" stroke="#94A3B8" stroke-width="1.5" />
-                                    <circle cx="365" cy="415" r="3.5" fill="#0B132B" stroke="#94A3B8" stroke-width="1.5" />
-                                </g>
-                            </template>
-                        </svg>
-                    </template>
-
-                    <!-- Dashed Printable Area Boundary Box -->
-                    <div class="printable-boundary" :class="{'boundary-warning': !isWithinBounds}">
-                        <div class="absolute -top-6 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full text-[9px] font-bold bg-slate-900/95 text-violet-300 border border-violet-500/40 whitespace-nowrap shadow-md" x-text="getBoundaryLabel()">
-                            Printable Area
+                        <!-- Dashed Printable Area Boundary Box -->
+                        <div class="printable-boundary" :class="{'boundary-warning': !isWithinBounds}">
+                            <div class="absolute -top-7 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full text-[9px] font-bold bg-white/95 dark:bg-slate-900/95 text-violet-700 dark:text-violet-300 border border-violet-500/40 whitespace-nowrap shadow-md pointer-events-none" x-text="getBoundaryLabel()">
+                                Printable Area
+                            </div>
                         </div>
+
+                        <!-- Fabric.js Canvas Mount Point -->
+                        <canvas id="fabric-canvas" width="360" height="460"></canvas>
+
                     </div>
-
-                    <!-- Fabric.js Canvas Mount Point -->
-                    <canvas id="fabric-canvas" width="360" height="460"></canvas>
-
                 </div>
+
+                <!-- Floating Mobile Quick-Action Pill for Selected Object -->
+                <div x-show="selectedProps" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="translate-y-6 opacity-0" x-transition:enter-end="translate-y-0 opacity-100" class="lg:hidden absolute bottom-14 left-1/2 -translate-x-1/2 z-25 flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200 dark:border-slate-800 shadow-2xl">
+                    <span class="text-[10px] font-bold text-violet-600 dark:text-violet-400 capitalize max-w-[80px] truncate" x-text="selectedProps ? selectedProps.name : ''"></span>
+                    <div class="h-3 w-px bg-slate-200 dark:bg-slate-700"></div>
+                    <button type="button" @click="openMobileSheet('props')" class="px-2 py-1 rounded-lg bg-violet-600 text-white text-[10px] font-bold flex items-center gap-1 shadow">
+                        <span>Edit</span>
+                    </button>
+                    <button type="button" @click="centerArtwork()" title="Center Object" class="p-1 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+                    </button>
+                    <button type="button" @click="duplicateSelected()" title="Duplicate" class="p-1 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                    </button>
+                    <button type="button" @click="deleteSelected()" title="Delete" class="p-1 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40">
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                    </button>
+                </div>
+
             </div>
 
             <!-- Viewport Bottom Controls: Zoom & View Helper -->
-            <div class="h-12 border-t border-slate-800/80 px-6 flex items-center justify-between shrink-0 bg-slate-900/40 backdrop-blur-md z-20">
-                <div class="text-xs text-slate-400 flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                    <span>Product: <strong class="text-white">{{ $selectedProduct->name ?? 'Quantum Heavyweight Tee' }}</strong></span>
-                    <span class="text-slate-600">|</span>
-                    <span class="capitalize" x-text="activeView + ' view active'"></span>
+            <div class="h-10 sm:h-12 border-t border-slate-200 dark:border-slate-800/80 px-4 sm:px-6 flex items-center justify-between shrink-0 bg-white/70 dark:bg-slate-900/40 backdrop-blur-md z-20 transition-colors">
+                <div class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5 sm:gap-2 truncate">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                    <span class="truncate">Product: <strong class="text-slate-800 dark:text-white">{{ $selectedProduct->name ?? 'Quantum Heavyweight Tee' }}</strong></span>
+                    <span class="text-slate-300 dark:text-slate-700 hidden sm:inline">|</span>
+                    <span class="capitalize hidden sm:inline" x-text="activeView + ' view active'"></span>
                 </div>
 
                 <!-- Zoom Controls -->
-                <div class="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs text-slate-400">
-                    <button type="button" @click="zoomOut()" title="Zoom Out" class="p-1 hover:text-white rounded transition">
+                <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-950 p-1 rounded-xl border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 shadow-inner">
+                    <button type="button" @click="zoomOut()" title="Zoom Out" class="p-1 hover:text-slate-900 dark:hover:text-white rounded transition">
                         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"/></svg>
                     </button>
-                    <span class="px-2 font-mono text-[11px]" x-text="Math.round(zoomLevel * 100) + '%'">100%</span>
-                    <button type="button" @click="zoomIn()" title="Zoom In" class="p-1 hover:text-white rounded transition">
+                    <span class="px-1.5 sm:px-2 font-mono text-[10px] sm:text-[11px] font-bold" x-text="Math.round(zoomLevel * 100) + '%'">100%</span>
+                    <button type="button" @click="zoomIn()" title="Zoom In" class="p-1 hover:text-slate-900 dark:hover:text-white rounded transition">
                         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                     </button>
-                    <button type="button" @click="resetZoom()" class="px-2 py-0.5 text-[10px] hover:text-white border-l border-slate-800 transition">
+                    <button type="button" @click="resetZoom()" class="px-2 py-0.5 text-[10px] font-bold hover:text-slate-900 dark:hover:text-white border-l border-slate-200 dark:border-slate-800 transition">
                         Fit
                     </button>
                 </div>
@@ -846,286 +718,200 @@
 
         </div>
 
-        <!-- RIGHT: TRANSFORMATION & PROPERTIES PANEL -->
-        <div class="w-80 bg-slate-900 border-l border-slate-800 flex flex-col shrink-0 overflow-y-auto p-4 space-y-4">
-            
-            <!-- Dynamic Properties Header -->
-            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
-                <div>
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Properties Panel</h3>
-                    <div class="text-[11px] font-semibold text-violet-400 capitalize" x-text="selectedProps ? selectedProps.name : 'No Selection'"></div>
-                </div>
-                <template x-if="selectedProps">
-                    <div class="flex items-center gap-1">
-                        <button type="button" @click="duplicateSelected()" title="Duplicate" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition">
-                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-                        </button>
-                        <button type="button" @click="deleteSelected()" title="Delete" class="p-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900 text-rose-300 transition">
-                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                        </button>
-                    </div>
-                </template>
-            </div>
-
-            <!-- WHEN AN OBJECT IS SELECTED -->
-            <template x-if="selectedProps">
-                <div class="space-y-4">
-                    
-                    <!-- TEXT SPECIFIC CONTROLS -->
-                    <template x-if="selectedProps.type === 'text'">
-                        <div class="space-y-3 pb-3 border-b border-slate-800">
-                            <div>
-                                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Text Content</label>
-                                <textarea x-model="selectedProps.text" @input="updateTextContent()" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs focus:outline-none focus:border-violet-500 resize-none"></textarea>
-                            </div>
-
-                            <div class="grid grid-cols-2 gap-2">
-                                <div>
-                                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">Font Family</label>
-                                    <select x-model="selectedProps.fontFamily" @change="updateTextProperty('fontFamily', selectedProps.fontFamily)" class="w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
-                                        <option value="'Space Grotesk', sans-serif">Space Grotesk</option>
-                                        <option value="'Plus Jakarta Sans', sans-serif">Jakarta Sans</option>
-                                        <option value="'Courier New', monospace">Monospace</option>
-                                        <option value="'Times New Roman', serif">Varsity Serif</option>
-                                        <option value="Impact, sans-serif">Streetwear Impact</option>
-                                        <option value="Arial, sans-serif">Clean Arial</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">Font Size</label>
-                                    <input type="number" min="12" max="140" x-model="selectedProps.fontSize" @input="updateTextProperty('fontSize', parseInt(selectedProps.fontSize, 10))" class="w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
-                                </div>
-                            </div>
-
-                            <!-- Formatting Buttons & Text Color -->
-                            <div class="flex items-center justify-between gap-2">
-                                <div class="flex items-center gap-1 bg-slate-950 p-1 rounded-lg border border-slate-800">
-                                    <button type="button" @click="toggleBold()" :class="selectedProps.fontWeight === 'bold' ? 'bg-violet-600 text-white font-black' : 'text-slate-400 hover:text-white'" class="w-7 h-7 rounded text-xs transition">B</button>
-                                    <button type="button" @click="toggleItalic()" :class="selectedProps.fontStyle === 'italic' ? 'bg-violet-600 text-white italic' : 'text-slate-400 hover:text-white'" class="w-7 h-7 rounded text-xs transition">I</button>
-                                    <button type="button" @click="toggleUnderline()" :class="selectedProps.underline ? 'bg-violet-600 text-white underline' : 'text-slate-400 hover:text-white'" class="w-7 h-7 rounded text-xs transition">U</button>
-                                </div>
-
-                                <div class="flex items-center gap-2">
-                                    <input type="color" x-model="selectedProps.fill" @input="updateTextProperty('fill', selectedProps.fill)" class="w-8 h-8 rounded-lg bg-slate-950 border border-slate-700 cursor-pointer">
-                                    <span class="text-xs font-mono text-slate-400" x-text="selectedProps.fill"></span>
-                                </div>
-                            </div>
-                        </div>
-                    </template>
-
-                    <!-- SHAPE SPECIFIC CONTROLS -->
-                    <template x-if="selectedProps.type === 'shape'">
-                        <div class="space-y-3 pb-3 border-b border-slate-800">
-                            <div class="grid grid-cols-2 gap-2">
-                                <div>
-                                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">Fill Color</label>
-                                    <div class="flex items-center gap-2">
-                                        <input type="color" x-model="selectedProps.fill" @input="updateShapeProperty('fill', selectedProps.fill)" class="w-8 h-8 rounded-lg bg-slate-950 border border-slate-700 cursor-pointer">
-                                        <span class="text-xs font-mono text-slate-400 uppercase" x-text="selectedProps.fill"></span>
-                                    </div>
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">Stroke Width</label>
-                                    <input type="number" min="0" max="20" x-model="selectedProps.strokeWidth" @input="updateShapeProperty('strokeWidth', selectedProps.strokeWidth)" class="w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
-                                </div>
-                            </div>
-                        </div>
-                    </template>
-
-                    <!-- SIZE & POSITION INPUTS -->
-                    <div class="space-y-3 pb-3 border-b border-slate-800">
-                        <div class="flex items-center justify-between">
-                            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Dimensions & Sizing</span>
-                            <!-- Aspect Ratio Lock / Unlock Toggle Button -->
-                            <button type="button" @click="toggleAspectLock()" class="flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold transition border" :class="aspectRatioLocked ? 'bg-violet-600/20 text-violet-300 border-violet-500/40' : 'bg-amber-500/10 text-amber-300 border-amber-500/40'">
-                                <span x-show="aspectRatioLocked">🔒 Locked</span>
-                                <span x-show="!aspectRatioLocked">🔓 Freeform</span>
-                            </button>
-                        </div>
-                        
-                        <!-- Width & Height Inputs -->
-                        <div class="grid grid-cols-2 gap-2">
-                            <div>
-                                <div class="flex items-center justify-between text-[10px] text-slate-400 mb-0.5">
-                                    <span>Width (px)</span>
-                                    <span class="text-slate-500 font-mono" x-text="selectedProps ? selectedProps.width : ''"></span>
-                                </div>
-                                <input type="number" min="10" max="1000" x-model.number="selectedProps.width" @input="updateWidth(selectedProps.width)" class="w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:border-violet-500">
-                            </div>
-                            <div>
-                                <div class="flex items-center justify-between text-[10px] text-slate-400 mb-0.5">
-                                    <span>Height (px)</span>
-                                    <span class="text-slate-500 font-mono" x-text="selectedProps ? selectedProps.height : ''"></span>
-                                </div>
-                                <input type="number" min="10" max="1000" x-model.number="selectedProps.height" @input="updateHeight(selectedProps.height)" class="w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:border-violet-500">
-                            </div>
-                        </div>
-
-                        <!-- Range Sliders for Instant Drag Sizing -->
-                        <div class="space-y-1.5 pt-0.5">
-                            <div>
-                                <div class="flex items-center justify-between text-[9px] text-slate-500">
-                                    <span>Width Drag Slider</span>
-                                    <span class="font-mono" x-text="(selectedProps ? selectedProps.width : 0) + 'px'"></span>
-                                </div>
-                                <input type="range" min="20" max="420" step="2" x-model.number="selectedProps.width" @input="updateWidth(selectedProps.width)" class="w-full accent-violet-500 cursor-pointer h-1 bg-slate-800 rounded">
-                            </div>
-                            <div>
-                                <div class="flex items-center justify-between text-[9px] text-slate-500">
-                                    <span>Height Drag Slider</span>
-                                    <span class="font-mono" x-text="(selectedProps ? selectedProps.height : 0) + 'px'"></span>
-                                </div>
-                                <input type="range" min="20" max="500" step="2" x-model.number="selectedProps.height" @input="updateHeight(selectedProps.height)" class="w-full accent-violet-500 cursor-pointer h-1 bg-slate-800 rounded">
-                            </div>
-                        </div>
-
-                        <!-- Quick Presets -->
-                        <div class="pt-1">
-                            <div class="text-[9px] text-slate-500 uppercase font-semibold mb-1">Quick Scale & Fit Actions</div>
-                            <div class="grid grid-cols-3 gap-1 text-[10px]">
-                                <button type="button" @click="scaleStep(1.15)" class="py-1 px-1 rounded bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-300 transition text-center font-bold">+15% Bigger</button>
-                                <button type="button" @click="scaleStep(0.85)" class="py-1 px-1 rounded bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-300 transition text-center font-bold">-15% Smaller</button>
-                                <button type="button" @click="centerArtwork()" class="py-1 px-1 rounded bg-slate-950 hover:bg-slate-800 border border-slate-700 text-white transition text-center font-bold">🎯 Center</button>
-                                <button type="button" @click="fitWidth()" class="py-1 px-1 rounded bg-slate-950 hover:bg-slate-800 border border-cyan-500/40 text-cyan-300 transition text-center font-bold">Fit Width</button>
-                                <button type="button" @click="fitHeight()" class="py-1 px-1 rounded bg-slate-950 hover:bg-slate-800 border border-cyan-500/40 text-cyan-300 transition text-center font-bold">Fit Height</button>
-                                <button type="button" @click="fitPrintArea()" class="py-1 px-1 rounded bg-slate-950 hover:bg-slate-800 border border-violet-500/40 text-violet-300 transition text-center font-bold">Fit All Area</button>
-                                <button type="button" @click="resetAspectRatio()" class="py-1 px-1 rounded bg-slate-950 hover:bg-slate-800 border border-emerald-500/40 text-emerald-300 transition text-center font-bold col-span-3" title="Restore natural 1:1 proportions">↺ Reset Proportions (1:1)</button>
-                            </div>
-                        </div>
-
-                        <!-- Position X & Y -->
-                        <div class="grid grid-cols-2 gap-2 pt-1">
-                            <div>
-                                <label class="block text-[10px] text-slate-500 mb-0.5">Position X</label>
-                                <input type="number" x-model.number="selectedProps.left" @input="updateLeft(selectedProps.left)" class="w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
-                            </div>
-                            <div>
-                                <label class="block text-[10px] text-slate-500 mb-0.5">Position Y</label>
-                                <input type="number" x-model.number="selectedProps.top" @input="updateTop(selectedProps.top)" class="w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- ROTATION & OPACITY CONTROLS -->
-                    <div class="space-y-3 pb-3 border-b border-slate-800">
-                        <div>
-                            <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
-                                <span>Rotation</span>
-                                <div class="flex items-center gap-1">
-                                    <input type="number" min="0" max="360" x-model="selectedProps.angle" @input="updateAngle(selectedProps.angle)" class="w-12 px-1.5 py-0.5 rounded bg-slate-950 border border-slate-700 text-white text-[11px] text-right">
-                                    <span class="text-[11px] text-slate-400">°</span>
-                                </div>
-                            </div>
-                            <input type="range" min="0" max="360" step="1" x-model="selectedProps.angle" @input="updateAngle(selectedProps.angle)" class="w-full accent-violet-500 cursor-pointer">
-                        </div>
-
-                        <div>
-                            <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
-                                <span>Opacity</span>
-                                <div class="flex items-center gap-1">
-                                    <input type="number" min="10" max="100" x-model="selectedProps.opacity" @input="updateOpacity(selectedProps.opacity)" class="w-12 px-1.5 py-0.5 rounded bg-slate-950 border border-slate-700 text-white text-[11px] text-right">
-                                    <span class="text-[11px] text-slate-400">%</span>
-                                </div>
-                            </div>
-                            <input type="range" min="10" max="100" step="5" x-model="selectedProps.opacity" @input="updateOpacity(selectedProps.opacity)" class="w-full accent-violet-500 cursor-pointer">
-                        </div>
-                    </div>
-
-                    <!-- QUICK ALIGNMENT -->
-                    <div class="space-y-2 pb-3 border-b border-slate-800">
-                        <div class="text-[11px] font-bold text-slate-400 uppercase">Alignment</div>
-                        <div class="grid grid-cols-3 gap-1.5 text-xs">
-                            <button type="button" @click="align('center_h')" class="p-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 transition">Center H</button>
-                            <button type="button" @click="align('center_v')" class="p-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 transition">Center V</button>
-                            <button type="button" @click="align('left')" class="p-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 transition">Left</button>
-                            <button type="button" @click="align('right')" class="p-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 transition">Right</button>
-                            <button type="button" @click="align('top')" class="p-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 transition">Top</button>
-                            <button type="button" @click="align('bottom')" class="p-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 transition">Bottom</button>
-                        </div>
-                    </div>
-
-                    <!-- LAYER ORDERING -->
-                    <div class="space-y-2">
-                        <div class="text-[11px] font-bold text-slate-400 uppercase">Layer Stacking</div>
-                        <div class="grid grid-cols-2 gap-1.5 text-xs">
-                            <button type="button" @click="bringForward()" class="p-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 transition">Bring Forward</button>
-                            <button type="button" @click="sendBackward()" class="p-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 transition">Send Backward</button>
-                            <button type="button" @click="bringToFront()" class="p-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 transition">Bring to Front</button>
-                            <button type="button" @click="sendToBack()" class="p-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 transition">Send to Back</button>
-                        </div>
-                    </div>
-
-                </div>
-            </template>
-
-            <!-- WHEN NOTHING IS SELECTED -->
-            <template x-if="!selectedProps">
-                <div class="space-y-4 text-xs text-slate-400">
-                    <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2 text-center">
-                        <div class="w-10 h-10 mx-auto rounded-xl bg-violet-500/10 text-violet-400 flex items-center justify-center">
-                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"/></svg>
-                        </div>
-                        <div class="font-bold text-white">Select Any Element</div>
-                        <p class="text-[11px] text-slate-400 leading-relaxed">
-                            Click on any uploaded graphic, text, or shape on the T-shirt to adjust position, size, rotation, or typography.
-                        </p>
-                    </div>
-
-                    <!-- Garment Spec Summary -->
-                    <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
-                        <div class="font-bold text-white text-[11px] uppercase tracking-wider">Garment Specifications</div>
-                        <ul class="space-y-1.5 text-[11px]">
-                            <li class="flex justify-between"><span>Fabric:</span> <strong class="text-slate-200">100% Combed Cotton</strong></li>
-                            <li class="flex justify-between"><span>Weight:</span> <strong class="text-slate-200">220 GSM Heavyweight</strong></li>
-                            <li class="flex justify-between"><span>Print Method:</span> <strong class="text-violet-400">DTF & Screen Ready</strong></li>
-                            <li class="flex justify-between"><span>Print Zone:</span> <strong class="text-slate-200">12" x 16" (Front/Back)</strong></li>
-                        </ul>
-                    </div>
-
-                    <!-- Direct Campus Order Card -->
-                    <div class="p-3.5 rounded-2xl bg-gradient-to-b from-slate-900 to-slate-950 border border-emerald-500/30 space-y-3 shadow-xl">
-                        <div class="flex items-center justify-between">
-                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
-                                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                                Direct Production Order
-                            </span>
-                            <span class="text-xs font-black text-cyan-300" x-text="costCalculation ? '৳' + costCalculation.unit_price + '/pc' : '৳450 - ৳650'"></span>
-                        </div>
-                        <div class="flex items-center justify-between text-[11px] text-slate-400">
-                            <span>Garment:</span>
-                            <strong class="text-slate-200 capitalize" x-text="garmentType + ' (' + garmentSize + ')'"></strong>
-                        </div>
-                        <div class="flex items-center justify-between gap-2">
-                            <label class="text-[11px] text-slate-400">Order Quantity:</label>
-                            <div class="flex items-center gap-1">
-                                <input type="number" min="1" max="500" x-model.number="costQty" class="w-16 px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white text-center font-bold">
-                                <span class="text-[10px] text-slate-500">pcs</span>
-                            </div>
-                        </div>
-                        <button type="button" @click="proceedToOrder(costQty)" :disabled="ordering || saving" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 hover:from-emerald-500 hover:to-cyan-500 text-white font-bold text-xs shadow-md shadow-emerald-600/30 transition flex items-center justify-center gap-2">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" /></svg>
-                            <span x-show="!ordering">Order This Design &rarr;</span>
-                            <span x-show="ordering">Preparing Checkout...</span>
-                        </button>
-                    </div>
-                </div>
-            </template>
-
+        <!-- ======================================================== -->
+        <!-- RIGHT: TRANSFORMATION & PROPERTIES PANEL (Desktop) -->
+        <!-- ======================================================== -->
+        <div x-show="desktopRightOpen" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="translate-x-full opacity-0" x-transition:enter-end="translate-x-0 opacity-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="translate-x-0 opacity-100" x-transition:leave-end="translate-x-full opacity-0" class="hidden lg:flex w-80 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-l border-slate-200 dark:border-slate-800 flex-col shrink-0 overflow-y-auto studio-scroll p-4 space-y-4 z-20 transition-colors shadow-lg">
+            @include('editor.partials.properties-content')
         </div>
 
     </div>
 
     <!-- ======================================================== -->
-    <!-- 3. MODAL: 3D PRODUCT PREVIEW -->
+    <!-- 4. FLOATING MOBILE BOTTOM NAVIGATION DOCK (< 1024px) -->
     <!-- ======================================================== -->
-    <div x-show="show3DModal" x-transition class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4">
-        <div class="w-full max-w-4xl bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col h-[75vh]">
-            <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">3D REAL-TIME</span>
-                    <h3 class="text-sm font-bold text-white">Three.js Interactive Product Preview</h3>
+    <div class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl border-t border-slate-200/80 dark:border-slate-800/80 px-2 py-1.5 shadow-[0_-10px_25px_rgba(0,0,0,0.1)] flex items-center justify-around transition-colors">
+        
+        <!-- Tab 1: Add Elements (Upload, Text, Shapes, Themes) -->
+        <button type="button" @click="openMobileSheet('add')" class="flex flex-col items-center gap-0.5 py-1 px-2.5 rounded-xl transition" :class="mobileSheetOpen && mobileTab === 'add' ? 'text-violet-600 dark:text-violet-400 font-bold' : 'text-slate-600 dark:text-slate-400'">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            <span class="text-[10px]">Add</span>
+        </button>
+
+        <!-- Tab 2: Properties & Edit -->
+        <button type="button" @click="openMobileSheet('props')" class="flex flex-col items-center gap-0.5 py-1 px-2.5 rounded-xl transition relative" :class="mobileSheetOpen && mobileTab === 'props' ? 'text-violet-600 dark:text-violet-400 font-bold' : 'text-slate-600 dark:text-slate-400'">
+            <div class="relative">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+                <span x-show="selectedProps" class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-violet-600 animate-ping"></span>
+            </div>
+            <span class="text-[10px]">Edit</span>
+        </button>
+
+        <!-- Tab 3: Layers -->
+        <button type="button" @click="openMobileSheet('layers')" class="flex flex-col items-center gap-0.5 py-1 px-2.5 rounded-xl transition relative" :class="mobileSheetOpen && mobileTab === 'layers' ? 'text-violet-600 dark:text-violet-400 font-bold' : 'text-slate-600 dark:text-slate-400'">
+            <div class="relative">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2"/></svg>
+                <span x-show="layersList.length > 0" class="absolute -top-1 -right-2 px-1 rounded-full bg-violet-600 text-white text-[8px] font-black" x-text="layersList.length"></span>
+            </div>
+            <span class="text-[10px]">Layers</span>
+        </button>
+
+        <!-- Tab 4: Garments & Options -->
+        <button type="button" @click="openMobileSheet('garment')" class="flex flex-col items-center gap-0.5 py-1 px-2.5 rounded-xl transition" :class="mobileSheetOpen && mobileTab === 'garment' ? 'text-violet-600 dark:text-violet-400 font-bold' : 'text-slate-600 dark:text-slate-400'">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4 4 4 0 014-4c1.1 0 2.1.4 2.8 1.2l6.4-6.4a2 2 0 112.8 2.8l-6.4 6.4c.8.7 1.2 1.7 1.2 2.8a4 4 0 01-4 4z"/></svg>
+            <span class="text-[10px]">Garment</span>
+        </button>
+
+        <!-- Tab 5: Order & Cost -->
+        <button type="button" @click="openMobileSheet('order')" class="flex flex-col items-center gap-0.5 py-1 px-2.5 rounded-xl transition" :class="mobileSheetOpen && mobileTab === 'order' ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'text-slate-600 dark:text-slate-400'">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+            <span class="text-[10px]">Order</span>
+        </button>
+
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- 5. MOBILE BOTTOM SHEET DRAWER (< 1024px) -->
+    <!-- ======================================================== -->
+    <div x-show="mobileSheetOpen"
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
+         class="lg:hidden fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-sm"
+         @click="closeMobileSheet()">
+    </div>
+
+    <div x-show="mobileSheetOpen"
+         x-transition:enter="transition cubic-bezier(0.16, 1, 0.3, 1) duration-300 transform"
+         x-transition:enter-start="translate-y-full"
+         x-transition:enter-end="translate-y-0"
+         x-transition:leave="transition ease-in duration-200 transform"
+         x-transition:leave-start="translate-y-0"
+         x-transition:leave-end="translate-y-full"
+         class="lg:hidden fixed bottom-0 inset-x-0 z-50 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 rounded-t-3xl shadow-2xl flex flex-col max-h-[78vh] transition-colors">
+        
+        <!-- Drag Handle Indicator -->
+        <div class="py-2.5 flex items-center justify-center cursor-pointer" @click="closeMobileSheet()">
+            <div class="w-12 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700"></div>
+        </div>
+
+        <!-- Sheet Header -->
+        <div class="px-5 pb-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+            <h3 class="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-white flex items-center gap-2">
+                <span x-show="mobileTab === 'add'">🎨 Add Design Assets</span>
+                <span x-show="mobileTab === 'props'">⚙️ Properties & Formatting</span>
+                <span x-show="mobileTab === 'layers'">📚 Canvas Layers</span>
+                <span x-show="mobileTab === 'garment'">👕 Garment & Color Specifications</span>
+                <span x-show="mobileTab === 'order'">🛒 Order & Live Pricing</span>
+            </h3>
+            <button type="button" @click="closeMobileSheet()" class="p-1 rounded-xl text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+
+        <!-- Sub-tabs when Mobile Tab is 'add' -->
+        <template x-if="mobileTab === 'add'">
+            <div class="grid grid-cols-4 p-1.5 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                <button type="button" @click="activeSidebarTab = 'upload'" :class="activeSidebarTab === 'upload' ? 'bg-violet-600 text-white rounded-lg shadow-sm font-bold' : ''" class="py-1.5 text-center transition">Upload</button>
+                <button type="button" @click="activeSidebarTab = 'text'" :class="activeSidebarTab === 'text' ? 'bg-violet-600 text-white rounded-lg shadow-sm font-bold' : ''" class="py-1.5 text-center transition">Text</button>
+                <button type="button" @click="activeSidebarTab = 'shapes'" :class="activeSidebarTab === 'shapes' ? 'bg-violet-600 text-white rounded-lg shadow-sm font-bold' : ''" class="py-1.5 text-center transition">Shapes</button>
+                <button type="button" @click="activeSidebarTab = 'templates'" :class="activeSidebarTab === 'templates' ? 'bg-violet-600 text-white rounded-lg shadow-sm font-bold' : ''" class="py-1.5 text-center transition">Themes</button>
+            </div>
+        </template>
+
+        <!-- Sheet Scrollable Content -->
+        <div class="flex-1 overflow-y-auto studio-scroll p-4 space-y-4 pb-8">
+            <template x-if="mobileTab === 'add'">
+                <div>@include('editor.partials.tab-content')</div>
+            </template>
+            <template x-if="mobileTab === 'props'">
+                <div>@include('editor.partials.properties-content')</div>
+            </template>
+            <template x-if="mobileTab === 'layers'">
+                <div>@include('editor.partials.layers-content')</div>
+            </template>
+            <template x-if="mobileTab === 'garment'">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Garment Silhouette</label>
+                        <select x-model="garmentType" @change="switchGarmentType(garmentType)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-900 dark:text-white">
+                            <option value="jersey">🎽 Apex Pro Esports Jersey</option>
+                            <option value="bag">👜 Campus Minimalist Tote (Bag)</option>
+                            <option value="tshirt">👕 Quantum Boxy Heavy Cotton Tee</option>
+                            <option value="hoodie">🧥 AeroDrop Heavyweight Hoodie</option>
+                            <option value="cap">🧢 Heritage 6-Panel Snapback Cap</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Garment View</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" @click="switchView('front')" :class="activeView === 'front' ? 'bg-violet-600 text-white font-bold' : 'bg-slate-100 dark:bg-slate-950 text-slate-700 dark:text-slate-300'" class="py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 text-xs transition">
+                                Front View
+                            </button>
+                            <button type="button" @click="switchView('back')" :class="activeView === 'back' ? 'bg-violet-600 text-white font-bold' : 'bg-slate-100 dark:bg-slate-950 text-slate-700 dark:text-slate-300'" class="py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 text-xs transition">
+                                Back View
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Fabric Color Palette</label>
+                        <div class="flex flex-wrap gap-2">
+                            <template x-for="c in colorOptions" :key="c.hex">
+                                <button type="button" @click="setProductColor(c.hex)" :class="productColor.toLowerCase() === c.hex.toLowerCase() ? 'scale-110 ring-2 ring-violet-500 shadow-md' : 'opacity-80'" class="w-8 h-8 rounded-full border border-slate-300 dark:border-slate-700 transition" :style="'background-color:' + c.hex" :title="c.name"></button>
+                            </template>
+                            <label class="w-8 h-8 rounded-full border-2 border-slate-400 cursor-pointer overflow-hidden flex items-center justify-center p-0 shadow-sm" :style="'background-color:' + productColor">
+                                <input type="color" :value="productColor" @input="setProductColor($event.target.value)" class="opacity-0 w-0 h-0 absolute cursor-pointer">
+                                <svg class="w-4 h-4 text-white drop-shadow mix-blend-difference pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4 4 4 0 014-4c1.1 0 2.1.4 2.8 1.2l6.4-6.4a2 2 0 112.8 2.8l-6.4 6.4c.8.7 1.2 1.7 1.2 2.8a4 4 0 01-4 4z"/></svg>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Fabric Grade</label>
+                            <select x-model="selectedFabricId" @change="onFabricSelect()" class="w-full px-2 py-2 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-900 dark:text-white">
+                                <template x-for="f in currentGarmentFabrics" :key="f.id">
+                                    <option :value="f.id" x-text="f.name" class="bg-white dark:bg-slate-900"></option>
+                                </template>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Garment Size</label>
+                            <select x-model="garmentSize" class="w-full px-2 py-2 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-900 dark:text-white">
+                                <option value="XS">XS</option>
+                                <option value="S">S</option>
+                                <option value="M">M</option>
+                                <option value="L">L</option>
+                                <option value="XL">XL</option>
+                                <option value="XXL">XXL</option>
+                            </select>
+                        </div>
+                    </div>
                 </div>
-                <button type="button" @click="close3DPreview()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+            </template>
+            <template x-if="mobileTab === 'order'">
+                @include('editor.partials.order-content')
+            </template>
+        </div>
+
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- 6. MODAL: 3D PRODUCT PREVIEW -->
+    <!-- ======================================================== -->
+    <div x-show="show3DModal" x-transition class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-3 sm:p-4">
+        <div class="w-full max-w-4xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col h-[82vh]">
+            <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-cyan-500/20 text-cyan-600 dark:text-cyan-300 border border-cyan-500/30">3D REAL-TIME</span>
+                    <h3 class="text-sm font-bold text-slate-900 dark:text-white">Three.js Interactive Product Preview</h3>
+                </div>
+                <button type="button" @click="close3DPreview()" class="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
@@ -1134,9 +920,9 @@
                 <!-- 3D Canvas mounts here -->
             </div>
 
-            <div class="px-6 py-3 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
-                <span>Drag to Rotate 360° • Scroll to Zoom</span>
-                <button type="button" @click="close3DPreview()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition">
+            <div class="px-5 py-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
+                <span>Drag to Rotate 360° • Scroll / Pinch to Zoom</span>
+                <button type="button" @click="close3DPreview()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-900 dark:text-white font-bold text-xs transition">
                     Back to 2D Editor
                 </button>
             </div>
@@ -1144,32 +930,32 @@
     </div>
 
     <!-- ======================================================== -->
-    <!-- 4. MODAL: PRINT COST & COMPATIBILITY CHECKER -->
+    <!-- 7. MODAL: PRINT COST & COMPATIBILITY CHECKER -->
     <!-- ======================================================== -->
-    <div x-show="showCostModal" x-transition class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4">
-        <div class="w-full max-w-2xl bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
-            <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+    <div x-show="showCostModal" x-transition class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-3 sm:p-4">
+        <div class="w-full max-w-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+            <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
                 <div class="flex items-center gap-2">
-                    <span class="p-1 rounded-lg bg-emerald-500/20 text-emerald-400">
+                    <span class="p-1.5 rounded-xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
                     </span>
-                    <h3 class="text-sm font-bold text-white">Print Cost & Compatibility Calculator</h3>
+                    <h3 class="text-sm font-bold text-slate-900 dark:text-white">Print Cost & Compatibility Calculator</h3>
                 </div>
-                <button type="button" @click="showCostModal = false" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                <button type="button" @click="showCostModal = false" class="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
 
-            <div class="p-6 overflow-y-auto space-y-5">
+            <div class="p-6 overflow-y-auto studio-scroll space-y-5">
                 <!-- Calculator Inputs -->
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-400 mb-1">Order Quantity</label>
-                        <input type="number" min="1" max="10000" x-model="costQty" @input="recalculateCost()" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs focus:border-violet-500">
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Order Quantity</label>
+                        <input type="number" min="1" max="10000" x-model="costQty" @input="recalculateCost()" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs focus:border-violet-500">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-400 mb-1">Print Technology</label>
-                        <select x-model="costMethod" @change="recalculateCost()" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs focus:border-violet-500">
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Print Technology</label>
+                        <select x-model="costMethod" @change="recalculateCost()" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs focus:border-violet-500">
                             <option value="dtf">DTF (Direct to Film)</option>
                             <option value="screen">Screen Printing (Bulk)</option>
                             <option value="dtg">DTG (Photographic)</option>
@@ -1178,8 +964,8 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-400 mb-1">Print Locations</label>
-                        <select x-model="costLocations" @change="recalculateCost()" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs focus:border-violet-500">
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Print Locations</label>
+                        <select x-model="costLocations" @change="recalculateCost()" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs focus:border-violet-500">
                             <option value="1">Front Only (1 Location)</option>
                             <option value="2">Front & Back (2 Locations)</option>
                         </select>
@@ -1188,25 +974,25 @@
 
                 <!-- Cost Breakdown Card -->
                 <template x-if="costCalculation">
-                    <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-3">
-                        <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3">
+                        <div class="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
                             <div>
-                                <span class="text-xs text-slate-400">Total Estimated Cost</span>
-                                <div class="text-2xl font-black text-emerald-400" x-text="'৳' + Number(costCalculation.total_estimated).toLocaleString()"></div>
+                                <span class="text-xs text-slate-500 dark:text-slate-400">Total Estimated Cost</span>
+                                <div class="text-2xl font-black text-emerald-600 dark:text-emerald-400" x-text="'৳' + Number(costCalculation.total_estimated).toLocaleString()"></div>
                             </div>
                             <div class="text-right">
-                                <span class="text-xs text-slate-400">Unit Price</span>
-                                <div class="text-lg font-bold text-white" x-text="'৳' + costCalculation.unit_price + ' / unit'"></div>
+                                <span class="text-xs text-slate-500 dark:text-slate-400">Unit Price</span>
+                                <div class="text-lg font-bold text-slate-900 dark:text-white" x-text="'৳' + costCalculation.unit_price + ' / unit'"></div>
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-2 gap-2 text-xs text-slate-400">
-                            <div class="flex justify-between"><span>Base Garment:</span> <strong class="text-slate-200" x-text="'৳' + costCalculation.garment_unit_discounted"></strong></div>
-                            <div class="flex justify-between"><span>Print Fee:</span> <strong class="text-slate-200" x-text="'৳' + costCalculation.printing_unit_cost"></strong></div>
-                            <div class="flex justify-between"><span>Handling Fee:</span> <strong class="text-slate-200" x-text="'৳' + costCalculation.customization_unit_cost"></strong></div>
-                            <div class="flex justify-between"><span>Volume Discount:</span> <strong class="text-violet-400" x-text="costCalculation.volume_discount_percent + '% OFF'"></strong></div>
-                            <div class="flex justify-between"><span>Delivery:</span> <strong class="text-slate-200" x-text="costCalculation.delivery_cost > 0 ? '৳' + costCalculation.delivery_cost : 'FREE'"></strong></div>
-                            <div class="flex justify-between"><span>Platform Fee (5%):</span> <strong class="text-slate-200" x-text="'৳' + costCalculation.platform_margin"></strong></div>
+                        <div class="grid grid-cols-2 gap-2 text-xs text-slate-600 dark:text-slate-400">
+                            <div class="flex justify-between"><span>Base Garment:</span> <strong class="text-slate-900 dark:text-slate-200" x-text="'৳' + costCalculation.garment_unit_discounted"></strong></div>
+                            <div class="flex justify-between"><span>Print Fee:</span> <strong class="text-slate-900 dark:text-slate-200" x-text="'৳' + costCalculation.printing_unit_cost"></strong></div>
+                            <div class="flex justify-between"><span>Handling Fee:</span> <strong class="text-slate-900 dark:text-slate-200" x-text="'৳' + costCalculation.customization_unit_cost"></strong></div>
+                            <div class="flex justify-between"><span>Volume Discount:</span> <strong class="text-violet-600 dark:text-violet-400" x-text="costCalculation.volume_discount_percent + '% OFF'"></strong></div>
+                            <div class="flex justify-between"><span>Delivery:</span> <strong class="text-slate-900 dark:text-slate-200" x-text="costCalculation.delivery_cost > 0 ? '৳' + costCalculation.delivery_cost : 'FREE'"></strong></div>
+                            <div class="flex justify-between"><span>Platform Fee (5%):</span> <strong class="text-slate-900 dark:text-slate-200" x-text="'৳' + costCalculation.platform_margin"></strong></div>
                         </div>
                     </div>
                 </template>
@@ -1215,14 +1001,14 @@
                 <template x-if="costWarnings.length > 0 || costRecommendations.length > 0">
                     <div class="space-y-2">
                         <template x-for="w in costWarnings" :key="w.title">
-                            <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300">
+                            <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-700 dark:text-rose-300">
                                 <div class="font-bold flex items-center gap-1.5" x-text="'⚠️ ' + w.title"></div>
                                 <div class="mt-0.5 text-[11px]" x-text="w.message"></div>
                             </div>
                         </template>
 
                         <template x-for="r in costRecommendations" :key="r.title">
-                            <div class="p-3 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-xs text-cyan-300">
+                            <div class="p-3 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-xs text-cyan-700 dark:text-cyan-300">
                                 <div class="font-bold flex items-center gap-1.5" x-text="'💡 ' + r.title"></div>
                                 <div class="mt-0.5 text-[11px]" x-text="r.message"></div>
                             </div>
@@ -1231,8 +1017,8 @@
                 </template>
             </div>
 
-            <div class="px-6 py-3 border-t border-slate-800 flex items-center justify-between">
-                <button type="button" @click="showCostModal = false" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition">
+            <div class="px-6 py-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <button type="button" @click="showCostModal = false" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-white font-bold text-xs transition">
                     Close
                 </button>
                 <button type="button" @click="proceedToBulkOrder()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-bold text-xs shadow-lg transition">
@@ -1264,6 +1050,7 @@ function editorApp() {
         jerseyAccentColors: ['#06B6D4', '#7C3AED', '#F59E0B', '#E11D48', '#F8FAFC', '#10B981'],
         aspectRatioLocked: false,
         ordering: false,
+        autoScale: 1.0,
         zoomLevel: 1.0,
         dragOver: false,
         saving: false,
@@ -1282,6 +1069,55 @@ function editorApp() {
         costRecommendations: [],
         editor: null,
         threeEngine: null,
+        
+        // Mobile UI drawer state
+        mobileSheetOpen: false,
+        mobileTab: null,
+        desktopLeftOpen: true,
+        desktopRightOpen: true,
+
+        get effectiveScale() {
+            return (this.autoScale * this.zoomLevel).toFixed(3);
+        },
+
+        calcResponsiveScale() {
+            const stage = document.getElementById('stage-viewport');
+            if (!stage) return;
+            const isMobile = window.innerWidth < 640;
+            const padX = isMobile ? 12 : 36;
+            const padY = isMobile ? 12 : 36;
+            const availW = stage.clientWidth - padX;
+            const availH = stage.clientHeight - padY;
+            if (availW <= 0 || availH <= 0) return;
+
+            const scaleW = availW / 620;
+            const scaleH = availH / 680;
+            const fit = Math.min(scaleW, scaleH);
+            this.autoScale = Math.max(0.35, Math.min(1.15, fit));
+            
+            this.$nextTick(() => {
+                if (this.editor && this.editor.canvas) {
+                    this.editor.canvas.calcOffset();
+                }
+            });
+        },
+
+        openMobileSheet(tab) {
+            if (this.mobileSheetOpen && this.mobileTab === tab) {
+                this.closeMobileSheet();
+                return;
+            }
+            this.mobileTab = tab;
+            this.mobileSheetOpen = true;
+        },
+
+        closeMobileSheet() {
+            this.mobileSheetOpen = false;
+            this.mobileTab = null;
+            this.$nextTick(() => {
+                this.calcResponsiveScale();
+            });
+        },
 
         // Color Swatches
         colorOptions: [
@@ -1379,7 +1215,7 @@ function editorApp() {
             }
             this.recalculateCost();
             if (typeof window.showToast === 'function') {
-                window.showToast('info', 'Fabric selected: ' + (this.selectedFabricName || 'Standard'));
+                window.showToast('info', 'Fabric: ' + (this.selectedFabricName || 'Standard'));
             }
         },
 
@@ -1416,7 +1252,6 @@ function editorApp() {
                     ];
                 }
 
-                // Initial layout dimensions
                 const initialConf = (this.layoutConfigs[this.garmentType] || this.layoutConfigs.tshirt).front;
 
                 // Instantiate 2D Fabric Engine
@@ -1452,24 +1287,20 @@ function editorApp() {
                     this.editor.setAspectLocked(this.aspectRatioLocked);
                 }
 
-                // Apply initial layout dimensions & bounds
                 this.applyGarmentLayout();
+                this.calcResponsiveScale();
 
-                // Initial fabric assignment if not already set
                 const initialFabs = this.currentGarmentFabrics;
                 if (!this.selectedFabricId && initialFabs.length > 0) {
                     this.selectedFabricId = initialFabs[0].id;
                     this.selectedFabricName = initialFabs[0].name;
                 }
 
-                // Auto-load existing customization if opened for editing
                 @if(!empty($customization) && !empty($customization->config_json))
                     this.editor.loadDesignJSON(@json($customization->config_json));
                 @elseif(!empty($importedArtwork))
-                    // Auto-load artwork passed from AI Studio
                     this.editor.addImageFromUrl('{{ $importedArtwork }}');
                 @else
-                    // Load starter template
                     if (this.sampleGraphics[0] && this.sampleGraphics[0].svg) {
                         this.insertGraphic(this.sampleGraphics[0].svg);
                     }
@@ -1540,7 +1371,7 @@ function editorApp() {
             if (this.editor && typeof this.editor.resetAspectRatio === 'function') {
                 this.editor.resetAspectRatio();
                 if (typeof window.showToast === 'function') {
-                    window.showToast('info', 'Restored natural 1:1 aspect ratio.');
+                    window.showToast('info', 'Restored 1:1 aspect ratio.');
                 }
             }
         },
@@ -1564,6 +1395,7 @@ function editorApp() {
                 this.selectedFabricName = fabs[0].name;
             }
             this.applyGarmentLayout();
+            this.calcResponsiveScale();
             this.recalculateCost();
             this.$nextTick(() => {
                 if (this.editor) this.editor.canvas.calcOffset();
@@ -1576,7 +1408,7 @@ function editorApp() {
                     'hoodie': 'AeroDrop Heavyweight Hoodie',
                     'cap': 'Heritage 6-Panel Snapback Cap',
                 };
-                window.showToast('info', 'Active Garment: ' + (names[type] || type));
+                window.showToast('info', 'Garment: ' + (names[type] || type));
             }
         },
 
@@ -1584,6 +1416,7 @@ function editorApp() {
             this.activeView = v;
             if (this.editor) this.editor.switchView(v);
             this.applyGarmentLayout();
+            this.calcResponsiveScale();
         },
 
         setProductColor(hex) {
@@ -1593,7 +1426,7 @@ function editorApp() {
         },
 
         zoomIn() {
-            this.zoomLevel = Math.min(1.4, Math.round((this.zoomLevel + 0.1) * 10) / 10);
+            this.zoomLevel = Math.min(1.5, Math.round((this.zoomLevel + 0.1) * 10) / 10);
             this.$nextTick(() => {
                 if (this.editor) this.editor.canvas.calcOffset();
             });
@@ -1608,9 +1441,7 @@ function editorApp() {
 
         resetZoom() {
             this.zoomLevel = 1.0;
-            this.$nextTick(() => {
-                if (this.editor) this.editor.canvas.calcOffset();
-            });
+            this.calcResponsiveScale();
         },
 
         undo() {
@@ -1688,6 +1519,7 @@ function editorApp() {
             }
             this.editor.uploadImage(file)
                 .then(() => {
+                    if (this.mobileSheetOpen) this.closeMobileSheet();
                     if (typeof window.showToast === 'function') {
                         window.showToast('success', 'Image uploaded to canvas successfully!');
                     }
@@ -1702,14 +1534,21 @@ function editorApp() {
         insertGraphic(svgUrl) {
             if (!this.editor || !svgUrl) return;
             this.editor.addImageFromUrl(svgUrl);
+            if (this.mobileSheetOpen) this.closeMobileSheet();
         },
 
         addText(type) {
-            if (this.editor) this.editor.addText(type);
+            if (this.editor) {
+                this.editor.addText(type);
+                if (this.mobileSheetOpen) this.closeMobileSheet();
+            }
         },
 
         addShape(type) {
-            if (this.editor) this.editor.addShape(type);
+            if (this.editor) {
+                this.editor.addShape(type);
+                if (this.mobileSheetOpen) this.closeMobileSheet();
+            }
         },
 
         applyTemplate(key) {
@@ -1736,6 +1575,7 @@ function editorApp() {
                 }
             }, 100);
 
+            if (this.mobileSheetOpen) this.closeMobileSheet();
             if (typeof window.showToast === 'function') {
                 window.showToast('success', 'Applied template: ' + theme.name);
             }
@@ -2108,7 +1948,6 @@ function editorApp() {
             canvas.height = 820;
             const ctx = canvas.getContext('2d');
 
-            // 1. Studio Backdrop (Dark modern gradient)
             const bgGrad = ctx.createLinearGradient(0, 0, 1440, 820);
             bgGrad.addColorStop(0, '#0B0F19');
             bgGrad.addColorStop(0.5, '#0F172A');
@@ -2116,7 +1955,6 @@ function editorApp() {
             ctx.fillStyle = bgGrad;
             ctx.fillRect(0, 0, 1440, 820);
 
-            // Ambient spot glows behind mockups
             const glowFront = ctx.createRadialGradient(380, 440, 40, 380, 440, 340);
             glowFront.addColorStop(0, 'rgba(124, 58, 237, 0.16)');
             glowFront.addColorStop(1, 'rgba(0, 0, 0, 0)');
@@ -2129,7 +1967,6 @@ function editorApp() {
             ctx.fillStyle = glowBack;
             ctx.fillRect(710, 90, 700, 700);
 
-            // Vertical Center Studio Divider
             ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
             ctx.lineWidth = 1;
             ctx.setLineDash([6, 6]);
@@ -2139,14 +1976,12 @@ function editorApp() {
             ctx.stroke();
             ctx.setLineDash([]);
 
-            // 2. Render Mockup Views
             const frontCanvas = await this.renderSingleMockupCanvas('front', frontArtUrl);
             ctx.drawImage(frontCanvas, 70, 95, 580, 636);
 
             const backCanvas = await this.renderSingleMockupCanvas('back', backArtUrl);
             ctx.drawImage(backCanvas, 790, 95, 580, 636);
 
-            // 3. Top Header
             ctx.fillStyle = '#A78BFA';
             ctx.font = 'bold 20px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
             ctx.fillText('CAMPUSDROP', 60, 48);
@@ -2159,7 +1994,6 @@ function editorApp() {
             ctx.font = 'bold 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
             ctx.fillText(this.designTitle || 'Custom Campus Merch', 60, 80);
 
-            // Right header color & size pill
             const pillX = 1170;
             const pillY = 38;
             ctx.fillStyle = 'rgba(30, 41, 59, 0.85)';
@@ -2179,8 +2013,6 @@ function editorApp() {
             ctx.font = 'bold 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
             ctx.fillText(`SIZE: ${(this.garmentSize || 'M').toUpperCase()}  •  ${this.productColor.toUpperCase()}`, pillX + 42, pillY + 23);
 
-            // 4. View Indicator Badges
-            // Front View Badge
             const fBadgeX = 290;
             const fBadgeY = 746;
             ctx.fillStyle = 'rgba(124, 58, 237, 0.25)';
@@ -2191,7 +2023,6 @@ function editorApp() {
             ctx.font = 'bold 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
             ctx.fillText('FRONT VIEW', fBadgeX + 28, fBadgeY + 21);
 
-            // Back View Badge
             const bBadgeX = 1010;
             const bBadgeY = 746;
             ctx.fillStyle = 'rgba(16, 185, 129, 0.25)';
@@ -2202,7 +2033,6 @@ function editorApp() {
             ctx.font = 'bold 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
             ctx.fillText('BACK VIEW', bBadgeX + 32, bBadgeY + 21);
 
-            // 5. Studio Footer
             ctx.fillStyle = '#475569';
             ctx.font = '500 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
             ctx.fillText('CampusDrop Studio Edition • High Definition Commercial Apparel Render • 300 DPI Ready', 60, 796);
@@ -2339,7 +2169,6 @@ function editorApp() {
                     this.threeEngine.onWindowResize();
                 }
 
-                // Apply current 2D canvas artwork for both sides directly as 3D garment decals
                 try {
                     const frontData = await this.editor.getViewArtworkAsync('front', 'png', 2);
                     if (frontData && this.threeEngine) {
@@ -2410,7 +2239,6 @@ function editorApp() {
             }
 
             try {
-                // Save design to database first to get customization_id
                 const fullConfig = this.editor.exportDesignJSON();
                 let previewFront = null;
                 let previewBack = null;
@@ -2485,4 +2313,3 @@ function editorApp() {
 </script>
 @endpush
 @endsection
-

@@ -20,7 +20,7 @@
 
     @stack('styles')
 </head>
-<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-violet-600 selection:text-white relative overflow-x-hidden" x-data="{ mobileOpen: false }">
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-violet-600 selection:text-white relative overflow-x-hidden" x-data="{ mobileOpen: false }">
 
     <!-- Navigation Header -->
     @include('partials.navbar')
@@ -30,8 +30,10 @@
         @yield('content')
     </main>
 
-    <!-- Footer -->
-    @include('partials.footer')
+    <!-- Footer (Omitted on dedicated studio pages like editor) -->
+    @if(!request()->routeIs('editor.*'))
+        @include('partials.footer')
+    @endif
 
     <!-- Flash Messages Listener -->
     <script>
