@@ -201,11 +201,15 @@ export class CampusDropEditor {
                 json: null,
                 history: [],
                 historyIndex: -1,
+                width: this.options.width || 300,
+                height: this.options.height || 400,
             },
             back: {
                 json: null,
                 history: [],
                 historyIndex: -1,
+                width: this.options.width || 300,
+                height: this.options.height || 400,
             }
         };
 
@@ -470,6 +474,10 @@ export class CampusDropEditor {
         if (!this.canvas) return;
         this.canvas.setWidth(width);
         this.canvas.setHeight(height);
+        if (this.viewsData && this.viewsData[this.activeView]) {
+            this.viewsData[this.activeView].width = width;
+            this.viewsData[this.activeView].height = height;
+        }
         this.canvas.calcOffset();
         this.canvas.renderAll();
         this.checkBounds();
@@ -1140,6 +1148,8 @@ export class CampusDropEditor {
 
         // 1. Cache current view canvas
         this.viewsData[this.activeView].json = this.canvas.toJSON(['id', 'name', 'locked', 'lockMovementX', 'lockMovementY', 'lockRotation', 'lockScalingX', 'lockScalingY']);
+        this.viewsData[this.activeView].width = this.canvas.width;
+        this.viewsData[this.activeView].height = this.canvas.height;
 
         // 2. Switch active view pointer
         this.activeView = newView;
@@ -1210,9 +1220,14 @@ export class CampusDropEditor {
     /**
      * Export artwork for a specific view ('front' or 'back') asynchronously.
      */
-    async getViewArtworkAsync(view = 'front', format = 'png', multiplier = 1) {
+    async getViewArtworkAsync(view = 'front', format = 'png', multiplier = 1, targetW = null, targetH = null) {
         // Sync current active view into viewsData
         this.viewsData[this.activeView].json = this.canvas.toJSON(['id', 'name', 'locked', 'lockMovementX', 'lockMovementY', 'lockRotation', 'lockScalingX', 'lockScalingY']);
+        this.viewsData[this.activeView].width = this.canvas.width;
+        this.viewsData[this.activeView].height = this.canvas.height;
+
+        const viewW = targetW || this.viewsData[view]?.width || (view === this.activeView ? this.canvas.width : 300);
+        const viewH = targetH || this.viewsData[view]?.height || (view === this.activeView ? this.canvas.height : 400);
 
         if (view === this.activeView) {
             return this.canvas.toDataURL({
@@ -1225,15 +1240,15 @@ export class CampusDropEditor {
         const viewJson = this.viewsData[view]?.json;
         if (!viewJson || !viewJson.objects || viewJson.objects.length === 0) {
             const temp = document.createElement('canvas');
-            temp.width = (this.canvas.width || 360) * multiplier;
-            temp.height = (this.canvas.height || 460) * multiplier;
+            temp.width = viewW * multiplier;
+            temp.height = viewH * multiplier;
             return temp.toDataURL('image/png');
         }
 
         return new Promise((resolve) => {
             const offscreenCanvasEl = document.createElement('canvas');
-            offscreenCanvasEl.width = this.canvas.width || 360;
-            offscreenCanvasEl.height = this.canvas.height || 460;
+            offscreenCanvasEl.width = viewW;
+            offscreenCanvasEl.height = viewH;
             
             if (!window.fabric || !window.fabric.StaticCanvas) {
                 resolve(offscreenCanvasEl.toDataURL('image/png'));
@@ -1242,8 +1257,8 @@ export class CampusDropEditor {
 
             const offscreenFabric = new window.fabric.StaticCanvas(offscreenCanvasEl, {
                 backgroundColor: 'transparent',
-                width: this.canvas.width || 360,
-                height: this.canvas.height || 460,
+                width: viewW,
+                height: viewH,
             });
 
             offscreenFabric.loadFromJSON(viewJson, () => {

@@ -294,17 +294,31 @@
                      x-transition:enter-start="opacity-0 scale-95 -translate-y-2" 
                      x-transition:enter-end="opacity-100 scale-100 translate-y-0" 
                      class="absolute right-0 mt-2.5 w-72 rounded-3xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl border border-slate-200 dark:border-white/10 shadow-2xl p-2.5 z-50 text-xs divide-y divide-slate-100 dark:divide-slate-800">
-                    <div class="pb-2">
-                        <!-- Primary Combined Mockup (Front + Back) -->
+                    <div class="pb-2 space-y-1.5">
+                        <!-- Primary Combined Mockup (Front + Back JPG) -->
                         <button type="button" @click="exportCombinedMockup(); exportOpen = false" class="w-full text-left p-2.5 rounded-2xl bg-gradient-to-r from-violet-500/10 via-indigo-500/10 to-purple-500/10 dark:from-violet-600/25 dark:via-indigo-600/25 dark:to-purple-600/25 hover:from-violet-500/20 hover:to-purple-500/20 border border-violet-500/30 text-slate-900 dark:text-white flex items-center justify-between group transition-all">
                             <div class="flex items-center gap-2.5">
                                 <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-violet-600 to-indigo-600 flex items-center justify-center text-white font-black text-xs shadow-md">2-in-1</div>
                                 <div>
                                     <div class="font-black text-violet-700 dark:text-violet-200 flex items-center gap-1.5">
                                         Front & Back Merged
-                                        <span class="text-[8px] px-1.5 py-0.2 rounded-full bg-violet-600 text-white font-black uppercase">Pro</span>
+                                        <span class="text-[8px] px-1.5 py-0.2 rounded-full bg-violet-600 text-white font-black uppercase">JPG</span>
                                     </div>
                                     <div class="text-[9px] text-slate-500 dark:text-slate-400">1 single composite image</div>
+                                </div>
+                            </div>
+                        </button>
+
+                        <!-- PDF Presentation Spec Sheet (Front + Back) -->
+                        <button type="button" @click="exportPDF(); exportOpen = false" class="w-full text-left p-2.5 rounded-2xl bg-gradient-to-r from-rose-500/10 via-pink-500/10 to-purple-500/10 dark:from-rose-600/20 dark:via-pink-600/20 dark:to-purple-600/20 hover:from-rose-500/20 hover:to-pink-500/20 border border-rose-500/30 text-slate-900 dark:text-white flex items-center justify-between group transition-all">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-rose-500 to-red-600 flex items-center justify-center text-white font-black text-xs shadow-md">PDF</div>
+                                <div>
+                                    <div class="font-black text-rose-600 dark:text-rose-200 flex items-center gap-1.5">
+                                        PDF Spec Sheet (Front + Back)
+                                        <span class="text-[8px] px-1.5 py-0.2 rounded-full bg-rose-600 text-white font-black uppercase">NEW</span>
+                                    </div>
+                                    <div class="text-[9px] text-slate-500 dark:text-slate-400">High-res vector & raster spec deck</div>
                                 </div>
                             </div>
                         </button>
@@ -2076,11 +2090,9 @@ function editorApp() {
             if (artworkDataUrl) {
                 const artImg = await this.loadImage(artworkDataUrl);
                 if (artImg) {
-                    let artX = 130, artY = 130, artW = 360, artH = 460;
-                    if (this.garmentType === 'cap') {
-                        artX = 180; artY = 220; artW = 260; artH = 180;
-                    }
-                    ctx.drawImage(artImg, artX, artY, artW, artH);
+                    const confs = this.layoutConfigs[this.garmentType] || this.layoutConfigs.tshirt;
+                    const cfg = confs[view] || confs.front || this.layoutConfigs.tshirt.front;
+                    ctx.drawImage(artImg, cfg.left, cfg.top, cfg.width, cfg.height);
                 }
             }
             return canvas;
@@ -2187,7 +2199,55 @@ function editorApp() {
             return canvas;
         },
 
-        /* ==================== EXPORT ENGINE ==================== */
+        /* ==================== EXPORT ENGINE & DOWNLOAD HELPERS ==================== */
+        downloadCanvasAsFile(canvas, filename, mimeType = 'image/png', quality = 0.95) {
+            if (canvas && typeof canvas.toBlob === 'function') {
+                canvas.toBlob((blob) => {
+                    if (!blob) {
+                        this.downloadDataUrl(canvas.toDataURL(mimeType, quality), filename);
+                        return;
+                    }
+                    this.triggerBlobDownload(blob, filename);
+                }, mimeType, quality);
+            } else {
+                this.downloadDataUrl(canvas.toDataURL(mimeType, quality), filename);
+            }
+        },
+
+        triggerBlobDownload(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.style.display = 'none';
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => {
+                try {
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                } catch (e) {}
+            }, 1500);
+        },
+
+        async downloadDataUrl(dataUrl, filename) {
+            try {
+                const res = await fetch(dataUrl);
+                const blob = await res.blob();
+                this.triggerBlobDownload(blob, filename);
+            } catch (e) {
+                const a = document.createElement('a');
+                a.style.display = 'none';
+                a.href = dataUrl;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                setTimeout(() => {
+                    try { document.body.removeChild(a); } catch (err) {}
+                }, 800);
+            }
+        },
+
         async exportCombinedMockup() {
             if (!this.editor) return;
             if (typeof window.showToast === 'function') {
@@ -2195,17 +2255,16 @@ function editorApp() {
             }
 
             try {
-                const frontArt = await this.editor.getViewArtworkAsync('front', 'png', 2);
-                const backArt = await this.editor.getViewArtworkAsync('back', 'png', 2);
+                const confs = this.layoutConfigs[this.garmentType] || this.layoutConfigs.tshirt;
+                const frontCfg = confs.front || this.layoutConfigs.tshirt.front;
+                const backCfg = confs.back || confs.front || this.layoutConfigs.tshirt.back;
+
+                const frontArt = await this.editor.getViewArtworkAsync('front', 'png', 2, frontCfg.width, frontCfg.height);
+                const backArt = await this.editor.getViewArtworkAsync('back', 'png', 2, backCfg.width, backCfg.height);
                 const composite = await this.renderCombinedStudioMockup(frontArt, backArt);
 
-                const dataUrl = composite.toDataURL('image/jpeg', 0.95);
-                const a = document.createElement('a');
-                a.href = dataUrl;
-                a.download = (this.designTitle.replace(/\s+/g, '_') || 'campusdrop') + '_' + this.garmentType.toUpperCase() + '_FRONT_BACK_MOCKUP.jpg';
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
+                const filename = (this.designTitle.replace(/\s+/g, '_') || 'campusdrop') + '_' + this.garmentType.toUpperCase() + '_FRONT_BACK_MOCKUP.jpg';
+                this.downloadCanvasAsFile(composite, filename, 'image/jpeg', 0.95);
 
                 if (typeof window.showToast === 'function') {
                     window.showToast('success', 'Downloaded Front & Back combined mockup!');
@@ -2223,16 +2282,14 @@ function editorApp() {
             const targetView = view || this.activeView;
 
             try {
-                const artworkUrl = await this.editor.getViewArtworkAsync(targetView, 'png', 2);
+                const confs = this.layoutConfigs[this.garmentType] || this.layoutConfigs.tshirt;
+                const cfg = confs[targetView] || confs.front || this.layoutConfigs.tshirt.front;
+
+                const artworkUrl = await this.editor.getViewArtworkAsync(targetView, 'png', 2, cfg.width, cfg.height);
                 const canvas = await this.renderSingleMockupCanvas(targetView, artworkUrl);
 
-                const dataUrl = canvas.toDataURL('image/png');
-                const a = document.createElement('a');
-                a.href = dataUrl;
-                a.download = (this.designTitle.replace(/\s+/g, '_') || 'campusdrop') + '_' + this.garmentType.toUpperCase() + '_' + targetView.toUpperCase() + '_MOCKUP.png';
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
+                const filename = (this.designTitle.replace(/\s+/g, '_') || 'campusdrop') + '_' + this.garmentType.toUpperCase() + '_' + targetView.toUpperCase() + '_MOCKUP.png';
+                this.downloadCanvasAsFile(canvas, filename, 'image/png');
 
                 if (typeof window.showToast === 'function') {
                     window.showToast('info', 'Downloaded ' + targetView.toUpperCase() + ' ' + this.garmentType.toUpperCase() + ' mockup.');
@@ -2253,18 +2310,148 @@ function editorApp() {
             await this.exportMockupPNG('front');
             setTimeout(async () => {
                 await this.exportMockupPNG('back');
-            }, 500);
+            }, 600);
+        },
+
+        async exportPDF() {
+            if (!this.editor) return;
+            if (typeof window.showToast === 'function') {
+                window.showToast('info', 'Generating High-Res Spec Sheet PDF...');
+            }
+
+            try {
+                const confs = this.layoutConfigs[this.garmentType] || this.layoutConfigs.tshirt;
+                const frontCfg = confs.front || this.layoutConfigs.tshirt.front;
+                const backCfg = confs.back || confs.front || this.layoutConfigs.tshirt.back;
+
+                const frontArt = await this.editor.getViewArtworkAsync('front', 'png', 2, frontCfg.width, frontCfg.height);
+                const backArt = await this.editor.getViewArtworkAsync('back', 'png', 2, backCfg.width, backCfg.height);
+
+                const frontCanvas = await this.renderSingleMockupCanvas('front', frontArt);
+                const backCanvas = await this.renderSingleMockupCanvas('back', backArt);
+
+                const frontDataUrl = frontCanvas.toDataURL('image/jpeg', 0.95);
+                const backDataUrl = backCanvas.toDataURL('image/jpeg', 0.95);
+
+                const jsPDFConstructor = window.jsPDF || (typeof jsPDF !== 'undefined' ? jsPDF : null);
+                if (!jsPDFConstructor) {
+                    throw new Error('PDF generator library not loaded. Please refresh the page.');
+                }
+
+                // Landscape A4: 297mm x 210mm
+                const doc = new jsPDFConstructor({
+                    orientation: 'landscape',
+                    unit: 'mm',
+                    format: 'a4'
+                });
+
+                // Background color #0B0F19
+                doc.setFillColor(11, 15, 25);
+                doc.rect(0, 0, 297, 210, 'F');
+
+                // Decorative top gradient strip / accent line
+                doc.setFillColor(124, 58, 237);
+                doc.rect(0, 0, 297, 3, 'F');
+
+                // Brand Header
+                doc.setTextColor(167, 139, 250); // violet-400
+                doc.setFontSize(14);
+                doc.setFont('helvetica', 'bold');
+                doc.text('CAMPUSDROP', 16, 16);
+
+                doc.setTextColor(148, 163, 184); // slate-400
+                doc.setFontSize(9);
+                doc.setFont('helvetica', 'normal');
+                doc.text('•  OFFICIAL MERCH SPEC SHEET & TECH PACK', 57, 16);
+
+                // Design Title
+                doc.setTextColor(248, 250, 252); // slate-50
+                doc.setFontSize(15);
+                doc.setFont('helvetica', 'bold');
+                const titleText = this.designTitle || 'Custom Campus Apparel';
+                doc.text(titleText, 16, 24);
+
+                // Meta Pill on Top Right
+                doc.setFillColor(30, 41, 59);
+                doc.roundedRect(190, 10, 91, 17, 3, 3, 'F');
+                
+                doc.setTextColor(226, 232, 240);
+                doc.setFontSize(8);
+                doc.setFont('helvetica', 'bold');
+                const gLabel = (this.garmentType || 'merch').toUpperCase();
+                const sz = (this.garmentSize || 'M').toUpperCase();
+                const colHex = (this.productColor || '#0F172A').toUpperCase();
+                doc.text(`PRODUCT: ${gLabel}   |   SIZE: ${sz}`, 194, 16);
+                doc.text(`COLOR: ${colHex}   |   DATE: ${new Date().toLocaleDateString()}`, 194, 22);
+
+                // Divider line below header
+                doc.setDrawColor(51, 65, 85);
+                doc.setLineWidth(0.3);
+                doc.line(16, 29, 281, 29);
+
+                // Left Panel: Front Mockup
+                // Card background
+                doc.setFillColor(15, 23, 42);
+                doc.roundedRect(16, 33, 128, 155, 4, 4, 'F');
+                doc.setDrawColor(30, 41, 59);
+                doc.roundedRect(16, 33, 128, 155, 4, 4, 'S');
+
+                // Image in Left Panel: width 114mm, height = 125mm
+                const imgW = 114;
+                const imgH = 125;
+                doc.addImage(frontDataUrl, 'JPEG', 23, 40, imgW, imgH);
+
+                // Badge: FRONT VIEW
+                doc.setFillColor(124, 58, 237);
+                doc.roundedRect(56, 172, 48, 8, 4, 4, 'F');
+                doc.setTextColor(255, 255, 255);
+                doc.setFontSize(8);
+                doc.setFont('helvetica', 'bold');
+                doc.text('FRONT VIEW', 80, 177.5, { align: 'center' });
+
+                // Right Panel: Back Mockup
+                // Card background
+                doc.setFillColor(15, 23, 42);
+                doc.roundedRect(153, 33, 128, 155, 4, 4, 'F');
+                doc.setDrawColor(30, 41, 59);
+                doc.roundedRect(153, 33, 128, 155, 4, 4, 'S');
+
+                doc.addImage(backDataUrl, 'JPEG', 160, 40, imgW, imgH);
+
+                // Badge: BACK VIEW
+                doc.setFillColor(16, 185, 129);
+                doc.roundedRect(193, 172, 48, 8, 4, 4, 'F');
+                doc.setTextColor(255, 255, 255);
+                doc.setFontSize(8);
+                doc.setFont('helvetica', 'bold');
+                doc.text('BACK VIEW', 217, 177.5, { align: 'center' });
+
+                // Footer note
+                doc.setTextColor(100, 116, 139);
+                doc.setFontSize(7.5);
+                doc.setFont('helvetica', 'normal');
+                doc.text('High-Resolution Vector & Raster Production Spec Sheet • Generated by CampusDrop AI 3D Engine • Commercial Ready', 16, 198);
+                doc.text('Confidential apparel design file. All placement dimensions relative to 620x680 garment master canvas.', 16, 202);
+
+                const cleanName = (this.designTitle.replace(/\s+/g, '_') || 'campusdrop') + '_' + this.garmentType.toUpperCase() + '_SPEC_SHEET.pdf';
+                doc.save(cleanName);
+
+                if (typeof window.showToast === 'function') {
+                    window.showToast('success', 'Downloaded Front & Back Spec Sheet PDF!');
+                }
+            } catch (err) {
+                console.error('PDF Export Error:', err);
+                if (typeof window.showToast === 'function') {
+                    window.showToast('error', 'Failed to generate PDF: ' + err.message);
+                }
+            }
         },
 
         exportPrintPNG() {
             if (!this.editor) return;
             const dataUrl = this.editor.exportPrintArtwork('png', 3);
-            const a = document.createElement('a');
-            a.href = dataUrl;
-            a.download = (this.designTitle.replace(/\s+/g, '_') || 'campusdrop_design') + '_PRINT_300DPI.png';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
+            const filename = (this.designTitle.replace(/\s+/g, '_') || 'campusdrop_design') + '_PRINT_300DPI.png';
+            this.downloadDataUrl(dataUrl, filename);
             if (typeof window.showToast === 'function') {
                 window.showToast('info', 'Downloaded print-ready transparent PNG.');
             }
@@ -2274,14 +2461,8 @@ function editorApp() {
             if (!this.editor) return;
             const fullJson = this.editor.exportDesignJSON();
             const blob = new Blob([JSON.stringify(fullJson, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = (this.designTitle.replace(/\s+/g, '_') || 'campusdrop') + '.campusdrop.json';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
+            const filename = (this.designTitle.replace(/\s+/g, '_') || 'campusdrop') + '.campusdrop.json';
+            this.triggerBlobDownload(blob, filename);
             if (typeof window.showToast === 'function') {
                 window.showToast('info', 'Downloaded editable project JSON.');
             }

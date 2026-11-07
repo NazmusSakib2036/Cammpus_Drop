@@ -11,6 +11,7 @@
         "cropperjs": "^1.6.2",
         "fabric": "^5.5.2",
         "gsap": "^3.12.5",
+        "jspdf": "^4.2.1",
         "sortablejs": "^1.15.6",
         "sweetalert2": "^11.17.2",
         "three": "^0.173.0"
