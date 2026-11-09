@@ -33,7 +33,7 @@ html {
     color: #FFFFFF;
 }
 
-/* Glassmorphism Classes */
+/* Glassmorphism Classes - Default (Dark) */
 .glass-panel {
     background: rgba(16, 22, 35, 0.75);
     backdrop-filter: blur(16px);
@@ -99,4 +99,187 @@ html {
 .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
+}
+
+/* ==========================================================================
+   Comprehensive Adaptive Light Mode Engine (CampusDrop Frontend)
+   Applies across all pages when theme is toggled to light (html without .dark)
+   ========================================================================== */
+html:not(.dark),
+html[data-theme="light"] {
+    color-scheme: light;
+}
+
+/* 1. Base Body & Containers */
+html:not(.dark) body {
+    background-color: #f8fafc !important;
+    color: #0f172a !important;
+}
+
+html:not(.dark) .bg-slate-950 {
+    background-color: #f8fafc !important;
+}
+
+html:not(.dark) .bg-slate-900,
+html:not(.dark) .bg-slate-900\/90,
+html:not(.dark) .bg-slate-900\/80,
+html:not(.dark) .bg-slate-900\/70,
+html:not(.dark) .bg-slate-900\/60,
+html:not(.dark) .bg-slate-900\/50,
+html:not(.dark) .bg-slate-900\/40,
+html:not(.dark) .bg-slate-900\/30 {
+    background-color: #ffffff !important;
+}
+
+html:not(.dark) .bg-slate-950\/90,
+html:not(.dark) .bg-slate-950\/80 {
+    background-color: rgba(248, 250, 252, 0.95) !important;
+}
+
+/* 2. Glassmorphism in Light Mode */
+html:not(.dark) .glass-panel {
+    background: rgba(255, 255, 255, 0.92) !important;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(226, 232, 240, 0.9) !important;
+    box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.02) !important;
+}
+
+html:not(.dark) .glass-card {
+    background: rgba(255, 255, 255, 0.95) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(226, 232, 240, 0.85) !important;
+    box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.04) !important;
+}
+
+html:not(.dark) .glass-card:hover {
+    border-color: rgba(124, 58, 237, 0.45) !important;
+    box-shadow: 0 12px 32px -8px rgba(124, 58, 237, 0.15) !important;
+}
+
+html:not(.dark) .glass-dropdown {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.12) !important;
+}
+
+/* 3. Borders & Dividers in Light Mode */
+html:not(.dark) .border-slate-800,
+html:not(.dark) .border-slate-800\/80,
+html:not(.dark) .border-slate-800\/60,
+html:not(.dark) .border-slate-700,
+html:not(.dark) .border-slate-700\/80,
+html:not(.dark) .border-slate-700\/60 {
+    border-color: #e2e8f0 !important;
+}
+
+html:not(.dark) .divide-slate-800 > :not([hidden]) ~ :not([hidden]),
+html:not(.dark) .divide-slate-800\/80 > :not([hidden]) ~ :not([hidden]) {
+    border-color: #e2e8f0 !important;
+}
+
+/* 4. Text Colors in Light Mode */
+html:not(.dark) .text-white {
+    color: #0f172a !important;
+}
+
+html:not(.dark) .text-slate-200 {
+    color: #1e293b !important;
+}
+
+html:not(.dark) .text-slate-300 {
+    color: #334155 !important;
+}
+
+html:not(.dark) .text-slate-400 {
+    color: #475569 !important;
+}
+
+html:not(.dark) .text-slate-500 {
+    color: #64748b !important;
+}
+
+html:not(.dark) .text-gradient-primary {
+    background: linear-gradient(135deg, #0F172A 0%, #334155 40%, #7C3AED 100%) !important;
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+}
+
+/* 5. Preserve bright white text for Filled Brand Action Elements */
+html:not(.dark) button.bg-gradient-to-r,
+html:not(.dark) a.bg-gradient-to-r,
+html:not(.dark) button[class*="bg-violet-600"],
+html:not(.dark) a[class*="bg-violet-600"],
+html:not(.dark) button[class*="bg-indigo-600"],
+html:not(.dark) a[class*="bg-indigo-600"],
+html:not(.dark) button[class*="bg-cyan-600"],
+html:not(.dark) a[class*="bg-cyan-600"],
+html:not(.dark) button[class*="bg-emerald-600"],
+html:not(.dark) a[class*="bg-emerald-600"],
+html:not(.dark) button[class*="bg-rose-600"],
+html:not(.dark) a[class*="bg-rose-600"],
+html:not(.dark) .bg-violet-600,
+html:not(.dark) .bg-indigo-600,
+html:not(.dark) .bg-cyan-600,
+html:not(.dark) .bg-emerald-600,
+html:not(.dark) .bg-rose-600,
+html:not(.dark) .text-white-force {
+    color: #ffffff !important;
+}
+
+html:not(.dark) button.bg-gradient-to-r *,
+html:not(.dark) a.bg-gradient-to-r * {
+    color: #ffffff !important;
+}
+
+/* 6. Form Inputs & Selects in Light Mode */
+html:not(.dark) input:not([type="checkbox"]):not([type="radio"]),
+html:not(.dark) select,
+html:not(.dark) textarea {
+    background-color: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+}
+
+html:not(.dark) input:focus,
+html:not(.dark) select:focus,
+html:not(.dark) textarea:focus {
+    border-color: #7c3aed !important;
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15) !important;
+}
+
+html:not(.dark) input::placeholder,
+html:not(.dark) textarea::placeholder {
+    color: #94a3b8 !important;
+}
+
+/* 7. Grid Pattern in Light Mode */
+html:not(.dark) .bg-grid-pattern {
+    background-size: 32px 32px;
+    background-image: 
+        linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px) !important;
+}
+
+/* 8. Footer in Light Mode */
+html:not(.dark) footer {
+    background-color: #f1f5f9 !important;
+    border-top: 1px solid #e2e8f0 !important;
+    color: #475569 !important;
+}
+html:not(.dark) footer .text-white {
+    color: #0f172a !important;
+}
+html:not(.dark) footer .bg-slate-950 {
+    background-color: #e2e8f0 !important;
+}
+html:not(.dark) footer .border-slate-800,
+html:not(.dark) footer .border-slate-800\/80 {
+    border-color: #e2e8f0 !important;
+}
+
+/* 9. Hero Section & 3D Garment Canvas in Light Mode */
+html:not(.dark) #hero-3d-canvas {
+    background-color: #f1f5f9 !important;
 }

@@ -221,7 +221,14 @@ class OrderController extends Controller
         $customizationData = null;
         if (!empty($validated['customization_id'])) {
             $cust = Customization::find($validated['customization_id']);
-            $customizationData = $cust?->config_json;
+            if ($cust) {
+                $customizationData = $cust->config_json ?? [];
+                $customizationData['customization_id'] = $cust->id;
+                $customizationData['title'] = $cust->title;
+                $customizationData['preview_front'] = $cust->preview_front;
+                $customizationData['preview_back'] = $cust->preview_back;
+                $customizationData['preview_front_url'] = $cust->preview_front_url;
+            }
         }
 
         OrderItem::create([

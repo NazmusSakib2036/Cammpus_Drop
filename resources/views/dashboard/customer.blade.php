@@ -100,7 +100,7 @@
                     @forelse($customizations as $cust)
                     <div class="glass-card rounded-2xl p-3 border border-slate-800 space-y-2">
                         <div class="aspect-square rounded-xl bg-slate-900 overflow-hidden">
-                            <img src="{{ $cust->preview_front ?? $cust->product->featured_image }}" class="w-full h-full object-cover">
+                            <img src="{{ $cust->preview_front_url ?? ($cust->preview_front ? (request()->getBaseUrl() . '/' . ltrim($cust->preview_front, '/')) : ($cust->product->featured_image_url ?? $cust->product->featured_image)) }}" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='{{ $cust->product->featured_image_url ?? $cust->product->featured_image }}';">
                         </div>
                         <h4 class="font-bold text-white text-xs truncate">{{ $cust->title }}</h4>
                         <a href="{{ route('checkout') }}?customization_id={{ $cust->id }}" class="w-full py-1.5 rounded-lg bg-violet-600/30 hover:bg-violet-600 text-violet-300 hover:text-white text-center font-bold text-[10px] block transition">

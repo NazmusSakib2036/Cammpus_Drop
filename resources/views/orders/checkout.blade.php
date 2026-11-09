@@ -3,7 +3,7 @@
 @section('title', 'Complete Your Order — CampusDrop')
 
 @section('content')
-<div class="min-h-screen bg-slate-950 py-8 sm:py-12" x-data="checkoutApp({
+<div class="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 py-8 sm:py-12 transition-colors duration-200" x-data="checkoutApp({
     unitPrice: {{ $unitPrice }},
     quantity: {{ $quantity }},
     shippingCampus: {{ $shippingCampus }},
@@ -17,13 +17,13 @@
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         
         <!-- Header -->
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-800/80 pb-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-200 dark:border-slate-800/80 pb-6">
             <div>
-                <span class="text-xs font-bold uppercase tracking-wider text-violet-400 flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-violet-400 animate-pulse"></span>
+                <span class="text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-violet-500 animate-pulse"></span>
                     Order Finalization
                 </span>
-                <h1 class="text-2xl sm:text-3xl font-black font-display text-white mt-1">
+                <h1 class="text-2xl sm:text-3xl font-black font-display text-slate-900 dark:text-white mt-1">
                     Checkout & Production Dispatch
                 </h1>
             </div>

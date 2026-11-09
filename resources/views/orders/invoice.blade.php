@@ -74,8 +74,18 @@
                 <tbody class="divide-y divide-slate-100">
                     @foreach($order->items as $it)
                     <tr>
-                        <td class="py-3 font-bold text-slate-900">{{ $it->product->name }}</td>
-                        <td class="py-3 text-slate-600">{{ $it->size }} / {{ $it->color }}</td>
+                        <td class="py-3 font-bold text-slate-900">
+                            {{ $it->display_title }}
+                            @if($it->display_title !== $it->product->name)
+                                <div class="text-[10px] text-slate-500 font-normal">{{ $it->product->name }}</div>
+                            @endif
+                        </td>
+                        <td class="py-3 text-slate-600">
+                            {{ $it->size }} / {{ $it->color }}
+                            @if($it->fabric_name)
+                                <div class="text-[10px] text-indigo-600 font-medium">🧵 {{ $it->fabric_name }}</div>
+                            @endif
+                        </td>
                         <td class="py-3 text-center font-bold">{{ $it->quantity }}</td>
                         <td class="py-3 text-right">BDT {{ number_format($it->unit_price, 2) }}</td>
                         <td class="py-3 text-right font-bold text-slate-900">BDT {{ number_format($it->total_price, 2) }}</td>

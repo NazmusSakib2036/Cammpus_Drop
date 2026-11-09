@@ -36,7 +36,7 @@
                             <td class="p-4 text-slate-400">{{ $ord->created_at->format('M d, Y') }}</td>
                             <td class="p-4 text-white font-medium">
                                 @foreach($ord->items as $it)
-                                    <div>{{ $it->product->name }} ({{ $it->size }}) &times; {{ $it->quantity }}</div>
+                                    <div>{{ $it->display_title }} ({{ $it->size }}) &times; {{ $it->quantity }}</div>
                                 @endforeach
                             </td>
                             <td class="p-4 font-black text-white">৳{{ number_format($ord->total) }}</td>

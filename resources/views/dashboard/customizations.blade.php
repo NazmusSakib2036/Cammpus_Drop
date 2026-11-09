@@ -21,7 +21,7 @@
             <div class="glass-card rounded-2xl p-4 border border-slate-800 space-y-3 flex flex-col justify-between">
                 <div>
                     <div class="aspect-square rounded-xl bg-slate-900 overflow-hidden mb-3">
-                        <img src="{{ $cust->preview_front ?? $cust->product->featured_image }}" class="w-full h-full object-cover">
+                        <img src="{{ $cust->preview_front_url ?? ($cust->preview_front ? (request()->getBaseUrl() . '/' . ltrim($cust->preview_front, '/')) : ($cust->product->featured_image_url ?? $cust->product->featured_image)) }}" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='{{ $cust->product->featured_image_url ?? $cust->product->featured_image }}';">
                     </div>
                     <span class="text-[10px] text-violet-400 uppercase font-bold">{{ $cust->product->name }}</span>
                     <h4 class="font-bold text-white text-sm truncate">{{ $cust->title }}</h4>
