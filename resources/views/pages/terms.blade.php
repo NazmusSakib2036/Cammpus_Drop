@@ -3,7 +3,7 @@
 @section('title', 'Terms and Conditions — CampusDrop')
 
 @section('content')
-<div class="min-h-screen bg-slate-950 py-16">
+<div class="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 py-16">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 text-slate-300 text-xs leading-relaxed">
         <h1 class="text-3xl font-black font-display text-white mb-6">Terms and Conditions</h1>
 

@@ -3,7 +3,7 @@
 @section('title', $design->title . ' — Campus Community Design')
 
 @section('content')
-<div class="min-h-screen bg-slate-950 py-12" x-data="designDetailApp()">
+<div class="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 py-12" x-data="designDetailApp()">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         
         <!-- Breadcrumb -->
