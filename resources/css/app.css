@@ -284,7 +284,7 @@ html:not(.dark) #hero-3d-canvas {
     background-color: #f1f5f9 !important;
 }
 
-/* 10. Admin Panel Dedicated Light Theme Styles */
+/* 10. Admin Panel & Component Dedicated Light Theme Styles */
 html:not(.dark) aside {
     background-color: #ffffff !important;
     border-color: #e2e8f0 !important;
@@ -319,12 +319,82 @@ html:not(.dark) header {
     border-color: #e2e8f0 !important;
 }
 
+html:not(.dark) table thead,
 html:not(.dark) thead {
     background-color: #f8fafc !important;
     border-color: #e2e8f0 !important;
+}
+
+html:not(.dark) table thead th,
+html:not(.dark) thead th {
     color: #64748b !important;
 }
 
+html:not(.dark) table tbody tr,
+html:not(.dark) tbody tr {
+    border-color: #e2e8f0 !important;
+}
+
+html:not(.dark) table tbody tr:hover,
 html:not(.dark) tbody tr:hover {
     background-color: #f8fafc !important;
+}
+
+/* Admin Card Containers in Light Mode */
+html:not(.dark) .bg-slate-900,
+html:not(.dark) .bg-slate-900\/60,
+html:not(.dark) .bg-slate-900\/50,
+html:not(.dark) .bg-slate-900\/40,
+html:not(.dark) .bg-slate-900\/80,
+html:not(.dark) .bg-slate-900\/90 {
+    background-color: #f8fafc !important;
+}
+
+html:not(.dark) .bg-slate-800,
+html:not(.dark) .bg-slate-800\/80,
+html:not(.dark) .bg-slate-800\/60,
+html:not(.dark) .bg-slate-800\/50,
+html:not(.dark) .bg-slate-800\/40 {
+    background-color: #f1f5f9 !important;
+}
+
+html:not(.dark) .hover\:bg-slate-800:hover,
+html:not(.dark) .hover\:bg-slate-700:hover,
+html:not(.dark) .hover\:bg-slate-900\/50:hover,
+html:not(.dark) .hover\:bg-slate-900\/60:hover {
+    background-color: #e2e8f0 !important;
+}
+
+/* Status Badges in Light Mode */
+html:not(.dark) .bg-emerald-950\/60,
+html:not(.dark) .bg-emerald-950 {
+    background-color: #d1fae5 !important;
+    color: #065f46 !important;
+}
+html:not(.dark) .bg-rose-950\/60,
+html:not(.dark) .bg-rose-950 {
+    background-color: #ffe4e6 !important;
+    color: #9f1239 !important;
+}
+html:not(.dark) .bg-amber-950\/60,
+html:not(.dark) .bg-amber-950 {
+    background-color: #fef3c7 !important;
+    color: #92400e !important;
+}
+html:not(.dark) .bg-violet-950\/60,
+html:not(.dark) .bg-violet-950 {
+    background-color: #ede9fe !important;
+    color: #5b21b6 !important;
+}
+html:not(.dark) .bg-blue-950\/60,
+html:not(.dark) .bg-blue-950 {
+    background-color: #dbeafe !important;
+    color: #1e40af !important;
+}
+
+/* Modals Overlay Light Mode */
+html:not(.dark) .fixed.bg-slate-950\/80,
+html:not(.dark) .fixed.bg-slate-950\/70,
+html:not(.dark) .fixed.bg-slate-950\/60 {
+    background-color: rgba(15, 23, 42, 0.5) !important;
 }
