@@ -51,6 +51,11 @@ class User extends Authenticatable
         return $this->belongsTo(Department::class);
     }
 
+    public function getCleanNameAttribute(): string
+    {
+        return trim(preg_replace('/\s*\([^)]*\)/', '', $this->name ?? ''));
+    }
+
     public function ledClubs(): HasMany
     {
         return $this->hasMany(Club::class, 'leader_id');
