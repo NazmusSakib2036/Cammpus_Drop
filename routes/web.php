@@ -79,6 +79,7 @@ Route::get('/suppliers/{slug}', [SupplierController::class, 'show'])->name('supp
 
 // 10. Orders, Checkout, Payment Gateway & Tracking
 Route::get('/checkout', [OrderController::class, 'checkout'])->name('checkout');
+Route::post('/checkout/validate-coupon', [OrderController::class, 'validateCoupon'])->name('orders.validate-coupon');
 Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
 Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show')->middleware('auth');
 Route::get('/orders/{order}/invoice', [OrderController::class, 'invoice'])->name('orders.invoice')->middleware('auth');

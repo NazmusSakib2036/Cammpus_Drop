@@ -97,10 +97,13 @@
                     </a>
 
                     <!-- User Account Dropdown -->
+                    @php
+                        $navCleanName = trim(preg_replace('/\s*\([^)]*\)/', '', Auth::user()->name));
+                    @endphp
                     <div class="relative" x-data="{ open: false }">
                         <button @click="open = !open" class="flex items-center gap-2 p-1 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition border border-transparent hover:border-slate-200 dark:hover:border-slate-700">
-                            <img src="{{ Auth::user()->avatar_url }}" alt="{{ Auth::user()->name }}" class="w-8 h-8 rounded-lg object-cover ring-2 ring-violet-500/40">
-                            <span class="hidden md:block text-xs font-bold text-slate-800 dark:text-slate-200">{{ Str::limit(Auth::user()->name, 14) }}</span>
+                            <img src="{{ Auth::user()->avatar_url }}" alt="{{ $navCleanName }}" class="w-8 h-8 rounded-lg object-cover ring-2 ring-violet-500/40">
+                            <span class="hidden md:block text-xs font-bold text-slate-800 dark:text-slate-200">{{ Str::limit($navCleanName, 16) }}</span>
                             <svg class="w-3.5 h-3.5 text-slate-400 transition-transform" :class="open ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
                             </svg>
@@ -108,7 +111,7 @@
 
                         <div x-show="open" @click.outside="open = false" x-transition class="absolute right-0 mt-2 w-56 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl py-2 z-50 text-xs text-slate-700 dark:text-slate-200">
                             <div class="px-4 py-2 border-b border-slate-100 dark:border-slate-800">
-                                <div class="font-bold text-slate-900 dark:text-white text-sm">{{ Auth::user()->name }}</div>
+                                <div class="font-bold text-slate-900 dark:text-white text-sm">{{ $navCleanName }}</div>
                                 <div class="text-slate-500 dark:text-slate-400 truncate text-[11px]">{{ Auth::user()->email }}</div>
                                 <div class="mt-1 inline-block px-2 py-0.5 rounded text-[10px] font-black bg-violet-500/15 text-violet-700 dark:text-violet-300 uppercase">
                                     {{ str_replace('_', ' ', Auth::user()->role) }}

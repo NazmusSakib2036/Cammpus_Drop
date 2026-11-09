@@ -39,6 +39,9 @@ class OrderController extends Controller
         if ($request->filled('customization_id')) {
             $customization = Customization::with('product')->findOrFail($request->customization_id);
             $product = $customization->product;
+        } elseif ($request->filled('customization')) {
+            $customization = Customization::with('product')->findOrFail($request->customization);
+            $product = $customization->product;
         } elseif ($request->filled('product_id')) {
             $product = Product::with(['variants', 'materials'])->findOrFail($request->product_id);
         } elseif ($request->filled('design_id')) {
@@ -62,8 +65,19 @@ class OrderController extends Controller
             $selectedFabric = $customization->config_json['fabric_name'];
         }
 
-        $shippingInside = (float) Setting::get('shipping_inside_dhaka', 60.00);
-        $freeShippingThreshold = (float) Setting::get('free_shipping_threshold', 2500.00);
+        $unitPrice = (float) $product->base_price;
+        if ($customization && !empty($customization->config_json['fabric_id'])) {
+            $mat = \App\Models\ProductMaterial::find($customization->config_json['fabric_id']);
+            if ($mat && $mat->additional_cost > 0) {
+                $unitPrice += (float) $mat->additional_cost;
+            }
+        }
+
+        $shippingInside = (float) Setting::get('shipping_inside_dhaka', 75.00);
+        $shippingCampus = (float) Setting::get('shipping_campus_dhaka', Setting::get('shipping_campus_pickup', 50.00));
+        $shippingOutside = (float) Setting::get('shipping_outside_dhaka', 150.00);
+        $freeShippingEnabled = (bool) Setting::get('free_shipping_enabled', false);
+        $freeShippingThreshold = (float) Setting::get('free_shipping_threshold', 3000.00);
 
         return view('orders.checkout', compact(
             'user',
@@ -73,7 +87,11 @@ class OrderController extends Controller
             'selectedSize',
             'selectedColor',
             'selectedFabric',
+            'unitPrice',
             'shippingInside',
+            'shippingCampus',
+            'shippingOutside',
+            'freeShippingEnabled',
             'freeShippingThreshold',
             'quantity'
         ));
@@ -93,6 +111,7 @@ class OrderController extends Controller
             'color' => 'required|string',
             'quantity' => 'required|integer|min:1|max:500',
             'payment_method' => 'required|in:bkash,nagad,sslcommerz,cod',
+            'delivery_zone' => 'nullable|string|in:campus,inside_dhaka,outside_dhaka',
             'full_name' => 'required|string|max:255',
             'phone' => 'required|string|max:20',
             'university' => 'nullable|string|max:255',
@@ -120,38 +139,48 @@ class OrderController extends Controller
         // Discount calculation if coupon provided
         $discount = 0.00;
         if (!empty($validated['coupon_code'])) {
-            $coupon = Coupon::where('code', strtoupper($validated['coupon_code']))->first();
+            $coupon = Coupon::where('code', strtoupper(trim($validated['coupon_code'])))->first();
             if ($coupon && $coupon->isValid()) {
-                if ($coupon->type === 'percentage') {
-                    $discount = min($coupon->max_discount ?? $subtotal, ($subtotal * ($coupon->value / 100)));
-                } else {
-                    $discount = min($subtotal, $coupon->value);
+                if ($subtotal >= (float) ($coupon->min_order_amount ?? 0)) {
+                    if ($coupon->type === 'percentage') {
+                        $discount = min($coupon->max_discount ?? $subtotal, ($subtotal * ($coupon->value / 100)));
+                    } else {
+                        $discount = min($subtotal, $coupon->value);
+                    }
+                    $coupon->increment('times_used');
                 }
-                $coupon->increment('times_used');
             }
         }
 
-        $shippingInside = (float) Setting::get('shipping_inside_dhaka', 60.00);
-        $shippingOutside = (float) Setting::get('shipping_outside_dhaka', 120.00);
-        $freeThreshold = (float) Setting::get('free_shipping_threshold', 2500.00);
+        // Fetch dynamic delivery rules configured by Admin
+        $shippingInside = (float) Setting::get('shipping_inside_dhaka', 75.00);
+        $shippingCampus = (float) Setting::get('shipping_campus_dhaka', Setting::get('shipping_campus_pickup', 50.00));
+        $shippingOutside = (float) Setting::get('shipping_outside_dhaka', 150.00);
+        $freeShippingEnabled = (bool) Setting::get('free_shipping_enabled', false);
+        $freeThreshold = (float) Setting::get('free_shipping_threshold', 3000.00);
 
-        $isDhaka = str_contains(strtolower($validated['city']), 'dhaka');
-        $shippingFee = $isDhaka ? $shippingInside : $shippingOutside;
-
-        if ($validated['quantity'] > 20 && $shippingFee < 120.00) {
-            $shippingFee = 120.00;
+        // Determine Delivery Area Zone
+        $zone = $request->input('delivery_zone');
+        if (!$zone) {
+            if (str_contains(strtolower($validated['hall_or_hostel'] . ' ' . ($validated['notes'] ?? '') . ' ' . $validated['city']), 'campus') ||
+                str_contains(strtolower($validated['hall_or_hostel'] . ' ' . ($validated['notes'] ?? '') . ' ' . $validated['city']), 'nub')) {
+                $zone = 'campus';
+            } elseif (str_contains(strtolower($validated['city']), 'dhaka')) {
+                $zone = 'inside_dhaka';
+            } else {
+                $zone = 'outside_dhaka';
+            }
         }
 
-        // Campus pickup or NUB booth pickup
-        if (str_contains(strtolower($validated['hall_or_hostel'] . ' ' . ($validated['notes'] ?? '') . ' ' . $validated['city']), 'pickup') ||
-            str_contains(strtolower($validated['hall_or_hostel'] . ' ' . ($validated['notes'] ?? '') . ' ' . $validated['city']), 'nub') ||
-            str_contains(strtolower($validated['hall_or_hostel'] . ' ' . ($validated['notes'] ?? '') . ' ' . $validated['city']), 'campus')) {
-            $shippingFee = (float) Setting::get('shipping_campus_pickup', 0.00);
-        }
-
-        // Free shipping on qualifying bulk/order total
-        if ($subtotal >= $freeThreshold) {
+        // Apply Free Delivery promo toggle or cart threshold
+        if ($freeShippingEnabled || $subtotal >= $freeThreshold) {
             $shippingFee = 0.00;
+        } else {
+            $shippingFee = match ($zone) {
+                'campus' => $shippingCampus,
+                'outside_dhaka' => $shippingOutside,
+                default => $shippingInside,
+            };
         }
 
         $total = max(0, ($subtotal - $discount + $shippingFee));
@@ -178,6 +207,11 @@ class OrderController extends Controller
                 'university' => $validated['university'] ?? 'N/A',
                 'hall_or_hostel' => $validated['hall_or_hostel'],
                 'city' => $validated['city'],
+                'delivery_zone' => match ($zone) {
+                    'campus' => 'Campus Delivery (Inside Dhaka)',
+                    'outside_dhaka' => 'Outside Dhaka (National Courier)',
+                    default => 'Inside Dhaka (Home Delivery)',
+                },
             ],
             'notes' => $validated['notes'] ?? null,
             'qr_code_url' => $qrUrl,
@@ -217,7 +251,75 @@ class OrderController extends Controller
             return redirect($paymentResult['checkout_url']);
         }
 
+        if (isset($paymentResult['redirect_url'])) {
+            return redirect($paymentResult['redirect_url'])->with('success', 'Order placed successfully! Cash on Delivery confirmed.');
+        }
+
         return redirect()->route('orders.show', $order->id)->with('success', 'Order placed successfully!');
+    }
+
+    /**
+     * AJAX Validate coupon code for checkout.
+     */
+    public function validateCoupon(Request $request)
+    {
+        $code = strtoupper(trim((string) $request->input('code', '')));
+        $subtotal = (float) $request->input('subtotal', 0);
+
+        if (empty($code)) {
+            return response()->json([
+                'valid' => false,
+                'message' => 'Please enter a coupon code.',
+                'discount' => 0,
+            ]);
+        }
+
+        $coupon = Coupon::where('code', $code)->first();
+
+        if (!$coupon) {
+            return response()->json([
+                'valid' => false,
+                'message' => "Coupon '{$code}' is not valid.",
+                'discount' => 0,
+            ], 404);
+        }
+
+        if (!$coupon->isValid()) {
+            return response()->json([
+                'valid' => false,
+                'message' => "Coupon '{$code}' is expired, inactive, or has reached its usage limit.",
+                'discount' => 0,
+            ], 422);
+        }
+
+        if ($subtotal > 0 && $coupon->min_order_amount > 0 && $subtotal < (float) $coupon->min_order_amount) {
+            return response()->json([
+                'valid' => false,
+                'message' => "This coupon requires a minimum order amount of ৳" . number_format($coupon->min_order_amount),
+                'discount' => 0,
+            ], 422);
+        }
+
+        $discount = 0.0;
+        if ($coupon->type === 'percentage') {
+            $discount = ($subtotal * ((float) $coupon->value / 100));
+            if ($coupon->max_discount && $discount > (float) $coupon->max_discount) {
+                $discount = (float) $coupon->max_discount;
+            }
+        } else {
+            $discount = min($subtotal, (float) $coupon->value);
+        }
+
+        return response()->json([
+            'valid' => true,
+            'code' => $coupon->code,
+            'type' => $coupon->type,
+            'value' => (float) $coupon->value,
+            'discount' => round($discount, 2),
+            'message' => $coupon->type === 'percentage'
+                ? "Coupon '{$coupon->code}' applied: " . round((float) $coupon->value) . "% discount (-৳" . number_format($discount, 2) . ")"
+                : "Coupon '{$coupon->code}' applied: -৳" . number_format($discount, 2),
+        ]);
     }
 
     /**

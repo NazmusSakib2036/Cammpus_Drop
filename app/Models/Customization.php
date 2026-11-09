@@ -41,5 +41,34 @@ class Customization extends Model
     {
         return $this->belongsTo(Design::class);
     }
+
+    public function getPreviewFrontUrlAttribute(): ?string
+    {
+        return $this->formatImageUrl($this->preview_front);
+    }
+
+    public function getPreviewBackUrlAttribute(): ?string
+    {
+        return $this->formatImageUrl($this->preview_back);
+    }
+
+    private function formatImageUrl(?string $url): ?string
+    {
+        if (empty($url)) {
+            return null;
+        }
+
+        if (str_starts_with($url, 'data:image') || str_starts_with($url, 'http://') || str_starts_with($url, 'https://')) {
+            return $url;
+        }
+
+        $clean = ltrim($url, '/');
+        $baseUrl = request()->getBaseUrl(); // e.g. /Software_Engineering/Cammpus_Drop
+        if (!empty($baseUrl) && !str_starts_with($clean, ltrim($baseUrl, '/'))) {
+            return rtrim($baseUrl, '/') . '/' . $clean;
+        }
+
+        return '/' . $clean;
+    }
 }
 

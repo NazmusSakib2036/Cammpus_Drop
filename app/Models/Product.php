@@ -58,6 +58,25 @@ class Product extends Model
         return $this->hasMany(Design::class);
     }
 
+    public function getFeaturedImageUrlAttribute(): ?string
+    {
+        if (empty($this->featured_image)) {
+            return null;
+        }
+
+        if (str_starts_with($this->featured_image, 'data:image') || str_starts_with($this->featured_image, 'http://') || str_starts_with($this->featured_image, 'https://')) {
+            return $this->featured_image;
+        }
+
+        $clean = ltrim($this->featured_image, '/');
+        $baseUrl = request()->getBaseUrl();
+        if (!empty($baseUrl) && !str_starts_with($clean, ltrim($baseUrl, '/'))) {
+            return rtrim($baseUrl, '/') . '/' . $clean;
+        }
+
+        return '/' . $clean;
+    }
+
     public function campaigns(): HasMany
     {
         return $this->hasMany(GroupCampaign::class);
