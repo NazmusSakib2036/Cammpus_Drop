@@ -283,3 +283,48 @@ html:not(.dark) footer .border-slate-800\/80 {
 html:not(.dark) #hero-3d-canvas {
     background-color: #f1f5f9 !important;
 }
+
+/* 10. Admin Panel Dedicated Light Theme Styles */
+html:not(.dark) aside {
+    background-color: #ffffff !important;
+    border-color: #e2e8f0 !important;
+}
+
+html:not(.dark) aside .bg-slate-950\/40,
+html:not(.dark) aside .bg-slate-950\/60,
+html:not(.dark) aside .bg-slate-950 {
+    background-color: #f8fafc !important;
+    border-color: #e2e8f0 !important;
+}
+
+html:not(.dark) aside a:not([class*="bg-gradient"]) {
+    color: #475569 !important;
+}
+
+html:not(.dark) aside a:not([class*="bg-gradient"]):hover {
+    color: #0f172a !important;
+    background-color: #f1f5f9 !important;
+}
+
+html:not(.dark) aside .text-slate-500 {
+    color: #64748b !important;
+}
+
+html:not(.dark) aside .text-white {
+    color: #0f172a !important;
+}
+
+html:not(.dark) header {
+    background-color: rgba(255, 255, 255, 0.95) !important;
+    border-color: #e2e8f0 !important;
+}
+
+html:not(.dark) thead {
+    background-color: #f8fafc !important;
+    border-color: #e2e8f0 !important;
+    color: #64748b !important;
+}
+
+html:not(.dark) tbody tr:hover {
+    background-color: #f8fafc !important;
+}
