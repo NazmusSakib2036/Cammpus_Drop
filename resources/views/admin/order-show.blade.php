@@ -291,27 +291,49 @@
                     <span>📍 Destination & Campus Contact</span>
                 </h3>
 
+                @php
+                    $sAddr = is_array($order->shipping_address) ? $order->shipping_address : (json_decode($order->shipping_address, true) ?: []);
+                    $recipientName = $sAddr['full_name'] ?? $order->user->name ?? 'Student';
+                    $recipientPhone = $sAddr['phone'] ?? $order->phone ?? $order->user->phone ?? 'N/A';
+                    $recipientUni = $sAddr['university'] ?? 'Campus Drop Zone';
+                    $recipientHall = $sAddr['hall_or_hostel'] ?? null;
+                    $recipientZone = $sAddr['delivery_zone'] ?? null;
+                    $recipientCity = $sAddr['city'] ?? $order->city ?? 'Dhaka';
+                @endphp
+
                 <div class="space-y-2 text-xs">
                     <div>
                         <span class="text-slate-500 block text-[11px]">Recipient Name</span>
-                        <span class="font-bold text-slate-900 dark:text-white text-sm">{{ $order->user->name }}</span>
+                        <span class="font-bold text-slate-900 dark:text-white text-sm">{{ $recipientName }}</span>
                     </div>
 
                     <div>
                         <span class="text-slate-500 block text-[11px]">Phone Contact</span>
-                        <a href="tel:{{ $order->phone ?? $order->user->phone }}" class="font-mono font-bold text-cyan-600 dark:text-cyan-400 hover:underline">
-                            📞 {{ $order->phone ?? $order->user->phone ?? 'N/A' }}
+                        <a href="tel:{{ $recipientPhone }}" class="font-mono font-bold text-cyan-600 dark:text-cyan-400 hover:underline">
+                            📞 {{ $recipientPhone }}
                         </a>
                     </div>
 
                     <div>
                         <span class="text-slate-500 block text-[11px]">University & Hall</span>
-                        <span class="text-slate-800 dark:text-slate-200 font-semibold">{{ $order->shipping_address ?? 'Campus Drop Zone' }}</span>
+                        <span class="text-slate-800 dark:text-slate-200 font-semibold">{{ $recipientUni }}</span>
+                        @if($recipientHall)
+                            <div class="text-[10px] text-slate-400">{{ $recipientHall }}</div>
+                        @endif
                     </div>
+
+                    @if($recipientZone)
+                    <div>
+                        <span class="text-slate-500 block text-[11px]">Delivery Zone</span>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-violet-500/10 text-violet-600 dark:text-violet-400 border border-violet-500/20">
+                            {{ $recipientZone }}
+                        </span>
+                    </div>
+                    @endif
 
                     <div>
                         <span class="text-slate-500 block text-[11px]">City / Region</span>
-                        <span class="text-slate-800 dark:text-slate-200 font-medium">{{ $order->city ?? 'Dhaka' }}</span>
+                        <span class="text-slate-800 dark:text-slate-200 font-medium">{{ $recipientCity }}</span>
                     </div>
 
                     @if($order->notes)
@@ -329,21 +351,26 @@
                     <span>💳 Payment Breakdown</span>
                 </h3>
 
+                @php
+                    $shippingCost = $order->shipping_fee ?? 0;
+                    $discountAmt = $order->discount ?? 0;
+                @endphp
+
                 <div class="space-y-2 text-xs">
                     <div class="flex justify-between text-slate-500 dark:text-slate-400">
                         <span>Items Subtotal:</span>
-                        <span class="font-semibold text-slate-800 dark:text-slate-200">৳{{ number_format($order->subtotal ?? ($order->total - $order->shipping_cost + $order->discount_amount)) }}</span>
+                        <span class="font-semibold text-slate-800 dark:text-slate-200">৳{{ number_format($order->subtotal ?? ($order->total - $shippingCost + $discountAmt)) }}</span>
                     </div>
                     <div class="flex justify-between text-slate-500 dark:text-slate-400">
                         <span>Shipping Delivery:</span>
                         <span class="font-semibold text-slate-800 dark:text-slate-200">
-                            {{ $order->shipping_cost > 0 ? '৳' . number_format($order->shipping_cost) : 'FREE' }}
+                            {{ $shippingCost > 0 ? '৳' . number_format($shippingCost) : 'FREE' }}
                         </span>
                     </div>
-                    @if($order->discount_amount > 0)
+                    @if($discountAmt > 0)
                     <div class="flex justify-between text-emerald-600 dark:text-emerald-400">
                         <span>Coupon Discount:</span>
-                        <span class="font-bold">-৳{{ number_format($order->discount_amount) }}</span>
+                        <span class="font-bold">-৳{{ number_format($discountAmt) }}</span>
                     </div>
                     @endif
                     <div class="pt-2 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center text-sm">

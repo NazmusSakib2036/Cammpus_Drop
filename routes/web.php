@@ -113,6 +113,9 @@ Route::middleware('auth')->group(function () {
 
     // Admin Portal
     Route::middleware('role:admin,super_admin')->prefix('admin-panel')->name('admin.')->group(function () {
+        Route::get('/', function () {
+            return redirect()->route('admin.dashboard');
+        });
         Route::get('/dashboard', [DashboardController::class, 'adminDashboard'])->name('dashboard');
         Route::post('/suppliers/{supplier}/verify', [DashboardController::class, 'verifySupplier'])->name('verify-supplier');
 

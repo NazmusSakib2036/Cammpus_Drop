@@ -188,12 +188,17 @@
 
                         <!-- Client Details -->
                         <td class="p-4">
-                            <div class="font-bold text-slate-900 dark:text-white">{{ $ord->user->name }}</div>
-                            <div class="text-[10px] text-slate-500 truncate max-w-[150px]">
-                                📍 {{ $ord->shipping_address ?? $ord->city ?? 'Campus Delivery' }}
+                            @php
+                                $sAddr = is_array($ord->shipping_address) ? $ord->shipping_address : (json_decode($ord->shipping_address, true) ?: []);
+                                $displayCity = !empty($sAddr['university']) ? $sAddr['university'] : (!empty($sAddr['city']) ? $sAddr['city'] : 'Campus Delivery');
+                                $displayPhone = $sAddr['phone'] ?? $ord->user->phone ?? 'N/A';
+                            @endphp
+                            <div class="font-bold text-slate-900 dark:text-white">{{ $ord->user->name ?? 'Student' }}</div>
+                            <div class="text-[10px] text-slate-500 truncate max-w-[150px]" title="{{ is_string($displayCity) ? $displayCity : '' }}">
+                                📍 {{ is_string($displayCity) ? $displayCity : 'Campus Delivery' }}
                             </div>
                             <div class="text-[10px] text-slate-400 font-mono">
-                                📞 {{ $ord->phone ?? $ord->user->phone ?? 'N/A' }}
+                                📞 {{ is_string($displayPhone) ? $displayPhone : 'N/A' }}
                             </div>
                         </td>
 
