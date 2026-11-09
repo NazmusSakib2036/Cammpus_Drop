@@ -10,6 +10,7 @@ use App\Models\Customization;
 use App\Models\Design;
 use App\Models\GroupCampaign;
 use App\Models\Order;
+use App\Models\OrderStatusHistory;
 use App\Models\Product;
 use App\Models\ProductMaterial;
 use App\Models\Setting;
@@ -167,6 +168,131 @@ class DashboardController extends Controller
             'monthlyRevenue',
             'monthlyOrders'
         ));
+    }
+
+    /**
+     * Admin: Manage All Orders & Production Tracking.
+     */
+    public function adminOrders(Request $request)
+    {
+        $query = Order::with(['items.product', 'items.design', 'user', 'supplier', 'shipment']);
+
+        // Filter by status if provided
+        $status = $request->query('status');
+        if ($status && $status !== 'all') {
+            if ($status === 'pending') {
+                $query->whereIn('status', ['pending_confirmation', 'awaiting_payment', 'payment_confirmed']);
+            } elseif ($status === 'production') {
+                $query->whereIn('status', ['supplier_assigned', 'in_production', 'fabric_sourcing', 'quality_check']);
+            } elseif ($status === 'shipped') {
+                $query->whereIn('status', ['ready_for_dispatch', 'shipped']);
+            } else {
+                $query->where('status', $status);
+            }
+        }
+
+        // Filter by payment status
+        if ($request->filled('payment_status')) {
+            $query->where('payment_status', $request->query('payment_status'));
+        }
+
+        // Filter by search (order number, customer name, email, phone)
+        if ($request->filled('search')) {
+            $s = trim($request->query('search'));
+            $query->where(function ($q) use ($s) {
+                $q->where('order_number', 'like', "%{$s}%")
+                  ->orWhere('phone', 'like', "%{$s}%")
+                  ->orWhere('shipping_address', 'like', "%{$s}%")
+                  ->orWhereHas('user', function ($uq) use ($s) {
+                      $uq->where('name', 'like', "%{$s}%")
+                        ->orWhere('email', 'like', "%{$s}%");
+                  });
+            });
+        }
+
+        $orders = $query->latest()->paginate(15)->withQueryString();
+
+        // Counts for tab badges
+        $counts = [
+            'all' => Order::count(),
+            'pending' => Order::whereIn('status', ['pending_confirmation', 'awaiting_payment', 'payment_confirmed'])->count(),
+            'production' => Order::whereIn('status', ['supplier_assigned', 'in_production', 'fabric_sourcing', 'quality_check'])->count(),
+            'shipped' => Order::whereIn('status', ['ready_for_dispatch', 'shipped'])->count(),
+            'delivered' => Order::where('status', 'delivered')->count(),
+            'cancelled' => Order::where('status', 'cancelled')->count(),
+        ];
+
+        $suppliers = Supplier::where('is_verified', true)->get();
+
+        return view('admin.orders', compact('orders', 'counts', 'status', 'suppliers'));
+    }
+
+    /**
+     * Admin: Inspect & Manage Specific Order.
+     */
+    public function adminOrderDetail(Order $order)
+    {
+        $order->load(['items.product', 'items.design', 'user', 'supplier', 'shipment', 'statusHistories.user']);
+        $suppliers = Supplier::where('is_verified', true)->get();
+
+        return view('admin.order-show', compact('order', 'suppliers'));
+    }
+
+    /**
+     * Admin: Update Order Lifecycle Status.
+     */
+    public function updateOrderStatus(Request $request, Order $order)
+    {
+        $request->validate([
+            'status' => 'required|string',
+            'payment_status' => 'nullable|string|in:pending,paid,refunded,failed',
+            'comment' => 'nullable|string|max:500',
+        ]);
+
+        $oldStatus = $order->status;
+        $order->status = $request->input('status');
+
+        if ($request->filled('payment_status')) {
+            $order->payment_status = $request->input('payment_status');
+        }
+
+        $order->save();
+
+        OrderStatusHistory::create([
+            'order_id' => $order->id,
+            'status' => $order->status,
+            'comment' => $request->input('comment') ?? "Status updated from " . ucwords(str_replace('_', ' ', $oldStatus)) . " to " . ucwords(str_replace('_', ' ', $order->status)) . " by Administrator.",
+            'changed_by' => Auth::id(),
+        ]);
+
+        return back()->with('success', "Order #{$order->order_number} status updated to " . ucwords(str_replace('_', ' ', $order->status)) . ".");
+    }
+
+    /**
+     * Admin: Assign Supplier / Factory to Order.
+     */
+    public function assignOrderSupplier(Request $request, Order $order)
+    {
+        $request->validate([
+            'supplier_id' => 'required|exists:suppliers,id',
+            'comment' => 'nullable|string|max:500',
+        ]);
+
+        $supplier = Supplier::findOrFail($request->input('supplier_id'));
+        $order->supplier_id = $supplier->id;
+        if ($order->status === 'pending_confirmation' || $order->status === 'payment_confirmed') {
+            $order->status = 'supplier_assigned';
+        }
+        $order->save();
+
+        OrderStatusHistory::create([
+            'order_id' => $order->id,
+            'status' => $order->status,
+            'comment' => $request->input('comment') ?? "Assigned to manufacturer: {$supplier->company_name}.",
+            'changed_by' => Auth::id(),
+        ]);
+
+        return back()->with('success', "Order #{$order->order_number} assigned to {$supplier->company_name} successfully.");
     }
 
     /**

@@ -115,6 +115,12 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:admin,super_admin')->prefix('admin-panel')->name('admin.')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'adminDashboard'])->name('dashboard');
         Route::post('/suppliers/{supplier}/verify', [DashboardController::class, 'verifySupplier'])->name('verify-supplier');
+
+        // Orders & Production Dispatch Management
+        Route::get('/orders', [DashboardController::class, 'adminOrders'])->name('orders');
+        Route::get('/orders/{order}', [DashboardController::class, 'adminOrderDetail'])->name('orders.show');
+        Route::post('/orders/{order}/status', [DashboardController::class, 'updateOrderStatus'])->name('orders.update-status');
+        Route::post('/orders/{order}/assign-supplier', [DashboardController::class, 'assignOrderSupplier'])->name('orders.assign-supplier');
         
         // Products & Demo Posts
         Route::get('/products', [DashboardController::class, 'adminProducts'])->name('products');
