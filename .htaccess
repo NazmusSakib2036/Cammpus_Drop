@@ -8,6 +8,7 @@
     # Static assets fallback: Route build, storage, images, js, favicon directly to public/
     RewriteRule ^build/(.*)$ public/build/$1 [L]
     RewriteRule ^storage/(.*)$ public/storage/$1 [L]
+    RewriteRule ^uploads/(.*)$ public/uploads/$1 [L]
     RewriteRule ^images/(.*)$ public/images/$1 [L]
     RewriteRule ^js/(.*)$ public/js/$1 [L]
     RewriteRule ^favicon\.ico$ public/favicon.ico [L]
