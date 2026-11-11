@@ -7,18 +7,14 @@
 
     <title>@yield('title', 'Admin Command Center — CampusDrop')</title>
 
-    <!-- Instant Dark/Light Theme Script & Engine (prevents flash & guaranteed instant execution) -->
+    <!-- Instant Dark/Light Theme Initialization (Zero-Flash) -->
     <script>
         (function() {
             try {
                 const savedTheme = localStorage.getItem('theme');
-                if (savedTheme === 'light') {
-                    document.documentElement.classList.remove('dark');
-                    document.documentElement.setAttribute('data-theme', 'light');
-                } else if (savedTheme === 'dark') {
-                    document.documentElement.classList.add('dark');
-                    document.documentElement.setAttribute('data-theme', 'dark');
-                } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+                const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+                const isLight = savedTheme === 'light' || (!savedTheme && prefersLight);
+                if (isLight) {
                     document.documentElement.classList.remove('dark');
                     document.documentElement.setAttribute('data-theme', 'light');
                 } else {
@@ -28,11 +24,11 @@
             } catch (e) {}
         })();
 
-        window.toggleTheme = function() {
+        window.toggleTheme = function(targetMode = null) {
             const html = document.documentElement;
-            const isDark = html.classList.contains('dark');
-            const nextTheme = isDark ? 'light' : 'dark';
-            if (isDark) {
+            const currentlyDark = html.classList.contains('dark');
+            const nextTheme = targetMode ? targetMode : (currentlyDark ? 'light' : 'dark');
+            if (nextTheme === 'light') {
                 html.classList.remove('dark');
                 html.setAttribute('data-theme', 'light');
                 localStorage.setItem('theme', 'light');
@@ -41,19 +37,16 @@
                 html.setAttribute('data-theme', 'dark');
                 localStorage.setItem('theme', 'dark');
             }
-            window.dispatchEvent(new CustomEvent('theme-changed', {
-                detail: { theme: nextTheme, isDark: nextTheme === 'dark' }
-            }));
-            document.dispatchEvent(new CustomEvent('theme-changed', {
-                detail: { theme: nextTheme, isDark: nextTheme === 'dark' }
-            }));
+            const detail = { theme: nextTheme, isDark: nextTheme === 'dark' };
+            window.dispatchEvent(new CustomEvent('theme-changed', { detail }));
+            document.dispatchEvent(new CustomEvent('theme-changed', { detail }));
         };
     </script>
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
 
     <!-- Alpine.js -->
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
@@ -61,305 +54,324 @@
     <!-- Vite Assets -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
+    <style>
+        [x-cloak] { display: none !important; }
+    </style>
+
     @stack('styles')
 </head>
-<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans antialiased min-h-screen selection:bg-violet-600 selection:text-white" x-data="{ sidebarOpen: false }">
+@php
+    $pendingOrdersCount = \App\Models\Order::whereIn('status', ['pending_confirmation', 'awaiting_payment', 'payment_confirmed', 'design_approval'])->count();
+@endphp
+<body class="admin-shell h-screen w-screen overflow-hidden bg-[#F8FAFC] dark:bg-[#090D16] text-slate-900 dark:text-slate-100 font-sans antialiased selection:bg-violet-600 selection:text-white" x-data="{ sidebarOpen: false }">
 
-    <div class="min-h-screen flex">
+    <div class="flex h-screen w-full overflow-hidden">
 
-        <!-- Mobile Backdrop Overlay -->
-        <div x-show="sidebarOpen" 
-             x-transition:enter="transition-opacity ease-linear duration-300"
+        <!-- Mobile Drawer Backdrop -->
+        <div x-show="sidebarOpen"
+             x-cloak
+             x-transition:enter="transition-opacity ease-out duration-200"
              x-transition:enter-start="opacity-0"
              x-transition:enter-end="opacity-100"
-             x-transition:leave="transition-opacity ease-linear duration-300"
+             x-transition:leave="transition-opacity ease-in duration-150"
              x-transition:leave-start="opacity-100"
              x-transition:leave-end="opacity-0"
-             @click="sidebarOpen = false" 
-             class="fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-sm md:hidden"
-             style="display: none;">
+             @click="sidebarOpen = false"
+             class="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-sm lg:hidden">
         </div>
 
         <!-- ======================================================== -->
-        <!-- PROFESSIONAL LEFT SIDEBAR -->
+        <!-- LEFT PANE: FIXED INDEPENDENT SIDEBAR                     -->
         <!-- ======================================================== -->
-        <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'"
-               class="fixed inset-y-0 left-0 z-50 w-64 lg:w-72 bg-white dark:bg-slate-900/95 border-r border-slate-200 dark:border-slate-800 flex flex-col transition-transform duration-300 ease-in-out md:static md:translate-x-0 shrink-0 backdrop-blur-xl">
-            
-            <!-- Brand & Status Header -->
-            <div class="h-16 border-b border-slate-200 dark:border-slate-800/80 px-5 flex items-center justify-between shrink-0 bg-slate-50/80 dark:bg-slate-950/40">
-                <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5 group">
-                    <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-violet-600 via-indigo-600 to-cyan-500 p-0.5 shadow-md shadow-violet-500/20 group-hover:scale-105 transition">
-                        <div class="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
-                            <svg class="w-5 h-5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                            </svg>
-                        </div>
+        <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
+               class="fixed inset-y-0 left-0 z-50 w-[264px] h-screen flex flex-col shrink-0 bg-white dark:bg-[#0D1320] border-r border-slate-200 dark:border-slate-800/80 transition-transform duration-200 ease-out lg:static">
+
+            <!-- Brand Header (Locked Top) -->
+            <div class="h-16 shrink-0 px-5 border-b border-slate-200 dark:border-slate-800/80 flex items-center justify-between">
+                <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 group">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-600 via-indigo-600 to-cyan-500 flex items-center justify-center shadow-md shadow-violet-600/20 group-hover:scale-105 transition-transform">
+                        <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
                     </div>
                     <div>
                         <div class="flex items-center gap-1.5">
-                            <span class="font-black font-display text-base tracking-tight text-slate-900 dark:text-white">CampusDrop</span>
-                            <span class="text-[9px] font-black uppercase px-1.5 py-0.2 rounded bg-violet-500/20 text-violet-600 dark:text-violet-400 border border-violet-500/30">ADMIN</span>
+                            <span class="font-display font-extrabold text-[15px] tracking-tight text-slate-900 dark:text-white">CampusDrop</span>
+                            <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded-md bg-violet-100 text-violet-700 border border-violet-200 dark:bg-violet-500/20 dark:text-violet-300 dark:border-violet-500/30">ADMIN</span>
                         </div>
-                        <div class="flex items-center gap-1.5 text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                            <span>LIVE ENGINE • v2.6</span>
+                        <div class="flex items-center gap-1.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                            <span>Console v3.0</span>
                         </div>
                     </div>
                 </a>
 
-                <!-- Mobile Close Button -->
-                <button type="button" @click="sidebarOpen = false" class="md:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                <button type="button" @click="sidebarOpen = false" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
                 </button>
             </div>
 
-            <!-- Sidebar Navigation Links -->
-            <div class="flex-1 overflow-y-auto px-3.5 py-4 space-y-6 custom-scrollbar">
-                
-                <!-- Group 1: Core Overview -->
+            <!-- Independently Scrollable Sidebar Navigation -->
+            <nav class="flex-1 overflow-y-auto admin-scrollbar px-3.5 py-5 space-y-6">
+
+                <!-- Overview -->
                 <div class="space-y-1">
-                    <div class="px-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">Overview</div>
-                    <a href="{{ route('admin.dashboard') }}" 
-                       class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('admin.dashboard') ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-md shadow-violet-600/30' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/60' }}">
-                        <svg class="w-4 h-4 {{ request()->routeIs('admin.dashboard') ? 'text-white' : 'text-slate-400' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                    <div class="px-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Overview</div>
+                    <a href="{{ route('admin.dashboard') }}"
+                       class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-semibold transition-all {{ request()->routeIs('admin.dashboard') ? 'bg-violet-600 text-white shadow-md shadow-violet-600/25' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60' }}">
+                        <svg class="w-[18px] h-[18px] shrink-0 {{ request()->routeIs('admin.dashboard') ? 'text-white' : 'text-slate-400 dark:text-slate-500' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v5a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v2a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 16a1 1 0 011-1h4a1 1 0 011 1v3a1 1 0 01-1 1H5a1 1 0 01-1-1v-3zM14 13a1 1 0 011-1h4a1 1 0 011 1v6a1 1 0 01-1 1h-4a1 1 0 01-1-1v-6z" />
                         </svg>
                         <span>Command Center</span>
                     </a>
                 </div>
 
-                <!-- Group 2: Orders & Fulfillment (Prominent) -->
+                <!-- Orders & Fulfillment -->
                 <div class="space-y-1">
-                    <div class="px-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">Orders & Fulfillment</div>
-                    
-                    <a href="{{ route('admin.orders') }}" 
-                       class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('admin.orders*') ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-md shadow-violet-600/30' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/60' }}">
+                    <div class="px-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Fulfillment</div>
+                    <a href="{{ route('admin.orders') }}"
+                       class="flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-semibold transition-all {{ request()->routeIs('admin.orders*') ? 'bg-violet-600 text-white shadow-md shadow-violet-600/25' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60' }}">
                         <div class="flex items-center gap-3">
-                            <svg class="w-4 h-4 {{ request()->routeIs('admin.orders*') ? 'text-white' : 'text-slate-400' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
+                            <svg class="w-[18px] h-[18px] shrink-0 {{ request()->routeIs('admin.orders*') ? 'text-white' : 'text-slate-400 dark:text-slate-500' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                             </svg>
                             <span>Orders & Dispatch</span>
                         </div>
-                        @php
-                            $pendingOrdersCount = \App\Models\Order::whereIn('status', ['pending_confirmation', 'awaiting_payment', 'payment_confirmed'])->count();
-                        @endphp
                         @if($pendingOrdersCount > 0)
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-600 dark:text-amber-300 border border-amber-500/30">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ request()->routeIs('admin.orders*') ? 'bg-white/20 text-white' : 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300' }}">
                                 {{ $pendingOrdersCount }}
                             </span>
                         @endif
                     </a>
                 </div>
 
-                <!-- Group 3: Product & Catalog Management -->
+                <!-- Catalog & Merch -->
                 <div class="space-y-1">
-                    <div class="px-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">Catalog & Products</div>
-                    
-                    <a href="{{ route('admin.products') }}" 
-                       class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('admin.products*') ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-md shadow-violet-600/30' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/60' }}">
-                        <div class="flex items-center gap-3">
-                            <svg class="w-4 h-4 {{ request()->routeIs('admin.products*') ? 'text-white' : 'text-slate-400' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
-                            </svg>
-                            <span>Products & Demos</span>
-                        </div>
+                    <div class="px-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Catalog</div>
+
+                    <a href="{{ route('admin.products') }}"
+                       class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-semibold transition-all {{ request()->routeIs('admin.products*') ? 'bg-violet-600 text-white shadow-md shadow-violet-600/25' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60' }}">
+                        <svg class="w-[18px] h-[18px] shrink-0 {{ request()->routeIs('admin.products*') ? 'text-white' : 'text-slate-400 dark:text-slate-500' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+                        </svg>
+                        <span>Products & Demos</span>
                     </a>
 
-                    <a href="{{ route('admin.categories') }}" 
-                       class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('admin.categories*') ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-md shadow-violet-600/30' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/60' }}">
-                        <svg class="w-4 h-4 {{ request()->routeIs('admin.categories*') ? 'text-white' : 'text-slate-400' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/>
+                    <a href="{{ route('admin.categories') }}"
+                       class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-semibold transition-all {{ request()->routeIs('admin.categories*') ? 'bg-violet-600 text-white shadow-md shadow-violet-600/25' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60' }}">
+                        <svg class="w-[18px] h-[18px] shrink-0 {{ request()->routeIs('admin.categories*') ? 'text-white' : 'text-slate-400 dark:text-slate-500' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/>
                         </svg>
                         <span>Categories</span>
                     </a>
 
-                    <a href="{{ route('admin.fabrics') }}" 
-                       class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('admin.fabrics*') ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-md shadow-violet-600/30' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/60' }}">
-                        <svg class="w-4 h-4 {{ request()->routeIs('admin.fabrics*') ? 'text-white' : 'text-slate-400' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
+                    <a href="{{ route('admin.fabrics') }}"
+                       class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-semibold transition-all {{ request()->routeIs('admin.fabrics*') ? 'bg-violet-600 text-white shadow-md shadow-violet-600/25' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60' }}">
+                        <svg class="w-[18px] h-[18px] shrink-0 {{ request()->routeIs('admin.fabrics*') ? 'text-white' : 'text-slate-400 dark:text-slate-500' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/>
                         </svg>
                         <span>Fabrics & Materials</span>
                     </a>
                 </div>
 
-                <!-- Group 4: Commerce & Pricing Settings -->
+                <!-- Commerce & Rules -->
                 <div class="space-y-1">
-                    <div class="px-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">Commerce & Rules</div>
-                    
-                    <a href="{{ route('admin.settings') }}" 
-                       class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('admin.settings*') ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-md shadow-violet-600/30' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/60' }}">
-                        <svg class="w-4 h-4 {{ request()->routeIs('admin.settings*') ? 'text-white' : 'text-slate-400' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    <div class="px-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Commerce</div>
+
+                    <a href="{{ route('admin.settings') }}"
+                       class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-semibold transition-all {{ request()->routeIs('admin.settings*') ? 'bg-violet-600 text-white shadow-md shadow-violet-600/25' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60' }}">
+                        <svg class="w-[18px] h-[18px] shrink-0 {{ request()->routeIs('admin.settings*') ? 'text-white' : 'text-slate-400 dark:text-slate-500' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
-                        <span>Shipping & Base Pricing</span>
+                        <span>Shipping & Pricing</span>
                     </a>
 
-                    <a href="{{ route('admin.coupons') }}" 
-                       class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('admin.coupons*') ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-md shadow-violet-600/30' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/60' }}">
-                        <svg class="w-4 h-4 {{ request()->routeIs('admin.coupons*') ? 'text-white' : 'text-slate-400' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/>
+                    <a href="{{ route('admin.coupons') }}"
+                       class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-semibold transition-all {{ request()->routeIs('admin.coupons*') ? 'bg-violet-600 text-white shadow-md shadow-violet-600/25' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60' }}">
+                        <svg class="w-[18px] h-[18px] shrink-0 {{ request()->routeIs('admin.coupons*') ? 'text-white' : 'text-slate-400 dark:text-slate-500' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/>
                         </svg>
                         <span>Discount Coupons</span>
                     </a>
                 </div>
 
-                <!-- Group 5: Users & Access -->
+                <!-- Workspace & Access -->
                 <div class="space-y-1">
-                    <div class="px-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">Access Control</div>
-                    
-                    <a href="{{ route('admin.users') }}" 
-                       class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-bold transition {{ request()->routeIs('admin.users*') ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-md shadow-violet-600/30' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/60' }}">
-                        <svg class="w-4 h-4 {{ request()->routeIs('admin.users*') ? 'text-white' : 'text-slate-400' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+                    <div class="px-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">System</div>
+
+                    <a href="{{ route('admin.users') }}"
+                       class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-semibold transition-all {{ request()->routeIs('admin.users*') ? 'bg-violet-600 text-white shadow-md shadow-violet-600/25' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60' }}">
+                        <svg class="w-[18px] h-[18px] shrink-0 {{ request()->routeIs('admin.users*') ? 'text-white' : 'text-slate-400 dark:text-slate-500' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
                         </svg>
                         <span>User Management</span>
                     </a>
-                </div>
 
-                <!-- Group 6: Quick Tools -->
-                <div class="space-y-1 pt-2 border-t border-slate-200 dark:border-slate-800/80">
-                    <div class="px-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">Quick Tools</div>
-                    
                     <a href="{{ route('editor.index') }}" target="_blank"
-                       class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:text-cyan-600 dark:text-slate-400 dark:hover:text-cyan-300 hover:bg-slate-100 dark:hover:bg-slate-800/50 transition">
+                       class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-cyan-700 dark:hover:text-cyan-300 hover:bg-slate-100 dark:hover:bg-slate-800/50 transition">
                         <div class="flex items-center gap-3">
-                            <svg class="w-4 h-4 text-cyan-500 dark:text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4 4 4 0 014-4c1.1 0 2.1.4 2.8 1.2l6.4-6.4a2 2 0 112.8 2.8l-6.4 6.4c.8.7 1.2 1.7 1.2 2.8a4 4 0 01-4 4z"/>
+                            <svg class="w-4 h-4 text-cyan-600 dark:text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
                             </svg>
-                            <span>Open 2D Studio</span>
+                            <span>Launch 2D Studio</span>
                         </div>
-                        <span class="text-[10px] text-slate-400 font-mono">↗</span>
+                        <span class="text-[10px] opacity-60">↗</span>
                     </a>
 
                     <a href="{{ route('home') }}" target="_blank"
-                       class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:text-violet-600 dark:text-slate-400 dark:hover:text-violet-300 hover:bg-slate-100 dark:hover:bg-slate-800/50 transition">
+                       class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-violet-700 dark:hover:text-violet-300 hover:bg-slate-100 dark:hover:bg-slate-800/50 transition">
                         <div class="flex items-center gap-3">
-                            <svg class="w-4 h-4 text-violet-500 dark:text-violet-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                            <svg class="w-4 h-4 text-violet-600 dark:text-violet-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
                             </svg>
-                            <span>Storefront Site</span>
+                            <span>View Storefront</span>
                         </div>
-                        <span class="text-[10px] text-slate-400 font-mono">↗</span>
+                        <span class="text-[10px] opacity-60">↗</span>
                     </a>
                 </div>
 
-            </div>
+            </nav>
 
-            <!-- User Profile & Logout Footer -->
-            <div class="p-3.5 border-t border-slate-200 dark:border-slate-800/80 bg-slate-50/80 dark:bg-slate-950/60 shrink-0">
-                <div class="flex items-center justify-between gap-3">
+            <!-- Admin Profile Footer (Locked Bottom) -->
+            <div class="shrink-0 p-3.5 border-t border-slate-200 dark:border-slate-800/80 bg-slate-50/70 dark:bg-[#090D16]/60">
+                <div class="flex items-center justify-between gap-2.5">
                     <div class="flex items-center gap-2.5 min-w-0">
-                        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-violet-600 to-cyan-500 flex items-center justify-center font-black text-xs text-white shrink-0 shadow">
+                        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-violet-600 to-cyan-500 flex items-center justify-center font-bold text-xs text-white shrink-0 shadow-sm">
                             {{ strtoupper(substr(Auth::user()->name ?? 'A', 0, 1)) }}
                         </div>
                         <div class="min-w-0 flex-1">
                             <div class="text-xs font-bold text-slate-900 dark:text-white truncate">{{ Auth::user()->name ?? 'Administrator' }}</div>
-                            <div class="text-[10px] text-violet-600 dark:text-violet-400 font-mono font-bold">SUPER ADMIN</div>
+                            <div class="text-[10px] font-semibold uppercase tracking-wide text-violet-600 dark:text-violet-400">
+                                {{ str_replace('_', ' ', Auth::user()->role ?? 'Admin') }}
+                            </div>
                         </div>
                     </div>
 
                     <form action="{{ route('logout') }}" method="POST">
                         @csrf
-                        <button type="submit" title="Sign Out" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition">
-                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                        <button type="submit" title="Sign Out" class="p-2 rounded-lg text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
                             </svg>
                         </button>
                     </form>
                 </div>
             </div>
-
         </aside>
 
         <!-- ======================================================== -->
-        <!-- MAIN CONTENT AREA WITH TOP NAV BAR -->
+        <!-- RIGHT PANE: INDEPENDENT HEADER + SCROLLABLE WORKSPACE    -->
         <!-- ======================================================== -->
-        <div class="flex-1 flex flex-col min-w-0 min-h-screen bg-slate-50 dark:bg-slate-950">
-            
-            <!-- Admin Top Bar -->
-            <header class="h-16 border-b border-slate-200 dark:border-slate-800/80 px-4 sm:px-6 lg:px-8 flex items-center justify-between shrink-0 bg-white/90 dark:bg-slate-900/60 backdrop-blur-md sticky top-0 z-30">
-                <div class="flex items-center gap-3">
-                    <!-- Mobile Hamburger Button -->
-                    <button type="button" @click="sidebarOpen = true" class="md:hidden p-2 rounded-xl text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <div class="flex-1 flex flex-col h-screen min-w-0 overflow-hidden bg-[#F8FAFC] dark:bg-[#090D16]">
+
+            <!-- Clean, Executive Top Navigation Bar (Locked Top) -->
+            <header class="h-16 shrink-0 border-b border-slate-200 dark:border-slate-800/80 bg-white/90 dark:bg-[#0D1320]/90 backdrop-blur-md px-4 sm:px-6 lg:px-8 flex items-center justify-between z-30">
+                <div class="flex items-center gap-3 min-w-0">
+                    <button type="button" @click="sidebarOpen = true" class="lg:hidden p-2 rounded-xl text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
                     </button>
 
-                    <div class="flex items-center gap-2 text-xs">
-                        <span class="text-slate-500 dark:text-slate-400">Admin Control</span>
-                        <span class="text-slate-300 dark:text-slate-600">/</span>
-                        <span class="text-slate-900 dark:text-white font-bold">@yield('page-title', 'Overview')</span>
+                    <div class="flex items-center gap-2 text-xs truncate">
+                        <a href="{{ route('admin.dashboard') }}" class="text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 font-medium transition">Admin</a>
+                        <svg class="w-3.5 h-3.5 text-slate-300 dark:text-slate-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                        </svg>
+                        <span class="text-slate-900 dark:text-white font-bold truncate">@yield('page-title', 'Overview')</span>
                     </div>
                 </div>
 
-                <div class="flex items-center gap-3">
-                    <!-- Instant Dark / Light Mode Toggle Button -->
-                    <button type="button" 
-                            onclick="window.toggleTheme()" 
-                            class="p-2 rounded-xl text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition flex items-center justify-center cursor-pointer shadow-sm"
-                            title="Toggle Light / Dark Mode">
-                        <!-- Sun Icon (Shown in Dark Mode) -->
-                        <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-                        </svg>
-                        <!-- Moon Icon (Shown in Light Mode) -->
-                        <svg class="w-4 h-4 block dark:hidden text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-                        </svg>
-                    </button>
+                <!-- Right Controls: Segmented Theme Switch + Alerts + Store Link -->
+                <div class="flex items-center gap-2.5 shrink-0">
 
-                    <a href="{{ route('admin.orders') }}" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-violet-600/10 hover:bg-violet-600 text-violet-600 hover:text-white dark:bg-violet-500/20 dark:text-violet-300 dark:hover:text-white font-bold text-xs border border-violet-500/30 transition">
-                        <span>📦 Orders</span>
+                    <!-- Sleek Segmented Light/Dark Switch -->
+                    <div class="inline-flex items-center p-0.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700/80 shadow-xs" role="group" aria-label="Theme Switcher">
+                        <button type="button" onclick="window.toggleTheme('light')"
+                                class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer bg-white text-slate-900 shadow-xs dark:bg-transparent dark:text-slate-400 dark:shadow-none dark:hover:text-slate-200">
+                            <svg class="w-3.5 h-3.5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                            </svg>
+                            <span class="hidden sm:inline">Light</span>
+                        </button>
+                        <button type="button" onclick="window.toggleTheme('dark')"
+                                class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer text-slate-500 hover:text-slate-900 dark:bg-slate-700 dark:text-white dark:shadow-xs">
+                            <svg class="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                            </svg>
+                            <span class="hidden sm:inline">Dark</span>
+                        </button>
+                    </div>
+
+                    <!-- Pending Orders Bell Shortcut -->
+                    <a href="{{ route('admin.orders', ['status' => 'pending']) }}"
+                       title="Pending Orders Queue ({{ $pendingOrdersCount }})"
+                       class="relative p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700/80 transition">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                        </svg>
                         @if($pendingOrdersCount > 0)
-                            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                            <span class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-500 text-white text-[10px] font-extrabold flex items-center justify-center shadow-sm">
+                                {{ $pendingOrdersCount }}
+                            </span>
                         @endif
                     </a>
 
-                    <a href="{{ route('admin.products.create') }}" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold text-xs shadow-md shadow-violet-600/20 transition">
-                        <span>+ New Product</span>
-                    </a>
-                    <a href="{{ route('admin.fabrics') }}" class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 font-semibold text-xs border border-slate-200 dark:border-slate-700 transition">
-                        <span>🧵 Fabrics</span>
-                    </a>
-                    <a href="{{ route('home') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800/80 dark:hover:bg-slate-700 dark:text-slate-300 font-semibold text-xs border border-slate-200 dark:border-slate-800 transition">
-                        <span>Live Site &rarr;</span>
+                    <!-- Subtle Storefront Link -->
+                    <a href="{{ route('home') }}" target="_blank"
+                       class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs border border-slate-200 dark:border-slate-700/80 transition">
+                        <span>Storefront</span>
+                        <span class="opacity-60">↗</span>
                     </a>
                 </div>
             </header>
 
-            <!-- Main Scrollable Body -->
-            <main class="flex-1 p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl w-full mx-auto">
-                @if(session('success'))
-                    <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs font-semibold flex items-center justify-between shadow-sm">
-                        <span>{{ session('success') }}</span>
-                    </div>
-                @endif
+            <!-- Independently Scrollable Right Content Area -->
+            <main id="admin-main-scroll" class="flex-1 overflow-y-auto admin-scrollbar p-4 sm:p-6 lg:p-8">
+                <div class="max-w-[1440px] mx-auto space-y-6 pb-8">
 
-                @if(session('error'))
-                    <div class="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-semibold flex items-center justify-between shadow-sm">
-                        <span>{{ session('error') }}</span>
+                    @if(session('success'))
+                    <div x-data="{ show: true }" x-show="show" class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs font-semibold flex items-center justify-between gap-3 shadow-xs">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[11px] shrink-0">✓</span>
+                            <span>{{ session('success') }}</span>
+                        </div>
+                        <button type="button" @click="show = false" class="text-emerald-600 dark:text-emerald-400 hover:opacity-75 font-bold px-1">&times;</button>
                     </div>
-                @endif
+                    @endif
 
-                @yield('content')
+                    @if(session('error'))
+                    <div x-data="{ show: true }" x-show="show" class="p-4 rounded-2xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 text-rose-800 dark:text-rose-300 text-xs font-semibold flex items-center justify-between gap-3 shadow-xs">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-5 h-5 rounded-full bg-rose-500 text-white flex items-center justify-center text-[11px] shrink-0">!</span>
+                            <span>{{ session('error') }}</span>
+                        </div>
+                        <button type="button" @click="show = false" class="text-rose-600 dark:text-rose-400 hover:opacity-75 font-bold px-1">&times;</button>
+                    </div>
+                    @endif
+
+                    @yield('content')
+
+                </div>
             </main>
 
         </div>
 
     </div>
 
-    <!-- Flash Messages Listener -->
+    <!-- Flash Toast Listener -->
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             @if(session('success'))
                 if (typeof window.showToast === 'function') {
-                    window.showToast('success', "{{ session('success') }}");
+                    window.showToast('success', @json(session('success')));
                 }
             @endif
             @if(session('error'))
                 if (typeof window.showToast === 'function') {
-                    window.showToast('error', "{{ session('error') }}");
+                    window.showToast('error', @json(session('error')));
                 }
             @endif
         });
