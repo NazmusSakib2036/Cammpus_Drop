@@ -185,6 +185,24 @@ class OrderController extends Controller
 
         $total = max(0, ($subtotal - $discount + $shippingFee));
 
+        // Commercial Financial Split Accounting (Platform Commission, Creator Royalty & Factory Payout)
+        $commissionRate = (float) Setting::get('platform_commission_percent', 15.0);
+        $royaltyRate = (float) Setting::get('creator_royalty_percent', 8.0);
+        $netMerchBase = max(0, $subtotal - $discount);
+        $platformCommission = round($netMerchBase * ($commissionRate / 100), 2);
+        $creatorRoyalty = 0.00;
+        $royaltyRecipientId = null;
+
+        if (!empty($validated['design_id'])) {
+            $orderedDesign = Design::find($validated['design_id']);
+            if ($orderedDesign) {
+                $orderedDesign->increment('sales_count');
+                $creatorRoyalty = round($netMerchBase * ($royaltyRate / 100), 2);
+                $royaltyRecipientId = $orderedDesign->user_id;
+            }
+        }
+        $supplierPayout = round(max(0, $netMerchBase - $platformCommission - $creatorRoyalty), 2);
+
         $orderNumber = 'CD-' . date('ymd') . '-' . strtoupper(Str::random(5));
         $verificationCode = strtoupper(Str::random(12));
         $qrUrl = $qrService->generateForOrder($orderNumber, $verificationCode);
@@ -199,6 +217,10 @@ class OrderController extends Controller
             'shipping_fee' => $shippingFee,
             'tax' => 0.00,
             'total' => $total,
+            'platform_commission' => $platformCommission,
+            'creator_royalty' => $creatorRoyalty,
+            'supplier_payout' => $supplierPayout,
+            'royalty_recipient_id' => $royaltyRecipientId,
             'payment_status' => 'unpaid',
             'payment_method' => $validated['payment_method'],
             'shipping_address' => [

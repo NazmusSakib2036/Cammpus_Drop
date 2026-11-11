@@ -3,6 +3,7 @@
 use App\Http\Controllers\AiStudioController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ClubController;
+use App\Http\Controllers\CommercialController;
 use App\Http\Controllers\CommunityDesignController;
 use App\Http\Controllers\CustomizerController;
 use App\Http\Controllers\EditorController;
@@ -73,9 +74,28 @@ Route::get('/clubs/{slug}', [ClubController::class, 'show'])->name('clubs.show')
 Route::get('/clubs/{slug}/workspace', [ClubController::class, 'workspace'])->name('clubs.workspace')->middleware('auth');
 Route::get('/event-merchandise-planner', [ClubController::class, 'eventPlanner'])->name('clubs.event-planner');
 
-// 9. Suppliers Directory & Quotations
+// 9. Suppliers Directory, Partner Applications & Bulk Quotes
 Route::get('/suppliers', [SupplierController::class, 'index'])->name('suppliers.index');
+Route::get('/suppliers/apply', [CommercialController::class, 'partnerApplyForm'])->name('suppliers.apply');
+Route::post('/suppliers/apply', [CommercialController::class, 'submitPartnerApplication'])->name('suppliers.apply.store')->middleware('auth');
 Route::get('/suppliers/{slug}', [SupplierController::class, 'show'])->name('suppliers.show');
+
+// 9b. Monetization: AI Credits Storefront, Bulk Quotes & Customer Support
+Route::get('/pricing', [CommercialController::class, 'pricingPlans'])->name('pricing');
+Route::redirect('/ai-credits', '/pricing')->name('credits.index');
+Route::get('/bulk-quote', [CommercialController::class, 'bulkQuoteForm'])->name('bulk-quote');
+Route::post('/bulk-quote', [CommercialController::class, 'submitBulkQuote'])->name('bulk-quote.store');
+
+Route::middleware('auth')->group(function () {
+    Route::post('/ai-credits/purchase', [CommercialController::class, 'purchaseCredits'])->name('credits.purchase');
+    Route::get('/ai-credits/gateway/{payment}', [CommercialController::class, 'creditGateway'])->name('credits.gateway');
+    Route::post('/ai-credits/gateway/{payment}/callback', [CommercialController::class, 'creditGatewayCallback'])->name('credits.gateway.callback');
+
+    Route::get('/support', [CommercialController::class, 'supportCenter'])->name('support.index');
+    Route::post('/support/tickets', [CommercialController::class, 'storeTicket'])->name('support.tickets.store');
+    Route::post('/support/tickets/{ticket}/reply', [CommercialController::class, 'replyTicket'])->name('support.tickets.reply');
+    Route::post('/support/refunds', [CommercialController::class, 'requestRefund'])->name('support.refunds.store');
+});
 
 // 10. Orders, Checkout, Payment Gateway & Tracking
 Route::get('/checkout', [OrderController::class, 'checkout'])->name('checkout');
@@ -155,7 +175,27 @@ Route::middleware('auth')->group(function () {
         Route::delete('/coupons/{coupon}', [DashboardController::class, 'destroyCoupon'])->name('coupons.destroy');
         Route::post('/coupons/{coupon}/toggle', [DashboardController::class, 'toggleCoupon'])->name('coupons.toggle');
 
-        // Users
+        // Finance, Profit Ledger & Accounting Exports
+        Route::get('/finance', [DashboardController::class, 'adminFinance'])->name('finance');
+        Route::get('/export/orders', [DashboardController::class, 'exportOrdersCsv'])->name('export.orders');
+        Route::get('/export/finance', [DashboardController::class, 'exportFinanceCsv'])->name('export.finance');
+
+        // Partner Factories & Payout Settlements
+        Route::get('/suppliers', [DashboardController::class, 'adminSuppliers'])->name('suppliers');
+        Route::post('/suppliers/{supplier}/toggle-verify', [DashboardController::class, 'toggleSupplierVerify'])->name('suppliers.toggle-verify');
+        Route::post('/suppliers/{supplier}/payout', [DashboardController::class, 'recordSupplierPayout'])->name('suppliers.payout');
+
+        // B2B Bulk & Club Quote Leads
+        Route::get('/quotes', [DashboardController::class, 'adminQuotes'])->name('quotes');
+        Route::post('/quotes/{quote}/respond', [DashboardController::class, 'respondBulkQuote'])->name('quotes.respond');
+
+        // Customer Support & Refunds Resolution Desk
+        Route::get('/support', [DashboardController::class, 'adminSupport'])->name('support');
+        Route::post('/support/tickets/{ticket}/reply', [DashboardController::class, 'replyAdminTicket'])->name('support.tickets.reply');
+        Route::post('/support/refunds/{refund}/process', [DashboardController::class, 'processRefund'])->name('support.refunds.process');
+
+        // Users & Credits Grant
         Route::get('/users', [DashboardController::class, 'adminUsers'])->name('users');
+        Route::post('/users/{user}/credits', [DashboardController::class, 'grantUserCredits'])->name('users.credits');
     });
 });

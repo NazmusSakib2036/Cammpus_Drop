@@ -4,7 +4,16 @@
 @section('page-title', 'User Accounts')
 
 @section('content')
-<div class="space-y-6">
+<div class="space-y-6" x-data="{
+    creditModal: false,
+    creditAction: '',
+    targetUser: '',
+    openCreditModal(userName, actionUrl) {
+        this.targetUser = userName;
+        this.creditAction = actionUrl;
+        this.creditModal = true;
+    }
+}">
 
     <!-- Page Header -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -60,7 +69,8 @@
                         <th class="py-3.5 px-4">University</th>
                         <th class="py-3.5 px-4 whitespace-nowrap">Student ID</th>
                         <th class="py-3.5 px-4 whitespace-nowrap">AI Credits</th>
-                        <th class="py-3.5 px-5 whitespace-nowrap">Account Status</th>
+                        <th class="py-3.5 px-4 whitespace-nowrap">Status</th>
+                        <th class="py-3.5 px-5 text-right whitespace-nowrap">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-200/80 dark:divide-slate-800/80 text-xs">
@@ -94,18 +104,29 @@
                             <span class="px-2 py-0.5 rounded-md font-bold text-[11px] bg-sky-50 text-sky-700 border border-sky-200 dark:bg-cyan-500/15 dark:text-cyan-300 dark:border-cyan-500/30">
                                 {{ $u->aiCredit?->balance ?? 25 }} Credits
                             </span>
+                            @if(($u->aiCredit?->tier ?? 'standard') !== 'standard')
+                                <span class="ml-1 text-[10px] font-bold uppercase text-violet-600 dark:text-violet-400">{{ $u->aiCredit->tier }}</span>
+                            @endif
                         </td>
 
-                        <td class="py-3.5 px-5 whitespace-nowrap">
+                        <td class="py-3.5 px-4 whitespace-nowrap">
                             <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-400">
                                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                                 {{ $u->status ?? 'active' }}
                             </span>
                         </td>
+
+                        <td class="py-3.5 px-5 text-right whitespace-nowrap">
+                            <button type="button"
+                                    @click='openCreditModal(@json($u->name), "{{ route('admin.users.credits', $u->id) }}")'
+                                    class="px-3 py-1.5 rounded-lg bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 dark:bg-violet-500/15 dark:hover:bg-violet-500/25 dark:text-violet-300 dark:border-violet-500/30 text-xs font-bold transition cursor-pointer">
+                                + Grant Credits
+                            </button>
+                        </td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="6" class="py-16 px-4 text-center">
+                        <td colspan="7" class="py-16 px-4 text-center">
                             <div class="w-12 h-12 mx-auto rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-2xl mb-3">👥</div>
                             <div class="font-bold text-slate-800 dark:text-slate-200 text-sm">No users found</div>
                         </td>
@@ -120,6 +141,42 @@
             {{ $users->links() }}
         </div>
         @endif
+    </div>
+
+    <!-- Grant AI Credits Modal -->
+    <div x-show="creditModal" x-cloak x-transition.opacity
+         class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+        <div class="bg-white dark:bg-[#111827] max-w-sm w-full p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4 shadow-2xl" @click.outside="creditModal = false">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+                <div>
+                    <h3 class="font-display font-bold text-slate-900 dark:text-white text-base">Grant AI Studio Credits</h3>
+                    <p class="text-[11px] text-slate-500" x-text="targetUser"></p>
+                </div>
+                <button type="button" @click="creditModal = false" class="p-1 text-slate-400 hover:text-slate-700">&times;</button>
+            </div>
+
+            <form :action="creditAction" method="POST" class="space-y-4 text-xs">
+                @csrf
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 uppercase mb-1.5">Credits to Add *</label>
+                    <input type="number" name="amount" value="50" min="1" max="5000" required
+                           class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-bold">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 uppercase mb-1.5">Upgrade Account Tier</label>
+                    <select name="tier" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-semibold">
+                        <option value="">Keep Current Tier</option>
+                        <option value="student">Student</option>
+                        <option value="pro">Creator Pro</option>
+                        <option value="club">Campus Club Bundle</option>
+                    </select>
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+                    <button type="button" @click="creditModal = false" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold cursor-pointer">Credit Account</button>
+                </div>
+            </form>
+        </div>
     </div>
 
 </div>

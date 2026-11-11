@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AiCredit;
 use App\Models\AiGeneration;
+use App\Models\BulkQuote;
 use App\Models\Category;
 use App\Models\Club;
 use App\Models\Coupon;
@@ -11,11 +13,16 @@ use App\Models\Design;
 use App\Models\GroupCampaign;
 use App\Models\Order;
 use App\Models\OrderStatusHistory;
+use App\Models\Payment;
 use App\Models\Product;
 use App\Models\ProductMaterial;
+use App\Models\Refund;
 use App\Models\Setting;
 use App\Models\Supplier;
+use App\Models\SupplierPayout;
+use App\Models\SupportTicket;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -70,14 +77,25 @@ class DashboardController extends Controller
             ->take(4)
             ->get();
 
+        $creatorEarnings = (float) Order::where('royalty_recipient_id', $user->id)
+            ->where('status', '!=', 'cancelled')
+            ->sum('creator_royalty');
+        $publishedDesignsCount = Design::where('user_id', $user->id)->where('is_public', true)->count();
+        $openTicketsCount = SupportTicket::where('user_id', $user->id)->whereIn('status', ['open', 'in_progress'])->count();
+        $bulkQuotes = BulkQuote::where('user_id', $user->id)->latest()->take(3)->get();
+
         $metrics = [
             'total_orders' => Order::where('user_id', $user->id)->count(),
             'ai_credits' => $user->aiCredit?->balance ?? 25,
+            'ai_tier' => $user->aiCredit?->tier ?? 'standard',
             'saved_customizations' => Customization::where('user_id', $user->id)->count(),
             'active_campaigns' => $campaigns->count(),
+            'creator_earnings' => $creatorEarnings,
+            'published_designs' => $publishedDesignsCount,
+            'open_tickets' => $openTicketsCount,
         ];
 
-        return view('dashboard.customer', compact('user', 'orders', 'customizations', 'aiGenerations', 'campaigns', 'metrics'));
+        return view('dashboard.customer', compact('user', 'orders', 'customizations', 'aiGenerations', 'campaigns', 'metrics', 'bulkQuotes'));
     }
 
     /**
@@ -134,18 +152,25 @@ class DashboardController extends Controller
      */
     public function adminDashboard()
     {
+        $paidOrdersGmv = (float) Order::where('payment_status', 'paid')->sum('total');
+        $commissionProfit = (float) Order::where('status', '!=', 'cancelled')->sum('platform_commission');
+        $aiTopupRevenue = (float) Payment::where('status', 'success')->whereNull('order_id')->sum('amount');
+
         $metrics = [
             'total_users' => User::count(),
             'total_orders' => Order::count(),
-            'total_revenue' => Order::where('payment_status', 'paid')->sum('total'),
-            'pending_orders' => Order::whereIn('status', ['pending_confirmation', 'awaiting_payment', 'payment_confirmed'])->count(),
+            'total_revenue' => $paidOrdersGmv + $aiTopupRevenue,
+            'net_profit' => $commissionProfit + $aiTopupRevenue,
+            'pending_orders' => Order::whereIn('status', ['pending_confirmation', 'awaiting_payment', 'payment_confirmed', 'design_approval'])->count(),
             'active_campaigns' => GroupCampaign::where('status', 'active')->count(),
             'verified_suppliers' => Supplier::where('is_verified', true)->count(),
             'total_designs' => Design::count(),
             'ai_generations' => AiGeneration::count(),
+            'pending_quotes' => BulkQuote::where('status', 'pending')->count(),
+            'open_tickets' => SupportTicket::whereIn('status', ['open', 'in_progress'])->count(),
         ];
 
-        $recentOrders = Order::with(['user', 'supplier'])
+        $recentOrders = Order::with(['user', 'supplier', 'items.product', 'items.design'])
             ->latest()
             ->take(8)
             ->get();
@@ -154,10 +179,28 @@ class DashboardController extends Controller
 
         $categories = Category::withCount('products')->get();
 
-        // Monthly sales data for Chart.js
-        $monthlyLabels = ['Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr'];
-        $monthlyRevenue = [45000, 89000, 120000, 165000, 210000, 285000];
-        $monthlyOrders = [38, 72, 95, 134, 180, 240];
+        // Live 6-Month Rolling Revenue Analytics from Orders & Digital Payments
+        $monthlyLabels = [];
+        $monthlyRevenue = [];
+        $monthlyOrders = [];
+
+        for ($i = 5; $i >= 0; $i--) {
+            $monthStart = Carbon::now()->subMonths($i)->startOfMonth();
+            $monthEnd = Carbon::now()->subMonths($i)->endOfMonth();
+
+            $monthlyLabels[] = $monthStart->format('M Y');
+
+            $orderRev = (float) Order::where('status', '!=', 'cancelled')
+                ->whereBetween('created_at', [$monthStart, $monthEnd])
+                ->sum('total');
+            $digitalRev = (float) Payment::where('status', 'success')
+                ->whereNull('order_id')
+                ->whereBetween('created_at', [$monthStart, $monthEnd])
+                ->sum('amount');
+
+            $monthlyRevenue[] = round($orderRev + $digitalRev, 2);
+            $monthlyOrders[] = Order::whereBetween('created_at', [$monthStart, $monthEnd])->count();
+        }
 
         return view('admin.dashboard', compact(
             'metrics',
@@ -698,14 +741,15 @@ class DashboardController extends Controller
     }
 
     /**
-     * Admin: Pricing & Shipping Settings Control Center.
+     * Admin: Pricing, Shipping & Monetization Settings Control Center.
      */
     public function adminSettings()
     {
         $shippingSettings = Setting::where('group', 'shipping')->get();
         $pricingSettings = Setting::where('group', 'pricing')->get();
+        $monetizationSettings = Setting::where('group', 'monetization')->get();
 
-        return view('admin.settings', compact('shippingSettings', 'pricingSettings'));
+        return view('admin.settings', compact('shippingSettings', 'pricingSettings', 'monetizationSettings'));
     }
 
     /**
@@ -725,7 +769,320 @@ class DashboardController extends Controller
             }
         }
 
-        return back()->with('success', 'Marketplace shipping rates, print fees, and bulk pricing tiers updated live!');
+        return back()->with('success', 'Marketplace shipping rates, commission fees, and bulk pricing tiers updated live!');
+    }
+
+    /**
+     * Admin: Profit Ledger, Revenue Split & Transaction History.
+     */
+    public function adminFinance(Request $request)
+    {
+        $grossGmv = (float) Order::where('status', '!=', 'cancelled')->sum('total');
+        $paidGmv = (float) Order::where('payment_status', 'paid')->sum('total');
+        $unpaidCodGmv = (float) Order::where('status', '!=', 'cancelled')->where('payment_status', '!=', 'paid')->sum('total');
+        $commissionEarned = (float) Order::where('status', '!=', 'cancelled')->sum('platform_commission');
+        $creatorRoyalties = (float) Order::where('status', '!=', 'cancelled')->sum('creator_royalty');
+        $supplierPayables = (float) Order::where('status', '!=', 'cancelled')->sum('supplier_payout');
+        $payoutsSettled = (float) SupplierPayout::where('status', 'completed')->sum('amount');
+        $aiTopupRevenue = (float) Payment::where('status', 'success')->whereNull('order_id')->sum('amount');
+        $netPlatformProfit = $commissionEarned + $aiTopupRevenue;
+
+        $paymentQuery = Payment::with(['user', 'order']);
+        if ($request->filled('provider')) {
+            $paymentQuery->where('provider', $request->query('provider'));
+        }
+        if ($request->filled('status')) {
+            $paymentQuery->where('status', $request->query('status'));
+        }
+        $payments = $paymentQuery->latest()->paginate(15)->withQueryString();
+
+        $payoutHistory = SupplierPayout::with(['supplier', 'processor'])->latest()->take(10)->get();
+
+        return view('admin.finance', compact(
+            'grossGmv',
+            'paidGmv',
+            'unpaidCodGmv',
+            'commissionEarned',
+            'creatorRoyalties',
+            'supplierPayables',
+            'payoutsSettled',
+            'aiTopupRevenue',
+            'netPlatformProfit',
+            'payments',
+            'payoutHistory'
+        ));
+    }
+
+    /**
+     * Admin: Export Orders CSV for Accounting / Bookkeeping.
+     */
+    public function exportOrdersCsv()
+    {
+        $orders = Order::with(['user', 'supplier', 'items.product'])->latest()->get();
+        $filename = 'campusdrop_orders_' . date('Ymd_His') . '.csv';
+
+        return response()->streamDownload(function () use ($orders) {
+            $handle = fopen('php://output', 'w');
+            fprintf($handle, chr(0xEF) . chr(0xBB) . chr(0xBF)); // UTF-8 BOM for Excel
+            fputcsv($handle, [
+                'Order Number', 'Date', 'Customer Name', 'Email', 'Product', 'Qty',
+                'Subtotal (BDT)', 'Discount (BDT)', 'Shipping (BDT)', 'Total (BDT)',
+                'Platform Commission (BDT)', 'Creator Royalty (BDT)', 'Supplier Payout (BDT)',
+                'Payment Method', 'Payment Status', 'Order Status', 'Assigned Factory'
+            ]);
+
+            foreach ($orders as $o) {
+                $firstItem = $o->items->first();
+                fputcsv($handle, [
+                    $o->order_number,
+                    $o->created_at->format('Y-m-d H:i'),
+                    $o->user->name ?? 'N/A',
+                    $o->user->email ?? 'N/A',
+                    $firstItem?->display_title ?? 'Merchandise',
+                    $firstItem?->quantity ?? 1,
+                    $o->subtotal,
+                    $o->discount,
+                    $o->shipping_fee,
+                    $o->total,
+                    $o->platform_commission,
+                    $o->creator_royalty,
+                    $o->supplier_payout,
+                    strtoupper($o->payment_method ?? 'COD'),
+                    strtoupper($o->payment_status),
+                    $o->formatted_status,
+                    $o->supplier?->company_name ?? 'Unassigned',
+                ]);
+            }
+            fclose($handle);
+        }, $filename, ['Content-Type' => 'text/csv']);
+    }
+
+    /**
+     * Admin: Export Finance Transactions CSV.
+     */
+    public function exportFinanceCsv()
+    {
+        $payments = Payment::with(['user', 'order'])->latest()->get();
+        $filename = 'campusdrop_finance_ledger_' . date('Ymd_His') . '.csv';
+
+        return response()->streamDownload(function () use ($payments) {
+            $handle = fopen('php://output', 'w');
+            fprintf($handle, chr(0xEF) . chr(0xBB) . chr(0xBF));
+            fputcsv($handle, [
+                'Transaction ID', 'Date', 'User', 'Email', 'Type', 'Order Ref',
+                'Provider', 'Amount (BDT)', 'Status'
+            ]);
+
+            foreach ($payments as $p) {
+                $type = $p->order_id ? 'Order Checkout' : (($p->payload['type'] ?? '') === 'ai_credit_topup' ? 'AI Credits Pack' : 'Platform Payment');
+                fputcsv($handle, [
+                    $p->transaction_id,
+                    $p->created_at->format('Y-m-d H:i'),
+                    $p->user->name ?? 'N/A',
+                    $p->user->email ?? 'N/A',
+                    $type,
+                    $p->order?->order_number ?? 'Digital Pack',
+                    strtoupper($p->provider),
+                    $p->amount,
+                    strtoupper($p->status),
+                ]);
+            }
+            fclose($handle);
+        }, $filename, ['Content-Type' => 'text/csv']);
+    }
+
+    /**
+     * Admin: Factory Suppliers & Vendor Payout Hub.
+     */
+    public function adminSuppliers(Request $request)
+    {
+        $query = Supplier::with(['user', 'orders', 'payouts']);
+        if ($request->filled('search')) {
+            $s = trim($request->query('search'));
+            $query->where('company_name', 'like', "%{$s}%")->orWhere('city', 'like', "%{$s}%");
+        }
+        $suppliers = $query->latest()->paginate(15)->withQueryString();
+
+        return view('admin.suppliers', compact('suppliers'));
+    }
+
+    /**
+     * Admin: Toggle Partner Factory Verification.
+     */
+    public function toggleSupplierVerify(Supplier $supplier)
+    {
+        $supplier->is_verified = !$supplier->is_verified;
+        $supplier->save();
+        $msg = $supplier->is_verified
+            ? "Supplier '{$supplier->company_name}' verified and unlocked for order routing."
+            : "Supplier '{$supplier->company_name}' set to pending verification.";
+
+        return back()->with('success', $msg);
+    }
+
+    /**
+     * Admin: Record Factory Payout Settlement.
+     */
+    public function recordSupplierPayout(Request $request, Supplier $supplier)
+    {
+        $validated = $request->validate([
+            'amount' => 'required|numeric|min:1',
+            'payment_method' => 'required|in:bkash,nagad,bank_transfer',
+            'account_details' => 'nullable|string|max:160',
+            'notes' => 'nullable|string|max:400',
+        ]);
+
+        SupplierPayout::create([
+            'payout_reference' => 'PO-' . date('ymd') . '-' . strtoupper(Str::random(5)),
+            'supplier_id' => $supplier->id,
+            'amount' => $validated['amount'],
+            'payment_method' => $validated['payment_method'],
+            'account_details' => $validated['account_details'] ?? null,
+            'status' => 'completed',
+            'notes' => $validated['notes'] ?? 'Settled via Admin Finance Desk',
+            'processed_by' => Auth::id(),
+            'paid_at' => now(),
+        ]);
+
+        return back()->with('success', "Recorded ৳" . number_format($validated['amount']) . " payout settlement to {$supplier->company_name}.");
+    }
+
+    /**
+     * Admin: Bulk B2B & Club Quote Leads.
+     */
+    public function adminQuotes(Request $request)
+    {
+        $query = BulkQuote::with('user');
+        if ($request->filled('status') && $request->query('status') !== 'all') {
+            $query->where('status', $request->query('status'));
+        }
+        if ($request->filled('search')) {
+            $s = trim($request->query('search'));
+            $query->where(function ($q) use ($s) {
+                $q->where('quote_number', 'like', "%{$s}%")
+                  ->orWhere('university', 'like', "%{$s}%")
+                  ->orWhere('organization_name', 'like', "%{$s}%")
+                  ->orWhere('contact_name', 'like', "%{$s}%");
+            });
+        }
+        $quotes = $query->latest()->paginate(15)->withQueryString();
+        $pendingCount = BulkQuote::where('status', 'pending')->count();
+
+        return view('admin.quotes', compact('quotes', 'pendingCount'));
+    }
+
+    /**
+     * Admin: Send Custom Quote Rate & Update Lead Status.
+     */
+    public function respondBulkQuote(Request $request, BulkQuote $quote)
+    {
+        $validated = $request->validate([
+            'quoted_unit_price' => 'required|numeric|min:1',
+            'status' => 'required|in:pending,quoted,approved,converted,closed',
+            'admin_response' => 'nullable|string|max:1000',
+        ]);
+
+        $quote->update([
+            'quoted_unit_price' => $validated['quoted_unit_price'],
+            'status' => $validated['status'],
+            'admin_response' => $validated['admin_response'] ?? null,
+        ]);
+
+        return back()->with('success', "Quote {$quote->quote_number} updated with rate ৳" . number_format($validated['quoted_unit_price']) . "/pc.");
+    }
+
+    /**
+     * Admin: Unified Customer Support Tickets & Order Refunds Desk.
+     */
+    public function adminSupport(Request $request)
+    {
+        $tickets = SupportTicket::with('user')->latest()->paginate(12, ['*'], 'tickets_page');
+        $refunds = Refund::with(['user', 'order', 'approver'])->latest()->paginate(12, ['*'], 'refunds_page');
+        $openTicketsCount = SupportTicket::whereIn('status', ['open', 'in_progress'])->count();
+        $pendingRefundsCount = Refund::where('status', 'pending')->count();
+
+        return view('admin.support', compact('tickets', 'refunds', 'openTicketsCount', 'pendingRefundsCount'));
+    }
+
+    /**
+     * Admin: Reply to Support Ticket & Update Status.
+     */
+    public function replyAdminTicket(Request $request, SupportTicket $ticket)
+    {
+        $validated = $request->validate([
+            'status' => 'required|in:open,in_progress,resolved,closed',
+            'message' => 'nullable|string|max:2000',
+        ]);
+
+        if (!empty($validated['message'])) {
+            $messages = $ticket->messages ?? [];
+            $messages[] = [
+                'sender' => 'admin',
+                'name' => Auth::user()->name . ' (Support)',
+                'body' => $validated['message'],
+                'at' => now()->toDateTimeString(),
+            ];
+            $ticket->messages = $messages;
+        }
+
+        $ticket->status = $validated['status'];
+        $ticket->save();
+
+        return back()->with('success', "Ticket {$ticket->ticket_number} updated.");
+    }
+
+    /**
+     * Admin: Approve or Reject Customer Refund Request.
+     */
+    public function processRefund(Request $request, Refund $refund)
+    {
+        $validated = $request->validate([
+            'action' => 'required|in:approved,rejected',
+        ]);
+
+        $refund->status = $validated['action'];
+        $refund->approved_by = Auth::id();
+        $refund->processed_at = now();
+        $refund->save();
+
+        if ($validated['action'] === 'approved' && $refund->order) {
+            $order = $refund->order;
+            $order->payment_status = 'refunded';
+            $order->status = 'refunded';
+            $order->save();
+
+            OrderStatusHistory::create([
+                'order_id' => $order->id,
+                'status' => 'refunded',
+                'comment' => "Refund of ৳" . number_format($refund->amount) . " approved and processed by Administrator.",
+                'changed_by' => Auth::id(),
+            ]);
+        }
+
+        return back()->with('success', "Refund claim #{$refund->id} marked as " . strtoupper($validated['action']) . ".");
+    }
+
+    /**
+     * Admin: Directly Gift / Adjust AI Credits for Any User.
+     */
+    public function grantUserCredits(Request $request, User $user)
+    {
+        $validated = $request->validate([
+            'amount' => 'required|integer|min:1|max:5000',
+            'tier' => 'nullable|in:standard,student,pro,club',
+        ]);
+
+        $credit = AiCredit::firstOrCreate(
+            ['user_id' => $user->id],
+            ['balance' => 25, 'total_used' => 0, 'tier' => 'standard']
+        );
+        $credit->balance += (int) $validated['amount'];
+        if (!empty($validated['tier'])) {
+            $credit->tier = $validated['tier'];
+        }
+        $credit->save();
+
+        return back()->with('success', "Added +{$validated['amount']} AI Credits to {$user->name}. New balance: {$credit->balance}.");
     }
 }
 

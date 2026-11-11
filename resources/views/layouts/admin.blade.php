@@ -62,6 +62,8 @@
 </head>
 @php
     $pendingOrdersCount = \App\Models\Order::whereIn('status', ['pending_confirmation', 'awaiting_payment', 'payment_confirmed', 'design_approval'])->count();
+    $pendingQuotesCount = \App\Models\BulkQuote::where('status', 'pending')->count();
+    $openSupportCount = \App\Models\SupportTicket::whereIn('status', ['open', 'in_progress'])->count() + \App\Models\Refund::where('status', 'pending')->count();
 @endphp
 <body class="admin-shell h-screen w-screen overflow-hidden bg-[#F8FAFC] dark:bg-[#090D16] text-slate-900 dark:text-slate-100 font-sans antialiased selection:bg-violet-600 selection:text-white" x-data="{ sidebarOpen: false }">
 
@@ -130,7 +132,7 @@
 
                 <!-- Orders & Fulfillment -->
                 <div class="space-y-1">
-                    <div class="px-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Fulfillment</div>
+                    <div class="px-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Fulfillment & Leads</div>
                     <a href="{{ route('admin.orders') }}"
                        class="flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-semibold transition-all {{ request()->routeIs('admin.orders*') ? 'bg-violet-600 text-white shadow-md shadow-violet-600/25' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60' }}">
                         <div class="flex items-center gap-3">
@@ -144,6 +146,42 @@
                                 {{ $pendingOrdersCount }}
                             </span>
                         @endif
+                    </a>
+
+                    <a href="{{ route('admin.quotes') }}"
+                       class="flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-semibold transition-all {{ request()->routeIs('admin.quotes*') ? 'bg-violet-600 text-white shadow-md shadow-violet-600/25' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60' }}">
+                        <div class="flex items-center gap-3">
+                            <svg class="w-[18px] h-[18px] shrink-0 {{ request()->routeIs('admin.quotes*') ? 'text-white' : 'text-slate-400 dark:text-slate-500' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                            <span>Bulk Quotes</span>
+                        </div>
+                        @if($pendingQuotesCount > 0)
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ request()->routeIs('admin.quotes*') ? 'bg-white/20 text-white' : 'bg-cyan-100 text-cyan-800 dark:bg-cyan-500/20 dark:text-cyan-300' }}">
+                                {{ $pendingQuotesCount }}
+                            </span>
+                        @endif
+                    </a>
+                </div>
+
+                <!-- Finance & Partners -->
+                <div class="space-y-1">
+                    <div class="px-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Finance & Vendors</div>
+
+                    <a href="{{ route('admin.finance') }}"
+                       class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-semibold transition-all {{ request()->routeIs('admin.finance*') ? 'bg-violet-600 text-white shadow-md shadow-violet-600/25' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60' }}">
+                        <svg class="w-[18px] h-[18px] shrink-0 {{ request()->routeIs('admin.finance*') ? 'text-white' : 'text-slate-400 dark:text-slate-500' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                        </svg>
+                        <span>Profit & Finance</span>
+                    </a>
+
+                    <a href="{{ route('admin.suppliers') }}"
+                       class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-semibold transition-all {{ request()->routeIs('admin.suppliers*') ? 'bg-violet-600 text-white shadow-md shadow-violet-600/25' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60' }}">
+                        <svg class="w-[18px] h-[18px] shrink-0 {{ request()->routeIs('admin.suppliers*') ? 'text-white' : 'text-slate-400 dark:text-slate-500' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                        </svg>
+                        <span>Suppliers & Payouts</span>
                     </a>
                 </div>
 
@@ -199,7 +237,22 @@
 
                 <!-- Workspace & Access -->
                 <div class="space-y-1">
-                    <div class="px-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">System</div>
+                    <div class="px-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Helpdesk & System</div>
+
+                    <a href="{{ route('admin.support') }}"
+                       class="flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-semibold transition-all {{ request()->routeIs('admin.support*') ? 'bg-violet-600 text-white shadow-md shadow-violet-600/25' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60' }}">
+                        <div class="flex items-center gap-3">
+                            <svg class="w-[18px] h-[18px] shrink-0 {{ request()->routeIs('admin.support*') ? 'text-white' : 'text-slate-400 dark:text-slate-500' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/>
+                            </svg>
+                            <span>Support & Refunds</span>
+                        </div>
+                        @if($openSupportCount > 0)
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ request()->routeIs('admin.support*') ? 'bg-white/20 text-white' : 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300' }}">
+                                {{ $openSupportCount }}
+                            </span>
+                        @endif
+                    </a>
 
                     <a href="{{ route('admin.users') }}"
                        class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-semibold transition-all {{ request()->routeIs('admin.users*') ? 'bg-violet-600 text-white shadow-md shadow-violet-600/25' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60' }}">

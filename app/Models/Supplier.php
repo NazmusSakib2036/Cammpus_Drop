@@ -58,6 +58,11 @@ class Supplier extends Model
         return $this->hasMany(Order::class);
     }
 
+    public function payouts(): HasMany
+    {
+        return $this->hasMany(SupplierPayout::class)->latest();
+    }
+
     public function reviews(): HasMany
     {
         return $this->hasMany(Review::class);

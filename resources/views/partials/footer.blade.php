@@ -41,22 +41,22 @@
             <div class="space-y-3">
                 <h4 class="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">Campus & Partners</h4>
                 <ul class="space-y-2 text-xs">
+                    <li><a href="{{ route('bulk-quote') }}" class="hover:text-violet-600 dark:hover:text-violet-400 transition font-semibold text-violet-600 dark:text-cyan-400">Instant Bulk Merch Quote</a></li>
+                    <li><a href="{{ route('pricing') }}" class="hover:text-violet-600 dark:hover:text-violet-400 transition">Pro AI Credits & Pricing</a></li>
                     <li><a href="{{ route('clubs.index') }}" class="hover:text-violet-600 dark:hover:text-violet-400 transition">University Clubs Directory</a></li>
-                    <li><a href="{{ route('clubs.event-planner') }}" class="hover:text-violet-600 dark:hover:text-violet-400 transition">Event Merch Planner</a></li>
                     <li><a href="{{ route('suppliers.index') }}" class="hover:text-violet-600 dark:hover:text-violet-400 transition">Verified Manufacturers</a></li>
-                    <li><a href="{{ route('register') }}?role=supplier" class="hover:text-violet-600 dark:hover:text-violet-400 transition">Join as Supplier</a></li>
-                    <li><a href="{{ route('faq') }}" class="hover:text-violet-600 dark:hover:text-violet-400 transition">Bulk Sizing & FAQ</a></li>
+                    <li><a href="{{ route('suppliers.apply') }}" class="hover:text-violet-600 dark:hover:text-violet-400 transition">Join as Partner Factory</a></li>
                 </ul>
             </div>
 
             <!-- Trust & Compliance -->
             <div class="space-y-3">
-                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">Security & Terms</h4>
+                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">Security & Help</h4>
                 <ul class="space-y-2 text-xs">
+                    <li><a href="{{ route('support.index') }}" class="hover:text-violet-600 dark:hover:text-violet-400 transition">Helpdesk & Order Refunds</a></li>
                     <li><a href="{{ route('about') }}" class="hover:text-violet-600 dark:hover:text-violet-400 transition">About CampusDrop</a></li>
-                    <li><a href="{{ route('contact') }}" class="hover:text-violet-600 dark:hover:text-violet-400 transition">Support & Concierge</a></li>
-                    <li><a href="{{ route('terms') }}" class="hover:text-violet-600 dark:hover:text-violet-400 transition">Terms of Service</a></li>
-                    <li><a href="{{ route('privacy') }}" class="hover:text-violet-600 dark:hover:text-violet-400 transition">Privacy Policy</a></li>
+                    <li><a href="{{ route('faq') }}" class="hover:text-violet-600 dark:hover:text-violet-400 transition">Bulk Sizing & FAQ</a></li>
+                    <li><a href="{{ route('terms') }}" class="hover:text-violet-600 dark:hover:text-violet-400 transition">Terms & Privacy</a></li>
                     <li><span class="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-semibold">● 100% Verified Production</span></li>
                 </ul>
             </div>

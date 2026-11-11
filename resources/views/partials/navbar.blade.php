@@ -88,8 +88,8 @@
                 </button>
 
                 @auth
-                    <!-- AI Credits Jewel Badge -->
-                    <a href="{{ route('ai-studio.index') }}" title="Your AI Credits" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-violet-500/10 to-indigo-500/10 border border-violet-500/30 text-violet-700 dark:text-violet-300 text-xs font-bold hover:scale-105 transition-all shadow-sm">
+                    <!-- AI Credits Jewel Badge (Links to Commercial Top-Up Plans) -->
+                    <a href="{{ route('pricing') }}" title="View Credits & Upgrade Packs" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-violet-500/10 to-indigo-500/10 border border-violet-500/30 text-violet-700 dark:text-violet-300 text-xs font-bold hover:scale-105 transition-all shadow-sm">
                         <svg class="w-3.5 h-3.5 text-violet-600 dark:text-violet-400" fill="currentColor" viewBox="0 0 20 20">
                             <path d="M11 3a1 1 0 10-2 0v1a1 1 0 102 0V3zM15.657 5.757a1 1 0 00-1.414-1.414l-.707.707a1 1 0 001.414 1.414l.707-.707zM18 10a1 1 0 01-1 1h-1a1 1 0 110-2h1a1 1 0 011 1zM5.05 6.464A1 1 0 106.464 5.05l-.707-.707a1 1 0 00-1.414 1.414l.707.707zM5 10a1 1 0 01-1 1H3a1 1 0 110-2h1a1 1 0 011 1zM8 16v-1h4v1a2 2 0 11-4 0zM12 14c.015-.34.208-.646.477-.859a4 4 0 10-4.954 0c.27.213.462.519.476.859h4.001z"/>
                         </svg>
@@ -145,6 +145,15 @@
                             <a href="{{ route('dashboard.customizations') }}" class="block px-4 py-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
                                 👕 Saved 3D Customizations
                             </a>
+                            <a href="{{ route('pricing') }}" class="block px-4 py-2 text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-slate-800 font-semibold transition">
+                                ⚡ AI Credits & Pro Plans
+                            </a>
+                            <a href="{{ route('bulk-quote') }}" class="block px-4 py-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                                📋 Request Bulk Quote
+                            </a>
+                            <a href="{{ route('support.index') }}" class="block px-4 py-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                                🎧 Support & Refunds
+                            </a>
 
                             <div class="border-t border-slate-100 dark:border-slate-800 my-1"></div>
 
@@ -185,5 +194,7 @@
         <a href="{{ route('designs.index') }}" class="block px-3 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold">Community Designs</a>
         <a href="{{ route('clubs.index') }}" class="block px-3 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold">University Clubs</a>
         <a href="{{ route('suppliers.index') }}" class="block px-3 py-2 rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold">Verified Suppliers</a>
+        <a href="{{ route('bulk-quote') }}" class="block px-3 py-2 rounded-lg text-emerald-600 dark:text-emerald-400 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-bold">📋 Instant Bulk Quote</a>
+        <a href="{{ route('pricing') }}" class="block px-3 py-2 rounded-lg text-amber-600 dark:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-bold">⚡ AI Credits & Pricing</a>
     </div>
 </header>

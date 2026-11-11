@@ -25,6 +25,10 @@ class Order extends Model
         'shipping_fee',
         'tax',
         'total',
+        'platform_commission',
+        'creator_royalty',
+        'supplier_payout',
+        'royalty_recipient_id',
         'payment_status',
         'payment_method',
         'trx_id',
@@ -42,6 +46,9 @@ class Order extends Model
             'shipping_fee' => 'decimal:2',
             'tax' => 'decimal:2',
             'total' => 'decimal:2',
+            'platform_commission' => 'decimal:2',
+            'creator_royalty' => 'decimal:2',
+            'supplier_payout' => 'decimal:2',
             'shipping_address' => 'array',
             'billing_address' => 'array',
         ];
@@ -50,6 +57,11 @@ class Order extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function royaltyRecipient(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'royalty_recipient_id');
     }
 
     public function supplier(): BelongsTo

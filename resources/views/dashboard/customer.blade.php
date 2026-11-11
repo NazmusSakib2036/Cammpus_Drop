@@ -18,7 +18,13 @@
                 </div>
             </div>
 
-            <div class="flex items-center gap-3">
+            <div class="flex flex-wrap items-center gap-2.5">
+                <a href="{{ route('pricing') }}" class="px-4 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 font-bold text-amber-300 text-xs transition">
+                    ⚡ Top Up AI Credits
+                </a>
+                <a href="{{ route('support.index') }}" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 font-bold text-slate-200 text-xs transition">
+                    🎧 Helpdesk ({{ $metrics['open_tickets'] ?? 0 }})
+                </a>
                 <a href="{{ route('customizer.studio') }}" class="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 font-bold text-white text-xs shadow-lg shadow-violet-600/30 transition">
                     + New 3D Customizer
                 </a>
@@ -26,14 +32,19 @@
         </div>
 
         <!-- Metrics Grid -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
             <div class="glass-panel p-5 rounded-2xl border border-slate-800 space-y-1">
                 <span class="text-xs text-slate-400">Total Orders</span>
                 <div class="text-2xl font-black text-white">{{ $metrics['total_orders'] }}</div>
             </div>
             <div class="glass-panel p-5 rounded-2xl border border-slate-800 space-y-1">
-                <span class="text-xs text-slate-400">AI Studio Credits</span>
+                <span class="text-xs text-slate-400">AI Studio Credits ({{ strtoupper($metrics['ai_tier'] ?? 'standard') }})</span>
                 <div class="text-2xl font-black text-violet-400">{{ $metrics['ai_credits'] }}</div>
+            </div>
+            <div class="glass-panel p-5 rounded-2xl border border-slate-800 space-y-1">
+                <span class="text-xs text-slate-400">Creator Royalties</span>
+                <div class="text-2xl font-black text-emerald-400">৳{{ number_format($metrics['creator_earnings'] ?? 0) }}</div>
+                <div class="text-[10px] text-slate-500">{{ $metrics['published_designs'] ?? 0 }} published designs</div>
             </div>
             <div class="glass-panel p-5 rounded-2xl border border-slate-800 space-y-1">
                 <span class="text-xs text-slate-400">Saved 3D Designs</span>
@@ -41,7 +52,7 @@
             </div>
             <div class="glass-panel p-5 rounded-2xl border border-slate-800 space-y-1">
                 <span class="text-xs text-slate-400">Joined Group Drops</span>
-                <div class="text-2xl font-black text-emerald-400">{{ $metrics['active_campaigns'] }}</div>
+                <div class="text-2xl font-black text-amber-400">{{ $metrics['active_campaigns'] }}</div>
             </div>
         </div>
 

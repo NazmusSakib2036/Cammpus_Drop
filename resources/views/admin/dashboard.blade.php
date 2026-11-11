@@ -39,14 +39,14 @@
             <div class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">Registered accounts</div>
         </div>
 
-        <div class="bg-white dark:bg-[#111827] p-5 rounded-2xl border border-slate-200 dark:border-slate-800/90 shadow-xs">
+        <a href="{{ route('admin.finance') }}" class="group bg-white dark:bg-[#111827] p-5 rounded-2xl border border-slate-200 dark:border-slate-800/90 hover:border-emerald-400 dark:hover:border-emerald-500/50 shadow-xs transition-all block">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Gross Revenue (Paid)</span>
-                <span class="w-8 h-8 rounded-lg bg-cyan-50 dark:bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 flex items-center justify-center text-sm">💳</span>
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Net Platform Profit</span>
+                <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400 group-hover:translate-x-0.5 transition">&rarr;</span>
             </div>
-            <div class="text-2xl font-display font-extrabold text-cyan-600 dark:text-cyan-400 mt-2">৳{{ number_format($metrics['total_revenue']) }}</div>
-            <div class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">Verified paid receipts</div>
-        </div>
+            <div class="text-2xl font-display font-extrabold text-emerald-600 dark:text-emerald-400 mt-2">৳{{ number_format($metrics['net_profit'] ?? 0) }}</div>
+            <div class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">Paid GMV: ৳{{ number_format($metrics['total_revenue']) }}</div>
+        </a>
 
         <a href="{{ route('admin.orders') }}" class="group bg-white dark:bg-[#111827] p-5 rounded-2xl border border-slate-200 dark:border-slate-800/90 hover:border-violet-400 dark:hover:border-violet-500/50 shadow-xs transition-all block">
             <div class="flex items-center justify-between">

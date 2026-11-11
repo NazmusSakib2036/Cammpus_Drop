@@ -20,7 +20,7 @@
                 </p>
             </div>
 
-            <!-- Credits Pill -->
+            <!-- Credits Pill + Top-Up CTA -->
             <div class="glass-panel px-5 py-3 rounded-2xl border border-violet-500/30 flex items-center gap-4 self-start md:self-auto">
                 <div>
                     <div class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Studio Credits</div>
@@ -29,7 +29,9 @@
                         <span class="text-xs font-normal text-slate-400">Available</span>
                     </div>
                 </div>
-                <div class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></div>
+                <a href="{{ route('pricing') }}" class="px-3 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold shadow-md shadow-violet-600/30 transition">
+                    + Top Up
+                </a>
             </div>
         </div>
 

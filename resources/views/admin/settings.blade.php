@@ -100,6 +100,30 @@
             </div>
         </div>
 
+        <!-- 3. MONETIZATION & COMMISSION SPLITS -->
+        @if(isset($monetizationSettings) && $monetizationSettings->isNotEmpty())
+        <div class="bg-white dark:bg-[#111827] p-6 sm:p-7 rounded-2xl border border-slate-200 dark:border-slate-800/90 shadow-xs space-y-5">
+            <div class="border-b border-slate-200 dark:border-slate-800 pb-3.5">
+                <h3 class="text-base font-display font-bold text-slate-900 dark:text-white">💰 Platform Commission & Creator Royalty Splits</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Configure automated profit splits deducted per order and royalties credited to community designers.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                @foreach($monetizationSettings as $m)
+                <div class="space-y-1.5 p-4 rounded-xl bg-slate-50/80 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+                    <label class="block text-xs font-bold text-slate-800 dark:text-slate-200">{{ $m->label ?? ucwords(str_replace('_', ' ', $m->key)) }}</label>
+                    <div class="relative">
+                        <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500">%</span>
+                        <input type="number" step="0.5" min="0" max="60" name="{{ $m->key }}" value="{{ old($m->key, $m->value) }}" required
+                               class="w-full pl-3 pr-7 py-2 rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-mono font-bold focus:outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/15">
+                    </div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">{{ $m->description }}</p>
+                </div>
+                @endforeach
+            </div>
+        </div>
+        @endif
+
         <div class="flex items-center justify-end">
             <button type="submit" class="px-6 py-3 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold text-xs shadow-sm shadow-violet-600/25 transition cursor-pointer">
                 Save Pricing & Shipping Rules
