@@ -179,13 +179,17 @@ class DashboardController extends Controller
 
         // Filter by status if provided
         $status = $request->query('status');
+        $pendingStatuses = ['pending_confirmation', 'awaiting_payment', 'payment_confirmed', 'design_approval'];
+        $productionStatuses = ['supplier_assigned', 'production_started', 'in_production', 'fabric_sourcing', 'quality_check'];
+        $shippedStatuses = ['ready_for_dispatch', 'shipped'];
+
         if ($status && $status !== 'all') {
             if ($status === 'pending') {
-                $query->whereIn('status', ['pending_confirmation', 'awaiting_payment', 'payment_confirmed']);
+                $query->whereIn('status', $pendingStatuses);
             } elseif ($status === 'production') {
-                $query->whereIn('status', ['supplier_assigned', 'in_production', 'fabric_sourcing', 'quality_check']);
+                $query->whereIn('status', $productionStatuses);
             } elseif ($status === 'shipped') {
-                $query->whereIn('status', ['ready_for_dispatch', 'shipped']);
+                $query->whereIn('status', $shippedStatuses);
             } else {
                 $query->where('status', $status);
             }
@@ -196,16 +200,17 @@ class DashboardController extends Controller
             $query->where('payment_status', $request->query('payment_status'));
         }
 
-        // Filter by search (order number, customer name, email, phone)
+        // Filter by search (order number, shipping address JSON, notes, customer name/email/phone)
         if ($request->filled('search')) {
             $s = trim($request->query('search'));
             $query->where(function ($q) use ($s) {
                 $q->where('order_number', 'like', "%{$s}%")
-                  ->orWhere('phone', 'like', "%{$s}%")
                   ->orWhere('shipping_address', 'like', "%{$s}%")
+                  ->orWhere('notes', 'like', "%{$s}%")
                   ->orWhereHas('user', function ($uq) use ($s) {
                       $uq->where('name', 'like', "%{$s}%")
-                        ->orWhere('email', 'like', "%{$s}%");
+                        ->orWhere('email', 'like', "%{$s}%")
+                        ->orWhere('phone', 'like', "%{$s}%");
                   });
             });
         }
@@ -215,9 +220,9 @@ class DashboardController extends Controller
         // Counts for tab badges
         $counts = [
             'all' => Order::count(),
-            'pending' => Order::whereIn('status', ['pending_confirmation', 'awaiting_payment', 'payment_confirmed'])->count(),
-            'production' => Order::whereIn('status', ['supplier_assigned', 'in_production', 'fabric_sourcing', 'quality_check'])->count(),
-            'shipped' => Order::whereIn('status', ['ready_for_dispatch', 'shipped'])->count(),
+            'pending' => Order::whereIn('status', $pendingStatuses)->count(),
+            'production' => Order::whereIn('status', $productionStatuses)->count(),
+            'shipped' => Order::whereIn('status', $shippedStatuses)->count(),
             'delivered' => Order::where('status', 'delivered')->count(),
             'cancelled' => Order::where('status', 'cancelled')->count(),
         ];
@@ -309,9 +314,20 @@ class DashboardController extends Controller
     /**
      * Admin: Manage Products.
      */
-    public function adminProducts()
+    public function adminProducts(Request $request)
     {
-        $products = Product::with('category')->latest()->paginate(15);
+        $query = Product::with('category');
+        if ($request->filled('search')) {
+            $s = trim($request->query('search'));
+            $query->where(function ($q) use ($s) {
+                $q->where('name', 'like', "%{$s}%")
+                  ->orWhere('slug', 'like', "%{$s}%");
+            });
+        }
+        if ($request->filled('category_id')) {
+            $query->where('category_id', $request->query('category_id'));
+        }
+        $products = $query->latest()->paginate(15)->withQueryString();
         $categories = Category::all();
 
         return view('admin.products', compact('products', 'categories'));
@@ -320,9 +336,21 @@ class DashboardController extends Controller
     /**
      * Admin: Manage Users.
      */
-    public function adminUsers()
+    public function adminUsers(Request $request)
     {
-        $users = User::with(['university', 'department'])->latest()->paginate(15);
+        $query = User::with(['university', 'department', 'aiCredit']);
+        if ($request->filled('search')) {
+            $s = trim($request->query('search'));
+            $query->where(function ($q) use ($s) {
+                $q->where('name', 'like', "%{$s}%")
+                  ->orWhere('email', 'like', "%{$s}%")
+                  ->orWhere('student_id', 'like', "%{$s}%");
+            });
+        }
+        if ($request->filled('role')) {
+            $query->where('role', $request->query('role'));
+        }
+        $users = $query->latest()->paginate(15)->withQueryString();
         return view('admin.users', compact('users'));
     }
 
@@ -501,9 +529,14 @@ class DashboardController extends Controller
     /**
      * Admin: Manage Categories.
      */
-    public function adminCategories()
+    public function adminCategories(Request $request)
     {
-        $categories = Category::withCount('products')->orderBy('display_order')->get();
+        $query = Category::withCount('products');
+        if ($request->filled('search')) {
+            $s = trim($request->query('search'));
+            $query->where('name', 'like', "%{$s}%")->orWhere('slug', 'like', "%{$s}%");
+        }
+        $categories = $query->orderBy('display_order')->orderBy('name')->get();
         return view('admin.categories', compact('categories'));
     }
 
@@ -579,10 +612,23 @@ class DashboardController extends Controller
     /**
      * Admin: Manage Fabrics / Materials for Jersey, Bag, Cap, Hoodie, Tee.
      */
-    public function adminFabrics()
+    public function adminFabrics(Request $request)
     {
         $products = Product::where('is_active', true)->with('materials')->orderBy('name')->get();
-        $fabrics = ProductMaterial::with('product')->latest()->paginate(20);
+        $query = ProductMaterial::with('product');
+
+        if ($request->filled('product_id')) {
+            $query->where('product_id', $request->query('product_id'));
+        }
+        if ($request->filled('search')) {
+            $s = trim($request->query('search'));
+            $query->where(function ($q) use ($s) {
+                $q->where('name', 'like', "%{$s}%")
+                  ->orWhere('description', 'like', "%{$s}%");
+            });
+        }
+
+        $fabrics = $query->latest()->paginate(20)->withQueryString();
 
         return view('admin.fabrics', compact('products', 'fabrics'));
     }

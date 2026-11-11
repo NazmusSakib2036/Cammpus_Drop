@@ -25,6 +25,7 @@ window.CampusDropEditor = CampusDropEditor;
 
 // Custom Toast Helper
 window.showToast = (icon, title) => {
+    const isDark = document.documentElement.classList.contains('dark');
     Swal.fire({
         toast: true,
         position: 'top-end',
@@ -33,10 +34,10 @@ window.showToast = (icon, title) => {
         timerProgressBar: true,
         icon: icon,
         title: title,
-        background: '#0F172A',
-        color: '#F8FAFC',
+        background: isDark ? '#0F172A' : '#FFFFFF',
+        color: isDark ? '#F8FAFC' : '#0F172A',
         customClass: {
-            popup: 'border border-slate-700/60 shadow-2xl rounded-2xl',
+            popup: isDark ? 'border border-slate-700/60 shadow-2xl rounded-2xl' : 'border border-slate-200 shadow-xl rounded-2xl',
         }
     });
 };

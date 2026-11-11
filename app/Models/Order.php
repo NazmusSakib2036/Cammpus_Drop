@@ -95,14 +95,14 @@ class Order extends Model
     public function getStatusColorAttribute(): string
     {
         return match ($this->status) {
-            'draft' => 'bg-gray-500/20 text-gray-400 border-gray-500/30',
-            'pending_confirmation', 'awaiting_payment' => 'bg-amber-500/20 text-amber-400 border-amber-500/30',
-            'payment_confirmed', 'design_approval' => 'bg-cyan-500/20 text-cyan-400 border-cyan-500/30',
-            'supplier_assigned', 'production_started', 'quality_check' => 'bg-purple-500/20 text-purple-400 border-purple-500/30',
-            'ready_for_dispatch', 'shipped' => 'bg-blue-500/20 text-blue-400 border-blue-500/30',
-            'delivered' => 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30',
-            'cancelled', 'refund_requested', 'refunded' => 'bg-rose-500/20 text-rose-400 border-rose-500/30',
-            default => 'bg-slate-500/20 text-slate-400 border-slate-500/30',
+            'draft' => 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-700/40 dark:text-slate-300 dark:border-slate-600/40',
+            'pending_confirmation', 'awaiting_payment' => 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30',
+            'payment_confirmed', 'design_approval' => 'bg-cyan-50 text-cyan-700 border-cyan-200 dark:bg-cyan-500/15 dark:text-cyan-300 dark:border-cyan-500/30',
+            'supplier_assigned', 'production_started', 'in_production', 'fabric_sourcing', 'quality_check' => 'bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-500/15 dark:text-violet-300 dark:border-violet-500/30',
+            'ready_for_dispatch', 'shipped' => 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-500/15 dark:text-blue-300 dark:border-blue-500/30',
+            'delivered' => 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30',
+            'cancelled', 'refund_requested', 'refunded' => 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30',
+            default => 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-500/15 dark:text-slate-300 dark:border-slate-500/30',
         };
     }
 }
