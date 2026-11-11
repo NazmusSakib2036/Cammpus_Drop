@@ -203,7 +203,14 @@ Route::middleware('auth')->group(function () {
     });
 });
 
-// Fallback 404 Handler for unmatched web paths
-Route::fallback(function () {
+// Fallback 404 Handler for unmatched web & API paths
+Route::fallback(function (\Illuminate\Http\Request $request) {
+    if ($request->is('api/*') || $request->expectsJson()) {
+        return response()->json([
+            'success' => false,
+            'status' => 404,
+            'message' => 'Requested resource was not found.',
+        ], 404);
+    }
     return response()->view('errors.404', [], 404);
 });

@@ -1111,7 +1111,7 @@ class DashboardController extends Controller
             'phone' => $validated['phone'] ?? null,
             'password' => Hash::make($validated['password']),
             'role' => $validated['role'],
-            'university_id' => $validated['university_id'] ?: null,
+            'university_id' => !empty($validated['university_id']) ? $validated['university_id'] : null,
             'student_id' => $validated['student_id'] ?? null,
             'status' => $validated['status'],
         ]);
@@ -1151,7 +1151,7 @@ class DashboardController extends Controller
             'email' => $validated['email'],
             'phone' => $validated['phone'] ?? null,
             'role' => $validated['role'],
-            'university_id' => $validated['university_id'] ?: null,
+            'university_id' => !empty($validated['university_id']) ? $validated['university_id'] : null,
             'student_id' => $validated['student_id'] ?? null,
             'status' => $validated['status'],
         ];
