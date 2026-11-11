@@ -6,8 +6,13 @@
 <div class="min-h-[calc(100vh-160px)] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
     <div class="max-w-md w-full glass-panel p-8 sm:p-10 rounded-3xl border border-slate-800 shadow-2xl space-y-6 text-center">
         
-        <div class="w-16 h-16 mx-auto rounded-full bg-emerald-500/20 border-2 border-emerald-500 text-emerald-400 flex items-center justify-center text-2xl shadow-xl shadow-emerald-500/20">
-            ✓
+        <div class="flex flex-col items-center gap-3">
+            <div class="w-16 h-16 rounded-full bg-black overflow-hidden ring-2 ring-amber-500/80 shadow-xl">
+                <img src="{{ asset('images/logo-icon.jpg') }}" alt="CampusDrop Logo" class="w-full h-full object-cover scale-[1.06]">
+            </div>
+            <span class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-bold uppercase tracking-widest">
+                ✓ Authentic CampusDrop Product
+            </span>
         </div>
 
         <div>

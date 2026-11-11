@@ -9,7 +9,12 @@
         <!-- Profile Banner -->
         <div class="glass-panel p-6 sm:p-8 rounded-3xl border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
             <div class="flex items-center gap-4">
-                <img src="{{ $user->avatar_url }}" alt="{{ $user->name }}" class="w-16 h-16 rounded-2xl border-2 border-violet-500 shadow-xl object-cover">
+                <div class="relative shrink-0">
+                    <img src="{{ $user->avatar_url }}" alt="{{ $user->name }}" class="w-16 h-16 rounded-2xl border-2 border-amber-500/70 shadow-xl object-cover">
+                    <span class="absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-full bg-black overflow-hidden ring-2 ring-amber-500 shadow">
+                        <img src="{{ asset('images/logo-icon.jpg') }}" alt="CD" class="w-full h-full object-cover scale-[1.06]">
+                    </span>
+                </div>
                 <div>
                     <h1 class="text-2xl font-black font-display text-white">{{ $user->name }}</h1>
                     <div class="text-xs text-slate-400 mt-0.5">
