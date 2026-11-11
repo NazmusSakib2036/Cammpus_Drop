@@ -1,28 +1,10 @@
 <header class="sticky top-0 z-40 bg-white/80 dark:bg-slate-950/80 backdrop-blur-2xl border-b border-slate-200/80 dark:border-white/10 shadow-[0_4px_24px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_30px_rgba(0,0,0,0.6)] transition-all duration-300">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between h-16">
-            <!-- Brand Logo with Glowing Aura -->
+            <!-- Brand Logo -->
             <div class="flex items-center gap-3">
-                <a href="{{ route('home') }}" class="flex items-center gap-2.5 group relative">
-                    <div class="relative">
-                        <!-- Glow behind logo -->
-                        <div class="absolute -inset-1 bg-gradient-to-r from-violet-600 to-cyan-500 rounded-2xl blur-sm opacity-50 group-hover:opacity-100 transition duration-300"></div>
-                        <div class="relative w-10 h-10 rounded-xl bg-gradient-to-tr from-violet-600 to-cyan-400 p-0.5 shadow-md shadow-violet-600/30 transition-transform duration-300 group-hover:scale-105">
-                            <div class="w-full h-full bg-white dark:bg-slate-950 rounded-[10px] flex items-center justify-center">
-                                <span class="text-xl font-black bg-gradient-to-r from-violet-600 to-cyan-500 dark:from-violet-400 dark:to-cyan-300 bg-clip-text text-transparent">CD</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div>
-                        <div class="font-display font-black text-xl tracking-tight text-slate-900 dark:text-white flex items-center leading-none">
-                            CAMPUS<span class="bg-gradient-to-r from-violet-600 via-indigo-600 to-cyan-500 dark:from-violet-400 dark:via-indigo-400 dark:to-cyan-400 bg-clip-text text-transparent">DROP</span>
-                        </div>
-                        <div class="text-[9px] tracking-widest uppercase font-extrabold text-violet-600 dark:text-violet-400/90 mt-0.5 flex items-center gap-1">
-                            <span>AI</span>
-                            <span class="w-1 h-1 rounded-full bg-cyan-500"></span>
-                            <span>3D MERCH ENGINE</span>
-                        </div>
-                    </div>
+                <a href="{{ route('home') }}" class="group relative">
+                    <x-brand-logo size="md" subtitle="Customize Cloth Store" />
                 </a>
             </div>
 

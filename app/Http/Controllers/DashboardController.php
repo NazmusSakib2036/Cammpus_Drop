@@ -21,10 +21,12 @@ use App\Models\Setting;
 use App\Models\Supplier;
 use App\Models\SupplierPayout;
 use App\Models\SupportTicket;
+use App\Models\University;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 class DashboardController extends Controller
@@ -394,7 +396,8 @@ class DashboardController extends Controller
             $query->where('role', $request->query('role'));
         }
         $users = $query->latest()->paginate(15)->withQueryString();
-        return view('admin.users', compact('users'));
+        $universities = University::orderBy('name')->get();
+        return view('admin.users', compact('users', 'universities'));
     }
 
     /**
@@ -1083,6 +1086,98 @@ class DashboardController extends Controller
         $credit->save();
 
         return back()->with('success', "Added +{$validated['amount']} AI Credits to {$user->name}. New balance: {$credit->balance}.");
+    }
+
+    /**
+     * Admin: Create a New User Account Directly.
+     */
+    public function storeUser(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:120',
+            'email' => 'required|email|unique:users,email|max:150',
+            'phone' => 'nullable|string|max:25',
+            'password' => 'required|string|min:6|max:100',
+            'role' => 'required|in:customer,club_rep,supplier,admin,super_admin',
+            'university_id' => 'nullable|exists:universities,id',
+            'student_id' => 'nullable|string|max:50',
+            'status' => 'required|in:active,suspended',
+            'ai_credits' => 'nullable|integer|min:0|max:50000',
+        ]);
+
+        $user = User::create([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'phone' => $validated['phone'] ?? null,
+            'password' => Hash::make($validated['password']),
+            'role' => $validated['role'],
+            'university_id' => $validated['university_id'] ?: null,
+            'student_id' => $validated['student_id'] ?? null,
+            'status' => $validated['status'],
+        ]);
+
+        AiCredit::create([
+            'user_id' => $user->id,
+            'balance' => (int) ($validated['ai_credits'] ?? 25),
+            'total_used' => 0,
+            'tier' => $validated['role'] === 'club_rep' ? 'club' : 'standard',
+        ]);
+
+        return back()->with('success', "User '{$user->name}' ({$user->email}) created successfully!");
+    }
+
+    /**
+     * Admin: Update User Account Details, Role & Status.
+     */
+    public function updateUser(Request $request, User $user)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:120',
+            'email' => 'required|email|unique:users,email,' . $user->id . '|max:150',
+            'phone' => 'nullable|string|max:25',
+            'role' => 'required|in:customer,club_rep,supplier,admin,super_admin',
+            'university_id' => 'nullable|exists:universities,id',
+            'student_id' => 'nullable|string|max:50',
+            'status' => 'required|in:active,suspended',
+            'password' => 'nullable|string|min:6|max:100',
+        ]);
+
+        if ($user->id === Auth::id() && ($validated['status'] !== 'active' || !in_array($validated['role'], ['admin', 'super_admin']))) {
+            return back()->with('error', 'You cannot suspend or downgrade your own active administrator account.');
+        }
+
+        $updateData = [
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'phone' => $validated['phone'] ?? null,
+            'role' => $validated['role'],
+            'university_id' => $validated['university_id'] ?: null,
+            'student_id' => $validated['student_id'] ?? null,
+            'status' => $validated['status'],
+        ];
+
+        if (!empty($validated['password'])) {
+            $updateData['password'] = Hash::make($validated['password']);
+        }
+
+        $user->update($updateData);
+
+        return back()->with('success', "User '{$user->name}' updated successfully.");
+    }
+
+    /**
+     * Admin: Delete User Account.
+     */
+    public function destroyUser(User $user)
+    {
+        if ($user->id === Auth::id()) {
+            return back()->with('error', 'You cannot delete your own logged-in administrator account.');
+        }
+
+        $userName = $user->name;
+        $user->delete();
+
+        return back()->with('success', "User '{$userName}' has been deleted.");
     }
 }
 

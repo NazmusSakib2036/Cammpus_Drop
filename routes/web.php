@@ -194,8 +194,16 @@ Route::middleware('auth')->group(function () {
         Route::post('/support/tickets/{ticket}/reply', [DashboardController::class, 'replyAdminTicket'])->name('support.tickets.reply');
         Route::post('/support/refunds/{refund}/process', [DashboardController::class, 'processRefund'])->name('support.refunds.process');
 
-        // Users & Credits Grant
+        // Users, Add/Edit/Delete & Credits Grant
         Route::get('/users', [DashboardController::class, 'adminUsers'])->name('users');
+        Route::post('/users', [DashboardController::class, 'storeUser'])->name('users.store');
+        Route::put('/users/{user}', [DashboardController::class, 'updateUser'])->name('users.update');
+        Route::delete('/users/{user}', [DashboardController::class, 'destroyUser'])->name('users.destroy');
         Route::post('/users/{user}/credits', [DashboardController::class, 'grantUserCredits'])->name('users.credits');
     });
+});
+
+// Fallback 404 Handler for unmatched web paths
+Route::fallback(function () {
+    return response()->view('errors.404', [], 404);
 });

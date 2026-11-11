@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>@yield('title', 'CampusDrop — AI-Powered 3D Campus Merchandise Marketplace')</title>
+    <title>@yield('title', 'CampusDrop — Customize Cloth Store')</title>
+    <link rel="icon" type="image/jpeg" href="{{ asset('images/logo-icon.jpg') }}">
 
     <!-- Instant Dark/Light Theme Script & Engine (prevents flash & guaranteed instant execution) -->
     <script>

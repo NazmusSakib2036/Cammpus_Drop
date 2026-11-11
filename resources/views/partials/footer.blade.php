@@ -3,16 +3,9 @@
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-slate-200 dark:border-slate-800/80">
             <!-- Brand Column -->
             <div class="lg:col-span-2 space-y-4">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-violet-600 to-cyan-400 p-0.5 shadow-md shadow-violet-600/30">
-                        <div class="w-full h-full bg-white dark:bg-slate-950 rounded-[10px] flex items-center justify-center">
-                            <span class="text-lg font-black text-violet-600 dark:text-white">CD</span>
-                        </div>
-                    </div>
-                    <span class="font-display font-black text-xl tracking-tight text-slate-900 dark:text-white">
-                        CAMPUS<span class="text-violet-600 dark:text-violet-400">DROP</span>
-                    </span>
-                </div>
+                <a href="{{ route('home') }}" class="inline-block group">
+                    <x-brand-logo size="lg" subtitle="Customize Cloth Store" />
+                </a>
                 <p class="text-slate-600 dark:text-slate-400 text-sm leading-relaxed max-w-sm">
                     The next-generation AI-powered 3D campus merchandise marketplace. Empowering university students, departments, and clubs to design in 3D, order together, and manufacture premium streetwear.
                 </p>

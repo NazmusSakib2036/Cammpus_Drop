@@ -10,12 +10,10 @@
 
     <div class="max-w-md w-full space-y-8 glass-panel p-8 sm:p-10 rounded-3xl relative z-10 border border-slate-800/80 shadow-2xl">
         <div class="text-center">
-            <div class="inline-flex p-3 rounded-2xl bg-violet-500/10 border border-violet-500/20 text-violet-400 mb-3">
-                <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
-                </svg>
+            <div class="inline-flex p-1.5 rounded-2xl bg-black border border-amber-500/40 shadow-xl shadow-amber-500/10 mb-4 overflow-hidden">
+                <img src="{{ asset('images/logo-full.jpg') }}" alt="CampusDrop Customize Cloth Store" class="h-20 w-auto object-contain rounded-xl">
             </div>
-            <h2 class="text-2xl font-black tracking-tight text-white font-display">
+            <h2 class="text-2xl font-black tracking-tight text-slate-900 dark:text-white font-display">
                 Welcome Back to CampusDrop
             </h2>
             <p class="mt-1 text-xs text-slate-400">

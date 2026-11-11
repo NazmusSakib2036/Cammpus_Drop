@@ -25,12 +25,17 @@
 
         <!-- Header -->
         <div class="flex items-start justify-between pb-8 border-b border-slate-200">
-            <div>
-                <h1 class="text-3xl font-black font-['Space_Grotesk'] text-slate-900 tracking-tight">
-                    CAMPUS<span class="text-violet-600">DROP</span>
-                </h1>
-                <p class="text-xs text-slate-500 mt-1">Official University Merchandise Marketplace</p>
-                <p class="text-xs text-slate-500">Dhaka, Bangladesh &bull; contact@campusdrop.com</p>
+            <div class="flex items-center gap-3.5">
+                <div class="w-14 h-14 rounded-full bg-black overflow-hidden ring-2 ring-amber-500/80 shadow-md shrink-0">
+                    <img src="{{ asset('images/logo-icon.jpg') }}" alt="CampusDrop" class="w-full h-full object-cover scale-[1.06]">
+                </div>
+                <div>
+                    <h1 class="text-3xl font-black font-['Space_Grotesk'] text-slate-900 tracking-tight">
+                        Campus<span class="text-amber-500">Drop</span>
+                    </h1>
+                    <p class="text-xs text-slate-500 mt-0.5 font-semibold uppercase tracking-wider">Customize Cloth Store</p>
+                    <p class="text-xs text-slate-500">Dhaka, Bangladesh &bull; contact@campusdrop.com</p>
+                </div>
             </div>
             <div class="text-right">
                 <span class="text-xs uppercase font-bold text-slate-400">Tax Invoice</span>

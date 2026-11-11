@@ -6,6 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>@yield('title', 'Admin Command Center — CampusDrop')</title>
+    <link rel="icon" type="image/jpeg" href="{{ asset('images/logo-icon.jpg') }}">
 
     <!-- Instant Dark/Light Theme Initialization (Zero-Flash) -->
     <script>
@@ -90,22 +91,8 @@
 
             <!-- Brand Header (Locked Top) -->
             <div class="h-16 shrink-0 px-5 border-b border-slate-200 dark:border-slate-800/80 flex items-center justify-between">
-                <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 group">
-                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-600 via-indigo-600 to-cyan-500 flex items-center justify-center shadow-md shadow-violet-600/20 group-hover:scale-105 transition-transform">
-                        <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                        </svg>
-                    </div>
-                    <div>
-                        <div class="flex items-center gap-1.5">
-                            <span class="font-display font-extrabold text-[15px] tracking-tight text-slate-900 dark:text-white">CampusDrop</span>
-                            <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded-md bg-violet-100 text-violet-700 border border-violet-200 dark:bg-violet-500/20 dark:text-violet-300 dark:border-violet-500/30">ADMIN</span>
-                        </div>
-                        <div class="flex items-center gap-1.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                            <span>Console v3.0</span>
-                        </div>
-                    </div>
+                <a href="{{ route('admin.dashboard') }}" class="flex items-center group">
+                    <x-brand-logo size="md" badge="ADMIN" subtitle="Customize Cloth Store" />
                 </a>
 
                 <button type="button" @click="sidebarOpen = false" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">

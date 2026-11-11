@@ -104,9 +104,13 @@
 
             <!-- Brand Logo & Studio Pill -->
             <div class="flex items-center gap-1.5 sm:gap-2">
-                <a href="{{ route('home') }}" class="flex items-center gap-1.5 text-slate-900 dark:text-white font-black text-sm tracking-tight hidden sm:flex">
-                    <span class="w-7 h-7 rounded-xl bg-gradient-to-tr from-violet-600 via-indigo-600 to-cyan-500 flex items-center justify-center text-white text-xs shadow-md shadow-violet-500/25">CD</span>
-                    <span class="font-display font-black tracking-wider text-xs hidden 2xl:inline">CAMPUSDROP</span>
+                <a href="{{ route('home') }}" class="hidden sm:flex items-center gap-2 group">
+                    <span class="w-8 h-8 rounded-full bg-black overflow-hidden ring-2 ring-amber-500/80 shadow-md shrink-0">
+                        <img src="{{ asset('images/logo-icon.jpg') }}" alt="CampusDrop" class="w-full h-full object-cover scale-[1.06]">
+                    </span>
+                    <span class="font-display font-black tracking-tight text-xs text-slate-900 dark:text-white hidden 2xl:inline">
+                        Campus<span class="text-amber-500">Drop</span>
+                    </span>
                 </a>
 
                 <div class="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-black tracking-wide uppercase bg-gradient-to-r from-violet-500/15 via-indigo-500/15 to-cyan-500/15 text-violet-700 dark:text-violet-300 border border-violet-500/30 shadow-sm">
