@@ -12,6 +12,7 @@ use App\Models\Customization;
 use App\Models\Design;
 use App\Models\GroupCampaign;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\OrderStatusHistory;
 use App\Models\Payment;
 use App\Models\Product;
@@ -346,6 +347,52 @@ class DashboardController extends Controller
     }
 
     /**
+     * Admin: Delete Entire Order and related items.
+     */
+    public function destroyOrder(Order $order)
+    {
+        $orderNumber = $order->order_number;
+        $order->items()->delete();
+        $order->statusHistories()->delete();
+        $order->delete();
+
+        return redirect()->route('admin.orders')->with('success', "Order #{$orderNumber} and all its items have been deleted successfully.");
+    }
+
+    /**
+     * Admin: Delete Specific Item from Order.
+     */
+    public function destroyOrderItem(Order $order, OrderItem $item)
+    {
+        if ($item->order_id !== $order->id) {
+            return back()->with('error', 'The requested item does not belong to Order #' . $order->order_number);
+        }
+
+        $itemName = $item->display_title ?? ($item->product->name ?? 'Merchandise Item');
+        $item->delete();
+
+        // Recalculate order subtotal and total
+        $newSubtotal = (float) $order->items()->sum('total_price');
+        $discount = (float) ($order->discount ?? 0);
+        $shipping = (float) ($order->shipping_fee ?? 0);
+        $tax = (float) ($order->tax ?? 0);
+        $newTotal = max(0, $newSubtotal - $discount + $shipping + $tax);
+
+        $order->subtotal = $newSubtotal;
+        $order->total = $newTotal;
+        $order->save();
+
+        OrderStatusHistory::create([
+            'order_id' => $order->id,
+            'status' => $order->status,
+            'comment' => "Item '{$itemName}' was removed from order by Administrator. Recalculated total: ৳" . number_format($newTotal, 2),
+            'changed_by' => Auth::id(),
+        ]);
+
+        return back()->with('success', "Item '{$itemName}' removed from order. New order total: ৳" . number_format($newTotal, 2));
+    }
+
+    /**
      * Admin: Verify Supplier.
      */
     public function verifySupplier(Supplier $supplier)
@@ -475,23 +522,117 @@ class DashboardController extends Controller
             'is_active' => 'nullable|boolean',
             'featured_image' => 'nullable|string',
             'featured_image_file' => 'nullable|image|max:10240',
+            'back_image' => 'nullable|string',
+            'back_image_file' => 'nullable|image|max:10240',
+            'front_artwork' => 'nullable|string',
+            'front_artwork_file' => 'nullable|image|max:10240',
+            'back_artwork' => 'nullable|string',
+            'back_artwork_file' => 'nullable|image|max:10240',
+            'mockup_config' => 'nullable|string',
         ]);
 
+        $uploadDir = public_path('uploads/products');
+        if (!file_exists($uploadDir)) {
+            mkdir($uploadDir, 0755, true);
+        }
+
         $slug = !empty($validated['slug']) ? Str::slug($validated['slug']) : Str::slug($validated['name']);
-        // Ensure unique slug
         $originalSlug = $slug;
         $counter = 1;
         while (Product::where('slug', $slug)->exists()) {
             $slug = "{$originalSlug}-" . $counter++;
         }
 
-        $featuredImage = $validated['featured_image'] ?? 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=800&q=80';
+        // 1. Front Mockup / Featured Image
+        $featuredImage = $validated['featured_image'] ?? null;
         if ($request->hasFile('featured_image_file')) {
             $file = $request->file('featured_image_file');
-            $fileName = 'prod_' . time() . '_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
-            $file->move(public_path('uploads/products'), $fileName);
+            $fileName = 'front_' . time() . '_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
+            $file->move($uploadDir, $fileName);
             $featuredImage = asset('uploads/products/' . $fileName);
+        } elseif ($featuredImage && str_starts_with($featuredImage, 'data:image')) {
+            preg_match('/data:image\/(.*?);base64,(.*)/', $featuredImage, $matches);
+            if (!empty($matches[2])) {
+                $ext = $matches[1] === 'jpeg' ? 'jpg' : ($matches[1] ?? 'png');
+                $fileName = 'front_mock_' . time() . '_' . Str::random(8) . '.' . $ext;
+                file_put_contents($uploadDir . '/' . $fileName, base64_decode($matches[2]));
+                $featuredImage = asset('uploads/products/' . $fileName);
+            }
         }
+        if (empty($featuredImage)) {
+            $featuredImage = 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=800&q=80';
+        }
+
+        // 2. Back Mockup Image (Full Frame)
+        $backImage = $validated['back_image'] ?? null;
+        if ($request->hasFile('back_image_file')) {
+            $file = $request->file('back_image_file');
+            $fileName = 'back_' . time() . '_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
+            $file->move($uploadDir, $fileName);
+            $backImage = asset('uploads/products/' . $fileName);
+        } elseif ($backImage && str_starts_with($backImage, 'data:image')) {
+            preg_match('/data:image\/(.*?);base64,(.*)/', $backImage, $matches);
+            if (!empty($matches[2])) {
+                $ext = $matches[1] === 'jpeg' ? 'jpg' : ($matches[1] ?? 'png');
+                $fileName = 'back_mock_' . time() . '_' . Str::random(8) . '.' . $ext;
+                file_put_contents($uploadDir . '/' . $fileName, base64_decode($matches[2]));
+                $backImage = asset('uploads/products/' . $fileName);
+            }
+        }
+
+        // 3. Standalone Front Artwork
+        $frontArtwork = $validated['front_artwork'] ?? null;
+        if ($request->hasFile('front_artwork_file')) {
+            $file = $request->file('front_artwork_file');
+            $fileName = 'art_front_' . time() . '_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
+            $file->move($uploadDir, $fileName);
+            $frontArtwork = asset('uploads/products/' . $fileName);
+        }
+
+        // 4. Standalone Back Artwork
+        $backArtwork = $validated['back_artwork'] ?? null;
+        if ($request->hasFile('back_artwork_file')) {
+            $file = $request->file('back_artwork_file');
+            $fileName = 'art_back_' . time() . '_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
+            $file->move($uploadDir, $fileName);
+            $backArtwork = asset('uploads/products/' . $fileName);
+        }
+
+        // Parse mockup placement & text configuration
+        $mockupConfig = [];
+        if ($request->filled('mockup_config')) {
+            $decoded = json_decode($request->input('mockup_config'), true);
+            if (is_array($decoded)) {
+                $mockupConfig = $decoded;
+            }
+        }
+        if ($frontArtwork) $mockupConfig['front_artwork'] = $frontArtwork;
+        if ($backArtwork) $mockupConfig['back_artwork'] = $backArtwork;
+        if ($backImage) $mockupConfig['back_mockup_url'] = $backImage;
+
+        // Build gallery images:
+        // [0] Back Mockup (full frame)
+        // [1] Front Custom Artwork Graphic
+        // [2] Back Custom Artwork Graphic (if distinct)
+        $gallery = [];
+        if (!empty($backImage)) {
+            $gallery[] = $backImage;
+        } elseif (!empty($mockupConfig['back_mockup_url'])) {
+            $gallery[] = $mockupConfig['back_mockup_url'];
+        }
+        if (!empty($frontArtwork)) {
+            $gallery[] = $frontArtwork;
+        }
+        if (!empty($backArtwork)) {
+            $gallery[] = $backArtwork;
+        }
+
+        $specifications = [
+            'material' => '100% Combed Compact Cotton / Dri-FIT Polyester',
+            'weight' => '220-320 GSM',
+            'print_methods' => ['DTF High-Density', 'Silk Screen', 'Embroidery'],
+            'mockup_config' => $mockupConfig,
+        ];
 
         $product = Product::create([
             'category_id' => $validated['category_id'],
@@ -504,9 +645,11 @@ class DashboardController extends Controller
             'is_customizable' => $request->has('is_customizable') ? (bool) $request->is_customizable : true,
             'is_active' => $request->has('is_active') ? (bool) $request->is_active : true,
             'featured_image' => $featuredImage,
+            'gallery_images' => $gallery,
+            'specifications' => $specifications,
         ]);
 
-        return redirect()->route('admin.products')->with('success', "Product '{$product->name}' created and published to campus catalog!");
+        return redirect()->route('admin.products')->with('success', "Product '{$product->name}' created and published to campus catalog with live mockups!");
     }
 
     /**
@@ -535,15 +678,109 @@ class DashboardController extends Controller
             'is_active' => 'nullable|boolean',
             'featured_image' => 'nullable|string',
             'featured_image_file' => 'nullable|image|max:10240',
+            'back_image' => 'nullable|string',
+            'back_image_file' => 'nullable|image|max:10240',
+            'front_artwork' => 'nullable|string',
+            'front_artwork_file' => 'nullable|image|max:10240',
+            'back_artwork' => 'nullable|string',
+            'back_artwork_file' => 'nullable|image|max:10240',
+            'mockup_config' => 'nullable|string',
         ]);
 
+        $uploadDir = public_path('uploads/products');
+        if (!file_exists($uploadDir)) {
+            mkdir($uploadDir, 0755, true);
+        }
+
+        // 1. Front Mockup / Featured Image
         $featuredImage = $validated['featured_image'] ?? $product->featured_image;
         if ($request->hasFile('featured_image_file')) {
             $file = $request->file('featured_image_file');
-            $fileName = 'prod_' . time() . '_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
-            $file->move(public_path('uploads/products'), $fileName);
+            $fileName = 'front_' . time() . '_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
+            $file->move($uploadDir, $fileName);
             $featuredImage = asset('uploads/products/' . $fileName);
+        } elseif ($request->filled('featured_image') && str_starts_with($request->input('featured_image'), 'data:image')) {
+            preg_match('/data:image\/(.*?);base64,(.*)/', $request->input('featured_image'), $matches);
+            if (!empty($matches[2])) {
+                $ext = $matches[1] === 'jpeg' ? 'jpg' : ($matches[1] ?? 'png');
+                $fileName = 'front_mock_' . time() . '_' . Str::random(8) . '.' . $ext;
+                file_put_contents($uploadDir . '/' . $fileName, base64_decode($matches[2]));
+                $featuredImage = asset('uploads/products/' . $fileName);
+            }
         }
+
+        // 2. Back Mockup Image (Full Frame)
+        $backImage = $validated['back_image'] ?? null;
+        if ($request->hasFile('back_image_file')) {
+            $file = $request->file('back_image_file');
+            $fileName = 'back_' . time() . '_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
+            $file->move($uploadDir, $fileName);
+            $backImage = asset('uploads/products/' . $fileName);
+        } elseif ($backImage && str_starts_with($backImage, 'data:image')) {
+            preg_match('/data:image\/(.*?);base64,(.*)/', $backImage, $matches);
+            if (!empty($matches[2])) {
+                $ext = $matches[1] === 'jpeg' ? 'jpg' : ($matches[1] ?? 'png');
+                $fileName = 'back_mock_' . time() . '_' . Str::random(8) . '.' . $ext;
+                file_put_contents($uploadDir . '/' . $fileName, base64_decode($matches[2]));
+                $backImage = asset('uploads/products/' . $fileName);
+            }
+        }
+
+        // 3. Standalone Front Artwork
+        $frontArtwork = $validated['front_artwork'] ?? null;
+        if ($request->hasFile('front_artwork_file')) {
+            $file = $request->file('front_artwork_file');
+            $fileName = 'art_front_' . time() . '_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
+            $file->move($uploadDir, $fileName);
+            $frontArtwork = asset('uploads/products/' . $fileName);
+        }
+
+        // 4. Standalone Back Artwork
+        $backArtwork = $validated['back_artwork'] ?? null;
+        if ($request->hasFile('back_artwork_file')) {
+            $file = $request->file('back_artwork_file');
+            $fileName = 'art_back_' . time() . '_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
+            $file->move($uploadDir, $fileName);
+            $backArtwork = asset('uploads/products/' . $fileName);
+        }
+
+        // Parse mockup placement & text configuration
+        $specs = is_array($product->specifications) ? $product->specifications : [];
+        $mockupConfig = $specs['mockup_config'] ?? [];
+        if ($request->filled('mockup_config')) {
+            $decoded = json_decode($request->input('mockup_config'), true);
+            if (is_array($decoded)) {
+                $mockupConfig = array_merge($mockupConfig, $decoded);
+            }
+        }
+        if ($frontArtwork) $mockupConfig['front_artwork'] = $frontArtwork;
+        if ($backArtwork) $mockupConfig['back_artwork'] = $backArtwork;
+        if ($backImage) $mockupConfig['back_mockup_url'] = $backImage;
+
+        // Build gallery images:
+        $gallery = [];
+        if (!empty($backImage)) {
+            $gallery[] = $backImage;
+        } elseif (!empty($mockupConfig['back_mockup_url'])) {
+            $gallery[] = $mockupConfig['back_mockup_url'];
+        }
+        if (!empty($frontArtwork)) {
+            $gallery[] = $frontArtwork;
+        } elseif (!empty($mockupConfig['front_artwork'])) {
+            $gallery[] = $mockupConfig['front_artwork'];
+        }
+        if (!empty($backArtwork)) {
+            $gallery[] = $backArtwork;
+        } elseif (!empty($mockupConfig['back_artwork'])) {
+            $gallery[] = $mockupConfig['back_artwork'];
+        }
+
+        // If gallery is still empty but product had gallery images, retain
+        if (empty($gallery) && !empty($product->gallery_images)) {
+            $gallery = $product->gallery_images;
+        }
+
+        $specs['mockup_config'] = $mockupConfig;
 
         $product->update([
             'category_id' => $validated['category_id'],
@@ -556,9 +793,11 @@ class DashboardController extends Controller
             'is_customizable' => $request->has('is_customizable') ? (bool) $request->is_customizable : false,
             'is_active' => $request->has('is_active') ? (bool) $request->is_active : false,
             'featured_image' => $featuredImage,
+            'gallery_images' => $gallery,
+            'specifications' => $specs,
         ]);
 
-        return redirect()->route('admin.products')->with('success', "Product '{$product->name}' updated successfully!");
+        return redirect()->route('admin.products')->with('success', "Product '{$product->name}' updated successfully with live mockups!");
     }
 
     /**
@@ -899,7 +1138,7 @@ class DashboardController extends Controller
      */
     public function adminSuppliers(Request $request)
     {
-        $query = Supplier::with(['user', 'orders', 'payouts']);
+        $query = Supplier::with(['user', 'orders', 'payouts', 'portfolios']);
         if ($request->filled('search')) {
             $s = trim($request->query('search'));
             $query->where('company_name', 'like', "%{$s}%")->orWhere('city', 'like', "%{$s}%");
@@ -992,6 +1231,42 @@ class DashboardController extends Controller
         ]);
 
         return back()->with('success', "Quote {$quote->quote_number} updated with rate ৳" . number_format($validated['quoted_unit_price']) . "/pc.");
+    }
+
+    /**
+     * Admin: Full Edit Bulk Quote Lead.
+     */
+    public function updateQuote(Request $request, BulkQuote $quote)
+    {
+        $validated = $request->validate([
+            'organization_name' => 'required|string|max:255',
+            'university' => 'required|string|max:255',
+            'contact_name' => 'required|string|max:255',
+            'phone' => 'required|string|max:50',
+            'email' => 'nullable|email|max:255',
+            'product_type' => 'required|string',
+            'quantity' => 'required|integer|min:1',
+            'fabric_preference' => 'nullable|string|max:255',
+            'quoted_unit_price' => 'nullable|numeric|min:0',
+            'status' => 'required|in:pending,quoted,approved,converted,closed',
+            'admin_response' => 'nullable|string|max:2000',
+            'notes' => 'nullable|string|max:2000',
+        ]);
+
+        $quote->update($validated);
+
+        return back()->with('success', "Quote {$quote->quote_number} updated successfully.");
+    }
+
+    /**
+     * Admin: Delete Bulk Quote Lead.
+     */
+    public function destroyQuote(BulkQuote $quote)
+    {
+        $quoteNumber = $quote->quote_number;
+        $quote->delete();
+
+        return back()->with('success', "Quote {$quoteNumber} deleted successfully.");
     }
 
     /**

@@ -37,6 +37,16 @@
                 </svg>
                 <span>Print Invoice</span>
             </a>
+            <form action="{{ route('admin.orders.destroy', $order->id) }}" method="POST" onsubmit="return confirm('Permanently delete Order #{{ $order->order_number }} and its items? This action cannot be undone.');" class="inline">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/10 dark:hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 font-bold text-xs border border-rose-200 dark:border-rose-500/30 transition inline-flex items-center gap-1.5 cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                    <span>Delete Order</span>
+                </button>
+            </form>
         </div>
     </div>
 
@@ -102,9 +112,21 @@
                             </div>
                         </div>
 
-                        <div class="sm:text-right shrink-0">
-                            <div class="text-xs text-slate-500 dark:text-slate-400">Unit: ৳{{ number_format($item->unit_price) }}</div>
-                            <div class="text-base font-display font-extrabold text-slate-900 dark:text-white mt-0.5">৳{{ number_format($item->total_price) }}</div>
+                        <div class="sm:text-right shrink-0 flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto gap-2">
+                            <div>
+                                <div class="text-xs text-slate-500 dark:text-slate-400">Unit: ৳{{ number_format($item->unit_price) }}</div>
+                                <div class="text-base font-display font-extrabold text-slate-900 dark:text-white mt-0.5">৳{{ number_format($item->total_price) }}</div>
+                            </div>
+                            <form action="{{ route('admin.orders.items.destroy', ['order' => $order->id, 'item' => $item->id]) }}" method="POST" onsubmit="return confirm('Remove this merchandise item from Order #{{ $order->order_number }}? Order total will be recalculated.');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" title="Remove item from order" class="px-2 py-1 rounded-lg text-rose-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 text-xs font-bold transition flex items-center gap-1 cursor-pointer">
+                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                    <span>Delete Item</span>
+                                </button>
+                            </form>
                         </div>
                     </div>
                     @endforeach

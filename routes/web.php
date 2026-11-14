@@ -148,6 +148,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/orders/{order}', [DashboardController::class, 'adminOrderDetail'])->name('orders.show');
         Route::post('/orders/{order}/status', [DashboardController::class, 'updateOrderStatus'])->name('orders.update-status');
         Route::post('/orders/{order}/assign-supplier', [DashboardController::class, 'assignOrderSupplier'])->name('orders.assign-supplier');
+        Route::delete('/orders/{order}', [DashboardController::class, 'destroyOrder'])->name('orders.destroy');
+        Route::delete('/orders/{order}/items/{item}', [DashboardController::class, 'destroyOrderItem'])->name('orders.items.destroy');
         
         // Products & Demo Posts
         Route::get('/products', [DashboardController::class, 'adminProducts'])->name('products');
@@ -192,6 +194,8 @@ Route::middleware('auth')->group(function () {
         // B2B Bulk & Club Quote Leads
         Route::get('/quotes', [DashboardController::class, 'adminQuotes'])->name('quotes');
         Route::post('/quotes/{quote}/respond', [DashboardController::class, 'respondBulkQuote'])->name('quotes.respond');
+        Route::put('/quotes/{quote}', [DashboardController::class, 'updateQuote'])->name('quotes.update');
+        Route::delete('/quotes/{quote}', [DashboardController::class, 'destroyQuote'])->name('quotes.destroy');
 
         // Customer Support & Refunds Resolution Desk
         Route::get('/support', [DashboardController::class, 'adminSupport'])->name('support');
