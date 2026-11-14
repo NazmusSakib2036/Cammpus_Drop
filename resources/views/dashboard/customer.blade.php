@@ -106,7 +106,7 @@
             <!-- Right: Saved Customizations -->
             <div class="lg:col-span-5 space-y-4">
                 <div class="flex items-center justify-between">
-                    <h3 class="text-lg font-bold text-white">Saved 3D Customizations</h3>
+                    <h3 class="text-lg font-bold text-white">Saved Designs & Customizations</h3>
                     <a href="{{ route('dashboard.customizations') }}" class="text-xs font-semibold text-violet-400 hover:text-violet-300">
                         View All &rarr;
                     </a>
@@ -114,18 +114,28 @@
 
                 <div class="grid grid-cols-2 gap-4">
                     @forelse($customizations as $cust)
-                    <div class="glass-card rounded-2xl p-3 border border-slate-800 space-y-2">
-                        <div class="aspect-square rounded-xl bg-slate-900 overflow-hidden">
-                            <img src="{{ $cust->preview_front_url ?? ($cust->preview_front ? (request()->getBaseUrl() . '/' . ltrim($cust->preview_front, '/')) : ($cust->product->featured_image_url ?? $cust->product->featured_image)) }}" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='{{ $cust->product->featured_image_url ?? $cust->product->featured_image }}';">
+                    <div class="glass-card rounded-2xl p-3 border border-slate-800 space-y-2 flex flex-col justify-between group">
+                        <div>
+                            <div class="aspect-square rounded-xl bg-slate-900 overflow-hidden relative">
+                                <img src="{{ $cust->preview_front_url ?? ($cust->preview_front ? (request()->getBaseUrl() . '/' . ltrim($cust->preview_front, '/')) : ($cust->product?->featured_image_url ?? $cust->product?->featured_image)) }}" class="w-full h-full object-contain p-1" onerror="this.onerror=null; this.src='{{ $cust->product?->featured_image_url ?? $cust->product?->featured_image }}';">
+                                <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded text-[9px] font-black {{ $cust->is2D() ? 'bg-violet-600 text-white' : 'bg-cyan-600 text-white' }}">
+                                    {{ $cust->is2D() ? '2D' : '3D' }}
+                                </span>
+                            </div>
+                            <h4 class="font-bold text-white text-xs truncate mt-2">{{ $cust->title }}</h4>
                         </div>
-                        <h4 class="font-bold text-white text-xs truncate">{{ $cust->title }}</h4>
-                        <a href="{{ route('checkout') }}?customization_id={{ $cust->id }}" class="w-full py-1.5 rounded-lg bg-violet-600/30 hover:bg-violet-600 text-violet-300 hover:text-white text-center font-bold text-[10px] block transition">
-                            Order Now &rarr;
-                        </a>
+                        <div class="grid grid-cols-2 gap-1.5 pt-1">
+                            <a href="{{ $cust->getEditUrl() }}" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-center font-bold text-[10px] block transition">
+                                Edit
+                            </a>
+                            <a href="{{ route('checkout') }}?customization_id={{ $cust->id }}" class="py-1.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-center font-bold text-[10px] block transition">
+                                Order
+                            </a>
+                        </div>
                     </div>
                     @empty
                     <div class="col-span-2 glass-panel p-8 rounded-2xl text-center text-xs text-slate-500">
-                        No saved customizations yet.
+                        No saved designs yet.
                     </div>
                     @endforelse
                 </div>

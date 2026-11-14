@@ -52,6 +52,54 @@ class Customization extends Model
         return $this->formatImageUrl($this->preview_back);
     }
 
+    /**
+     * Determine if this design was created in the 2D Studio.
+     */
+    public function is2D(): bool
+    {
+        $config = $this->config_json ?? [];
+        return ($config['editor_type'] ?? null) === '2d'
+            || !empty($config['front_canvas'])
+            || !empty($config['back_canvas']);
+    }
+
+    /**
+     * Get the direct re-editing URL for this customization.
+     */
+    public function getEditUrl(): string
+    {
+        if ($this->is2D()) {
+            return route('editor.index', ['customization_id' => $this->id]);
+        }
+        return route('customizer.studio') . '?product_id=' . $this->product_id;
+    }
+
+    /**
+     * Get studio type badge styling and label.
+     */
+    public function getTypeBadge(): array
+    {
+        if ($this->is2D()) {
+            return [
+                'type' => '2d',
+                'label' => '2D Studio Pro',
+                'icon' => '🎨',
+                'bg' => 'bg-violet-500/15',
+                'text' => 'text-violet-600 dark:text-violet-400',
+                'border' => 'border-violet-500/30',
+            ];
+        }
+
+        return [
+            'type' => '3d',
+            'label' => '3D Customizer',
+            'icon' => '⚡',
+            'bg' => 'bg-cyan-500/15',
+            'text' => 'text-cyan-600 dark:text-cyan-400',
+            'border' => 'border-cyan-500/30',
+        ];
+    }
+
     private function formatImageUrl(?string $url): ?string
     {
         if (empty($url)) {

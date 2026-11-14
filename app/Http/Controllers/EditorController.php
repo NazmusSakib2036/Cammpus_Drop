@@ -23,13 +23,19 @@ class EditorController extends Controller
             ->with(['variants', 'materials'])
             ->get();
 
-        $selectedProductId = $request->query('product_id', $products->first()?->id);
-        $selectedProduct = Product::with(['variants', 'materials'])->find($selectedProductId) ?? $products->first();
-
-        // Optional preloaded customization
+        // Optional preloaded customization by id, load, or customization
         $customization = null;
-        if ($request->filled('customization_id')) {
-            $customization = Customization::find($request->customization_id);
+        $loadParam = $request->query('customization_id', $request->query('load', $request->query('customization')));
+        if (!empty($loadParam)) {
+            $customization = Customization::with('product')->find($loadParam);
+        }
+
+        if ($customization && $customization->product) {
+            $selectedProduct = $customization->product;
+            $selectedProductId = $selectedProduct->id;
+        } else {
+            $selectedProductId = $request->query('product_id', $products->first()?->id);
+            $selectedProduct = Product::with(['variants', 'materials'])->find($selectedProductId) ?? $products->first();
         }
 
         // Optional preloaded design from catalog
@@ -42,6 +48,30 @@ class EditorController extends Controller
         $importedArtwork = $request->query('imported_artwork');
         $importedTitle = $request->query('imported_title', 'My Custom Campus Merch');
 
+        // Fetch user's saved designs for quick modal/drawer switching inside the canvas editor
+        $userSavedDesigns = collect();
+        if (Auth::check()) {
+            $userSavedDesigns = Customization::where('user_id', Auth::id())
+                ->with('product')
+                ->latest()
+                ->take(30)
+                ->get();
+        }
+
+        $formattedSavedDesigns = $userSavedDesigns->map(function ($d) {
+            return [
+                'id' => $d->id,
+                'title' => $d->title,
+                'is_2d' => $d->is2D(),
+                'product_id' => $d->product_id,
+                'product_name' => $d->product?->name ?? 'Custom Garment',
+                'preview_front_url' => $d->preview_front_url ?? ($d->product?->featured_image_url ?? $d->product?->featured_image),
+                'edit_url' => $d->getEditUrl(),
+                'created_at' => $d->created_at->diffForHumans(),
+                'config' => $d->config_json,
+            ];
+        })->values()->all();
+
         $allMaterials = ProductMaterial::with('product')->get();
         $settings = Setting::all()->pluck('value', 'key');
 
@@ -49,6 +79,8 @@ class EditorController extends Controller
             'products',
             'selectedProduct',
             'customization',
+            'userSavedDesigns',
+            'formattedSavedDesigns',
             'preloadedDesign',
             'importedArtwork',
             'importedTitle',
@@ -99,6 +131,7 @@ class EditorController extends Controller
         DB::beginTransaction();
         try {
             $configPayload = [
+                'editor_type' => '2d',
                 'product_color' => $validated['product_color'],
                 'garment_size' => $validated['garment_size'],
                 'current_view' => $validated['current_view'],
@@ -112,7 +145,9 @@ class EditorController extends Controller
             $previewFront = $this->storeBase64Image($validated['preview_front'] ?? null, 'front');
             $previewBack = $this->storeBase64Image($validated['preview_back'] ?? null, 'back');
 
-            if (!empty($validated['customization_id'])) {
+            $saveAsNew = $request->boolean('save_as_new', false);
+
+            if (!empty($validated['customization_id']) && !$saveAsNew) {
                 $customization = Customization::where('id', $validated['customization_id'])
                     ->where('user_id', Auth::id())
                     ->firstOrFail();
@@ -140,7 +175,12 @@ class EditorController extends Controller
             return response()->json([
                 'success' => true,
                 'customization_id' => $customization->id,
-                'message' => 'Design saved successfully to your cloud studio!',
+                'title' => $customization->title,
+                'product_id' => $customization->product_id,
+                'product_name' => $customization->product?->name ?? 'Custom Merch',
+                'preview_front_url' => $customization->preview_front_url,
+                'edit_url' => route('editor.index', ['customization_id' => $customization->id]),
+                'message' => 'Design saved successfully to your cloud studio! Reopen anytime from Saved Designs.',
                 'redirect' => route('editor.index', ['customization_id' => $customization->id]),
             ]);
         } catch (\Exception $e) {
@@ -150,6 +190,59 @@ class EditorController extends Controller
                 'message' => 'Failed to save design: ' . $e->getMessage(),
             ], 500);
         }
+    }
+
+    /**
+     * Get user saved designs for the in-editor drawer/modal.
+     */
+    public function myDesigns()
+    {
+        if (!Auth::check()) {
+            return response()->json(['success' => false, 'designs' => []], 401);
+        }
+
+        $designs = Customization::where('user_id', Auth::id())
+            ->with('product')
+            ->latest()
+            ->take(40)
+            ->get()
+            ->map(function ($cust) {
+                return [
+                    'id' => $cust->id,
+                    'title' => $cust->title,
+                    'is_2d' => $cust->is2D(),
+                    'product_id' => $cust->product_id,
+                    'product_name' => $cust->product?->name ?? 'Custom Garment',
+                    'preview_front_url' => $cust->preview_front_url ?? ($cust->product?->featured_image_url ?? $cust->product?->featured_image),
+                    'edit_url' => $cust->getEditUrl(),
+                    'created_at' => $cust->created_at->diffForHumans(),
+                    'date_formatted' => $cust->created_at->format('M d, Y h:i A'),
+                    'config' => $cust->config_json,
+                ];
+            });
+
+        return response()->json([
+            'success' => true,
+            'designs' => $designs,
+        ]);
+    }
+
+    /**
+     * Delete a saved design.
+     */
+    public function destroy($id)
+    {
+        if (!Auth::check()) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized.'], 401);
+        }
+
+        $cust = Customization::where('id', $id)->where('user_id', Auth::id())->firstOrFail();
+        $cust->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Design deleted successfully.',
+        ]);
     }
 
     /**

@@ -40,6 +40,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/editor', [EditorController::class, 'index'])->name('editor.index');
     Route::post('/editor/save', [EditorController::class, 'save'])->name('editor.save');
     Route::get('/editor/load/{id}', [EditorController::class, 'load'])->name('editor.load');
+    Route::get('/editor/my-designs', [EditorController::class, 'myDesigns'])->name('editor.my-designs');
+    Route::delete('/editor/delete/{id}', [EditorController::class, 'destroy'])->name('editor.destroy');
     Route::post('/api/editor/calculate-cost', [EditorController::class, 'calculateCost'])->name('api.editor.calculate-cost');
 
     Route::get('/customizer', [CustomizerController::class, 'index'])->name('customizer.studio');
@@ -120,6 +122,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/customer/dashboard', [DashboardController::class, 'customerDashboard'])->name('customer.dashboard');
     Route::get('/customer/customizations', [DashboardController::class, 'customerCustomizations'])->name('dashboard.customizations');
     Route::get('/customer/orders', [DashboardController::class, 'customerOrders'])->name('dashboard.orders');
+    Route::get('/dashboard/customizations', fn() => redirect()->route('dashboard.customizations'));
+    Route::get('/dashboard/orders', fn() => redirect()->route('dashboard.orders'));
 
     // Club Representative
     Route::get('/club/dashboard', [DashboardController::class, 'clubDashboard'])->name('club.dashboard');

@@ -274,17 +274,60 @@
                 </svg>
             </button>
 
-            <!-- Save Button -->
+            <!-- My Saved Designs Button -->
             <button type="button" 
-                    @click="saveDesign()" 
-                    :disabled="saving" 
-                    class="hidden sm:flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-900/90 dark:hover:bg-slate-800 text-xs font-black text-slate-900 dark:text-white border border-slate-200/80 dark:border-white/10 transition-all hover:scale-105 shadow-sm shrink-0">
-                <span x-show="!saving">💾 <span class="hidden xl:inline">Save</span></span>
-                <span x-show="saving" class="flex items-center gap-1.5">
-                    <span class="w-3.5 h-3.5 border-2 border-violet-500 border-t-transparent rounded-full animate-spin"></span>
-                    <span class="hidden xl:inline">Saving...</span>
-                </span>
+                    @click="openSavedDesignsModal()" 
+                    class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-2xl bg-violet-500/10 hover:bg-violet-500/20 dark:bg-violet-500/20 dark:hover:bg-violet-500/30 border border-violet-500/30 text-xs font-black text-violet-700 dark:text-violet-300 transition-all hover:scale-105 shadow-sm shrink-0" 
+                    title="Open My Saved Designs">
+                <svg class="w-3.5 h-3.5 text-violet-600 dark:text-violet-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 19a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h4a2 2 0 012 2v1M5 19h14a2 2 0 002-2v-5a2 2 0 00-2-2H9a2 2 0 00-2 2v5a2 2 0 01-2 2z"/>
+                </svg>
+                <span class="hidden md:inline">Saved</span>
+                <span class="px-1.5 py-0.2 rounded-full bg-violet-600 text-white text-[9px] font-black" x-text="savedDesignsList ? savedDesignsList.length : {{ $userSavedDesigns->count() }}"></span>
             </button>
+
+            <!-- Save Button with Dropdown options -->
+            <div class="relative shrink-0" x-data="{ saveMenuOpen: false }">
+                <div class="flex items-center rounded-2xl bg-slate-100 dark:bg-slate-900/90 border border-slate-200/80 dark:border-white/10 shadow-sm overflow-hidden">
+                    <button type="button" 
+                            @click="saveDesign(false)" 
+                            :disabled="saving" 
+                            class="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 hover:bg-slate-200 dark:hover:bg-slate-800 text-xs font-black text-slate-900 dark:text-white transition-all">
+                        <span x-show="!saving">💾 <span class="hidden xl:inline">Save</span></span>
+                        <span x-show="saving" class="flex items-center gap-1.5">
+                            <span class="w-3.5 h-3.5 border-2 border-violet-500 border-t-transparent rounded-full animate-spin"></span>
+                            <span class="hidden xl:inline">Saving...</span>
+                        </span>
+                    </button>
+                    <button type="button" 
+                            @click="saveMenuOpen = !saveMenuOpen" 
+                            class="px-1.5 py-1.5 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 border-l border-slate-200 dark:border-slate-800 transition"
+                            title="Save Options">
+                        <svg class="w-3 h-3 transition-transform" :class="saveMenuOpen ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Floating Save Options -->
+                <div x-show="saveMenuOpen" 
+                     @click.outside="saveMenuOpen = false" 
+                     x-transition 
+                     class="absolute right-0 mt-2 w-56 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl border border-slate-200 dark:border-white/10 shadow-2xl p-2 z-50 text-xs space-y-1">
+                    <button type="button" @click="saveDesign(false); saveMenuOpen = false" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 font-bold transition flex items-center gap-2">
+                        <span>💾</span>
+                        <span>Update Existing Design</span>
+                    </button>
+                    <button type="button" @click="saveDesign(true); saveMenuOpen = false" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-violet-600 dark:text-violet-400 font-bold transition flex items-center gap-2">
+                        <span>✨</span>
+                        <span>Save As New Copy</span>
+                    </button>
+                    <button type="button" @click="openSavedDesignsModal(); saveMenuOpen = false" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 font-semibold transition flex items-center gap-2 border-t border-slate-100 dark:border-slate-800 pt-1">
+                        <span>📂</span>
+                        <span>Browse Saved Vault</span>
+                    </button>
+                </div>
+            </div>
 
             <!-- Export / Download Dropdown -->
             <div class="relative shrink-0" x-data="{ exportOpen: false }">
@@ -1147,6 +1190,125 @@
         </div>
     </div>
 
+    <!-- ======================================================== -->
+    <!-- 8. SAVED DESIGNS VAULT MODAL (Reload & Re-Edit)          -->
+    <!-- ======================================================== -->
+    <div x-show="showSavedDesignsModal" 
+         x-cloak 
+         class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md" 
+         x-transition:enter="transition ease-out duration-200" 
+         x-transition:enter-start="opacity-0" 
+         x-transition:enter-end="opacity-100" 
+         x-transition:leave="transition ease-in duration-150" 
+         x-transition:leave-start="opacity-100" 
+         x-transition:leave-end="opacity-0">
+        
+        <div class="relative w-full max-w-4xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[88vh]" 
+             @click.outside="showSavedDesignsModal = false">
+            
+            <!-- Modal Header -->
+            <div class="px-6 py-4 border-b border-slate-200 dark:border-white/10 flex items-center justify-between shrink-0 bg-slate-50/70 dark:bg-slate-950/50">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-violet-500/10 border border-violet-500/30 flex items-center justify-center text-xl">
+                        📂
+                    </div>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-black font-display text-slate-900 dark:text-white flex items-center gap-2">
+                            <span>My Saved Designs Vault</span>
+                            <span class="px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-600 dark:text-violet-400 text-xs font-black" x-text="(savedDesignsList ? savedDesignsList.length : 0) + ' Saved'"></span>
+                        </h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Open and reload your previous vector layouts, text customizations, and colorways.</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button type="button" @click="resetDesign(); showSavedDesignsModal = false" class="hidden sm:inline-flex px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-300 transition">
+                        + New Blank Canvas
+                    </button>
+                    <button type="button" @click="showSavedDesignsModal = false" class="p-2 rounded-xl text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Modal Body: Grid of Designs -->
+            <div class="p-6 overflow-y-auto space-y-4 flex-1">
+                @guest
+                    <div class="p-12 text-center rounded-3xl border border-dashed border-slate-300 dark:border-slate-800 space-y-3">
+                        <div class="text-3xl">🔒</div>
+                        <h4 class="font-bold text-slate-900 dark:text-white text-base">Sign In to Save & Reload Designs</h4>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">Create an account or log in to sync your custom merchandise creations across sessions.</p>
+                        <a href="{{ route('login') }}" class="inline-block px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold text-xs shadow-md transition">
+                            Sign In / Register
+                        </a>
+                    </div>
+                @else
+                    <template x-if="!savedDesignsList || savedDesignsList.length === 0">
+                        <div class="p-12 text-center rounded-3xl border border-dashed border-slate-300 dark:border-slate-800 space-y-3">
+                            <div class="text-3xl">🎨</div>
+                            <h4 class="font-bold text-slate-900 dark:text-white text-base">No Saved Designs Yet</h4>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">Edit graphics or text on this garment and click "Save" in the top bar to store your design in the vault.</p>
+                        </div>
+                    </template>
+
+                    <template x-if="savedDesignsList && savedDesignsList.length > 0">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                            <template x-for="(d, idx) in savedDesignsList" :key="d.id">
+                                <div class="glass-card rounded-2xl p-3 border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-950/60 shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between group space-y-3"
+                                     :class="customizationId == d.id ? 'ring-2 ring-violet-500' : ''">
+                                    <div>
+                                        <!-- Preview Thumbnail -->
+                                        <div class="aspect-square rounded-xl bg-slate-100 dark:bg-slate-900 overflow-hidden relative border border-slate-200/60 dark:border-white/5 flex items-center justify-center">
+                                            <img :src="d.preview_front_url" :alt="d.title" class="w-full h-full object-contain p-2 group-hover:scale-105 transition duration-300">
+                                            <div class="absolute top-2 left-2 flex items-center gap-1">
+                                                <span class="px-1.5 py-0.5 rounded text-[9px] font-black uppercase text-white" :class="d.is_2d ? 'bg-violet-600' : 'bg-cyan-600'" x-text="d.is_2d ? '2D' : '3D'"></span>
+                                                <template x-if="customizationId == d.id">
+                                                    <span class="px-1.5 py-0.5 rounded text-[9px] font-black uppercase bg-emerald-600 text-white">Active</span>
+                                                </template>
+                                            </div>
+                                        </div>
+
+                                        <div class="mt-2 space-y-0.5">
+                                            <div class="text-[10px] font-bold text-violet-600 dark:text-violet-400 uppercase tracking-wider truncate" x-text="d.product_name"></div>
+                                            <h4 class="font-bold text-slate-900 dark:text-white text-xs truncate" x-text="d.title" :title="d.title"></h4>
+                                            <div class="text-[10px] text-slate-400 dark:text-slate-500" x-text="'Saved ' + d.created_at"></div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Actions -->
+                                    <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center gap-1.5">
+                                        <button type="button" 
+                                                @click="loadSavedDesign(d)" 
+                                                class="flex-1 py-1.5 px-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-[11px] font-bold text-center transition flex items-center justify-center gap-1">
+                                            <span>Open in Canvas</span>
+                                            <span>&rarr;</span>
+                                        </button>
+                                        <button type="button" 
+                                                @click="deleteSavedDesign(d.id, idx)" 
+                                                class="p-1.5 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 transition" 
+                                                title="Delete Design">
+                                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                        </button>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+                @endguest
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="px-6 py-3 border-t border-slate-200 dark:border-white/10 flex items-center justify-between shrink-0 bg-slate-50/70 dark:bg-slate-950/50">
+                <div class="text-[11px] text-slate-500 dark:text-slate-400">
+                    💡 Clicking "Open in Canvas" restores your exact vector placements, colors, and fonts.
+                </div>
+                <button type="button" @click="showSavedDesignsModal = false" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-white font-bold text-xs transition">
+                    Done
+                </button>
+            </div>
+        </div>
+    </div>
+
 </div>
 
 @push('scripts')
@@ -1181,6 +1343,8 @@ function editorApp() {
         layersList: [],
         show3DModal: false,
         showCostModal: false,
+        showSavedDesignsModal: false,
+        savedDesignsList: @json($formattedSavedDesigns ?? []),
         costQty: 50,
         costMethod: 'dtf',
         costLocations: 1,
@@ -1880,7 +2044,91 @@ function editorApp() {
         },
 
         /* ==================== SAVE & PERSISTENCE ==================== */
-        async saveDesign() {
+        openSavedDesignsModal() {
+            this.showSavedDesignsModal = true;
+            this.refreshSavedDesigns();
+        },
+
+        async refreshSavedDesigns() {
+            try {
+                const res = await fetch("{{ route('editor.my-designs') }}", {
+                    headers: { 'Accept': 'application/json' }
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.success && data.designs) {
+                        this.savedDesignsList = data.designs;
+                    }
+                }
+            } catch (e) {
+                console.error('Failed to fetch saved designs', e);
+            }
+        },
+
+        loadSavedDesign(design) {
+            if (design.product_id != this.productId) {
+                // Navigate to product page with loaded customization
+                window.location.href = "{{ route('editor.index') }}?customization_id=" + design.id;
+                return;
+            }
+
+            // Same product: load instantly into canvas without full reload!
+            this.customizationId = design.id;
+            this.designTitle = design.title;
+            if (design.config) {
+                if (design.config.product_color) {
+                    this.setProductColor(design.config.product_color);
+                }
+                if (design.config.garment_size) {
+                    this.garmentSize = design.config.garment_size;
+                }
+                if (design.config.fabric_id) {
+                    this.selectedFabricId = design.config.fabric_id;
+                    this.selectedFabricName = design.config.fabric_name || '';
+                }
+                if (design.config.jersey_pattern) {
+                    this.jerseyPattern = design.config.jersey_pattern;
+                }
+                if (this.editor && typeof this.editor.loadDesignJSON === 'function') {
+                    this.editor.loadDesignJSON(design.config);
+                }
+            }
+            window.history.replaceState({}, '', '?customization_id=' + design.id);
+            this.showSavedDesignsModal = false;
+            if (typeof window.showToast === 'function') {
+                window.showToast('success', 'Design "' + design.title + '" loaded onto canvas!');
+            }
+        },
+
+        async deleteSavedDesign(id, idx) {
+            if (!confirm('Are you sure you want to delete this saved design?')) return;
+            try {
+                const res = await fetch("{{ url('editor/delete') }}/" + id, {
+                    method: 'DELETE',
+                    headers: {
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                        'Accept': 'application/json',
+                    }
+                });
+                const data = await res.json();
+                if (data.success) {
+                    if (this.savedDesignsList) {
+                        this.savedDesignsList.splice(idx, 1);
+                    }
+                    if (this.customizationId == id) {
+                        this.customizationId = '';
+                        window.history.replaceState({}, '', "{{ route('editor.index') }}");
+                    }
+                    if (typeof window.showToast === 'function') {
+                        window.showToast('success', data.message);
+                    }
+                }
+            } catch (err) {
+                console.error('Failed to delete design', err);
+            }
+        },
+
+        async saveDesign(saveAsNew = false) {
             if (!this.editor) return;
             this.saving = true;
 
@@ -1905,7 +2153,8 @@ function editorApp() {
                     },
                     body: JSON.stringify({
                         product_id: this.productId,
-                        customization_id: this.customizationId || '',
+                        customization_id: saveAsNew ? '' : (this.customizationId || ''),
+                        save_as_new: saveAsNew,
                         title: this.designTitle,
                         product_color: this.productColor,
                         garment_size: this.garmentSize,
@@ -1928,8 +2177,9 @@ function editorApp() {
                         this.customizationId = data.customization_id;
                         window.history.replaceState({}, '', '?customization_id=' + data.customization_id);
                     }
+                    await this.refreshSavedDesigns();
                     if (typeof window.showToast === 'function') {
-                        window.showToast('success', data.message);
+                        window.showToast('success', data.message || 'Design saved successfully!');
                     }
                 } else if (data.redirect) {
                     window.location.href = data.redirect;
