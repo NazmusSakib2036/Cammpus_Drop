@@ -2,6 +2,75 @@
 
 @section('title', $product->name . ' — CampusDrop')
 
+@php
+    $specs = is_array($product->specifications) ? $product->specifications : [];
+    $mConfig = $specs['mockup_config'] ?? [];
+
+    $frontMockup = $product->featured_image ?: 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=800&q=80';
+
+    // Back mockup full frame
+    $backMockup = null;
+    if (!empty($product->gallery_images[0])) {
+        $backMockup = $product->gallery_images[0];
+    } elseif (!empty($mConfig['back_mockup_url'])) {
+        $backMockup = $mConfig['back_mockup_url'];
+    } else {
+        $backMockup = $frontMockup;
+    }
+
+    // Front Standalone Artwork
+    $frontArt = null;
+    if (!empty($mConfig['front_artwork'])) {
+        $frontArt = $mConfig['front_artwork'];
+    } elseif (!empty($product->gallery_images[1])) {
+        $frontArt = $product->gallery_images[1];
+    } else {
+        $frontArt = $frontMockup;
+    }
+
+    // Back Standalone Artwork (optional 4th image)
+    $backArt = null;
+    if (!empty($mConfig['back_artwork']) && $mConfig['back_artwork'] !== $frontArt) {
+        $backArt = $mConfig['back_artwork'];
+    } elseif (!empty($product->gallery_images[2])) {
+        $backArt = $product->gallery_images[2];
+    }
+
+    $galleryItems = [
+        [
+            'url' => $frontMockup,
+            'title' => 'Front Mockup',
+            'subtitle' => 'Auto-Set Apparel Silhouette',
+            'badge' => '👕 Front View',
+            'type' => 'mockup_front',
+        ],
+        [
+            'url' => $backMockup,
+            'title' => 'Back Mockup (Full Frame)',
+            'subtitle' => 'Full-Frame Rear Production Spec',
+            'badge' => '🧥 Back View',
+            'type' => 'mockup_back',
+        ],
+        [
+            'url' => $frontArt,
+            'title' => 'Custom Front Artwork',
+            'subtitle' => 'High-Definition Graphic',
+            'badge' => '🎨 Front Graphic',
+            'type' => 'artwork_front',
+        ],
+    ];
+
+    if (!empty($backArt)) {
+        $galleryItems[] = [
+            'url' => $backArt,
+            'title' => 'Custom Back Artwork',
+            'subtitle' => 'Back Typography & Print Graphic',
+            'badge' => '✨ Back Graphic',
+            'type' => 'artwork_back',
+        ];
+    }
+@endphp
+
 @section('content')
 <div class="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 py-12" x-data="productDetailApp()">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
@@ -20,37 +89,74 @@
         <!-- Main Product Grid -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
             
-            <!-- Left Column: Gallery & 3D Teaser -->
+            <!-- Left Column: Multi-Angle Gallery (Front Mockup, Back Mockup, Front Graphic, Back Graphic) -->
             <div class="lg:col-span-7 space-y-4">
-                <div class="relative aspect-square rounded-3xl overflow-hidden glass-panel border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 group">
-                    <img :src="selectedImage" alt="{{ $product->name }}" class="w-full h-full object-cover">
+                
+                <!-- Main Featured Viewport with Zoom Lightbox -->
+                <div class="relative aspect-square rounded-3xl overflow-hidden glass-panel border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 group shadow-lg flex items-center justify-center p-4">
+                    <img :src="selectedImage" :alt="selectedTitle"
+                         @click="lightboxOpen = true"
+                         class="w-full h-full object-contain cursor-zoom-in transition-transform duration-300 group-hover:scale-[1.02]">
                     
+                    <!-- View Badge -->
+                    <div class="absolute top-4 left-4 flex items-center gap-2">
+                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-slate-900/80 dark:bg-black/70 text-white backdrop-blur-md border border-white/10 shadow-md" x-text="selectedBadge"></span>
+                        <span class="text-[10px] text-slate-500 dark:text-slate-400 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xs px-2 py-0.5 rounded-md font-semibold hidden sm:inline" x-text="totalGalleryCount + ' angles'"></span>
+                    </div>
+
+                    <!-- Click to Enlarge Pill -->
+                    <button type="button" @click="lightboxOpen = true" class="absolute top-4 right-4 p-2 rounded-xl bg-white/80 dark:bg-slate-900/80 hover:bg-white dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 backdrop-blur-md border border-slate-200 dark:border-slate-700 shadow-md transition opacity-0 group-hover:opacity-100" title="Zoom full frame">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7" />
+                        </svg>
+                    </button>
+
                     @if($product->is_customizable)
-                    <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between p-3 rounded-2xl bg-white/90 dark:bg-slate-950/85 backdrop-blur-md border border-slate-200 dark:border-slate-700/80 shadow-md">
+                    <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between p-3 rounded-2xl bg-white/95 dark:bg-slate-950/90 backdrop-blur-md border border-slate-200 dark:border-slate-700/80 shadow-md">
                         <div class="flex items-center gap-2 text-xs">
                             <span class="w-2 h-2 rounded-full bg-cyan-500 dark:bg-cyan-400 animate-pulse"></span>
-                            <span class="text-slate-800 dark:text-slate-300 font-semibold">Available for full 360° 3D Customization</span>
+                            <span class="text-slate-800 dark:text-slate-200 font-semibold">Live 3D & 2D Merch Studio Enabled</span>
                         </div>
-                        <a href="{{ route('customizer.studio') }}?product_id={{ $product->id }}" class="px-4 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-500 font-bold text-white text-xs shadow-md shadow-violet-600/30 transition">
-                            Open in 3D Studio &rarr;
-                        </a>
+                        <div class="flex items-center gap-2">
+                            <a href="{{ route('editor.index', ['product_id' => $product->id]) }}" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 font-bold text-slate-700 dark:text-slate-200 text-xs transition">
+                                2D Studio
+                            </a>
+                            <a href="{{ route('customizer.studio') }}?product_id={{ $product->id }}" class="px-3.5 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-500 font-bold text-white text-xs shadow-md shadow-violet-600/30 transition flex items-center gap-1">
+                                <span>3D Studio</span>
+                                <span>&rarr;</span>
+                            </a>
+                        </div>
                     </div>
                     @endif
                 </div>
 
-                <!-- Gallery Thumbnails -->
-                <div class="flex items-center gap-3 overflow-x-auto pb-2">
-                    <button type="button" @click="selectedImage = '{{ $product->featured_image }}'" class="w-20 h-20 rounded-2xl overflow-hidden border-2 transition" :class="selectedImage === '{{ $product->featured_image }}' ? 'border-violet-500' : 'border-slate-200 dark:border-slate-800 opacity-60'">
-                        <img src="{{ $product->featured_image }}" class="w-full h-full object-cover">
+                <!-- 3 to 4 Multi-Image Gallery Switcher Cards -->
+                <div class="grid grid-cols-2 sm:grid-cols-{{ count($galleryItems) }} gap-3">
+                    @foreach($galleryItems as $idx => $gItem)
+                    <button type="button"
+                            @click="selectGalleryItem('{{ $gItem['url'] }}', '{{ $gItem['badge'] }}', '{{ $gItem['title'] }}')"
+                            class="p-2.5 rounded-2xl text-left border-2 transition flex items-center gap-3 cursor-pointer group"
+                            :class="selectedImage === '{{ $gItem['url'] }}' ? 'border-violet-500 bg-violet-50/50 dark:bg-violet-950/20 shadow-sm' : 'border-slate-200 dark:border-slate-800 hover:border-slate-400 bg-white dark:bg-slate-900/60 opacity-80 hover:opacity-100'">
+                        
+                        <div class="w-14 h-14 rounded-xl overflow-hidden bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 shrink-0 p-1 flex items-center justify-center">
+                            <img src="{{ $gItem['url'] }}" alt="{{ $gItem['title'] }}" class="w-full h-full object-contain">
+                        </div>
+
+                        <div class="min-w-0">
+                            <div class="text-[10px] font-bold text-violet-600 dark:text-cyan-400 uppercase tracking-wider truncate">
+                                {{ $gItem['badge'] }}
+                            </div>
+                            <div class="text-xs font-bold text-slate-900 dark:text-white truncate mt-0.5">
+                                {{ $gItem['title'] }}
+                            </div>
+                            <div class="text-[10px] text-slate-500 truncate hidden sm:block">
+                                {{ $gItem['subtitle'] }}
+                            </div>
+                        </div>
                     </button>
-                    @if($product->gallery_images)
-                        @foreach($product->gallery_images as $gImg)
-                        <button type="button" @click="selectedImage = '{{ $gImg }}'" class="w-20 h-20 rounded-2xl overflow-hidden border-2 transition" :class="selectedImage === '{{ $gImg }}' ? 'border-violet-500' : 'border-slate-200 dark:border-slate-800 opacity-60'">
-                            <img src="{{ $gImg }}" class="w-full h-full object-cover">
-                        </button>
-                        @endforeach
-                    @endif
+                    @endforeach
                 </div>
+
             </div>
 
             <!-- Right Column: Specs, Sizing, Bulk Estimator & Order -->
@@ -210,6 +316,19 @@
             </div>
         </div>
 
+        <!-- Full-Screen Lightbox Zoom Modal -->
+        <div x-show="lightboxOpen" x-cloak x-transition.opacity
+             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md"
+             @keydown.escape.window="lightboxOpen = false">
+            <div class="relative max-w-4xl w-full max-h-[90vh] flex flex-col items-center">
+                <button type="button" @click="lightboxOpen = false" class="absolute -top-12 right-0 text-white/80 hover:text-white text-sm font-bold py-1 px-3 rounded-lg bg-white/10 hover:bg-white/20 transition cursor-pointer">&times; Close</button>
+                <div class="p-3 bg-white/5 rounded-2xl border border-white/10 max-h-[85vh] overflow-hidden flex items-center justify-center">
+                    <img :src="selectedImage" :alt="selectedTitle" class="max-h-[75vh] w-auto object-contain rounded-xl shadow-2xl">
+                </div>
+                <div class="mt-3 text-center text-xs font-bold text-white tracking-wider uppercase" x-text="selectedBadge + ' — ' + selectedTitle"></div>
+            </div>
+        </div>
+
     </div>
 </div>
 
@@ -217,7 +336,11 @@
 <script>
 function productDetailApp() {
     return {
-        selectedImage: '{{ $product->featured_image }}',
+        selectedImage: '{{ $galleryItems[0]['url'] }}',
+        selectedBadge: '{{ $galleryItems[0]['badge'] }}',
+        selectedTitle: '{{ $galleryItems[0]['title'] }}',
+        totalGalleryCount: {{ count($galleryItems) }},
+        lightboxOpen: false,
         selectedColor: 'Obsidian Black',
         selectedSize: 'L',
         quantity: 1,
@@ -225,6 +348,12 @@ function productDetailApp() {
         showSizeModal: false,
         sizeForm: { height: 175, weight: 68, fit: 'regular' },
         sizeResult: null,
+
+        selectGalleryItem(url, badge, title) {
+            this.selectedImage = url;
+            this.selectedBadge = badge;
+            this.selectedTitle = title;
+        },
 
         async updateEstimatedPrice() {
             if (this.quantity < 1) this.quantity = 1;
