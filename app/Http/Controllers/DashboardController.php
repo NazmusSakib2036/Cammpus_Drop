@@ -821,7 +821,7 @@ class DashboardController extends Controller
             $s = trim($request->query('search'));
             $query->where('name', 'like', "%{$s}%")->orWhere('slug', 'like', "%{$s}%");
         }
-        $categories = $query->orderBy('display_order')->orderBy('name')->get();
+        $categories = $query->orderBy('display_order')->orderBy('name')->paginate(20)->withQueryString();
         return view('admin.categories', compact('categories'));
     }
 

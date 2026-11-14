@@ -100,7 +100,7 @@
             <div class="flex items-center gap-2">
                 <span class="text-sm font-display font-bold text-slate-900 dark:text-white">Storefront Taxonomy</span>
                 <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 font-mono">
-                    {{ $categories->total() }} Categories
+                    {{ method_exists($categories, 'total') ? $categories->total() : $categories->count() }} Categories
                 </span>
             </div>
 
@@ -200,7 +200,7 @@
             </table>
         </div>
 
-        @if($categories->hasPages())
+        @if(method_exists($categories, 'hasPages') && $categories->hasPages())
         <div class="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30">
             {{ $categories->links() }}
         </div>
