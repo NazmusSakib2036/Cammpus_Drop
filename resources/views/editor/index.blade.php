@@ -78,6 +78,92 @@
     .studio-scroll::-webkit-scrollbar-thumb:hover {
         background: rgba(139, 92, 246, 0.5);
     }
+
+    /* Adaptive Single-Line / Dual-Line Studio Command Header */
+    .studio-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        row-gap: 0.45rem;
+        column-gap: 0.65rem;
+    }
+
+    .studio-header-brand {
+        order: 1;
+    }
+
+    .studio-header-actions {
+        order: 2;
+        margin-left: auto;
+    }
+
+    .studio-header-divider {
+        order: 3;
+        flex-basis: 100%;
+        height: 1px;
+    }
+
+    .studio-header-garment {
+        order: 4;
+    }
+
+    .studio-header-tools {
+        order: 5;
+        margin-left: auto;
+    }
+
+    /* Single-row mode only when ultra-wide viewport comfortably fits all controls */
+    @media (min-width: 1820px) {
+        .studio-header {
+            flex-wrap: nowrap;
+            min-height: 4rem;
+            padding-top: 0.5rem;
+            padding-bottom: 0.5rem;
+            column-gap: 0.6rem;
+        }
+
+        .studio-header-divider {
+            display: none;
+        }
+
+        .studio-header-brand {
+            order: 1;
+        }
+
+        .studio-header-garment {
+            order: 2;
+        }
+
+        .studio-header-tools {
+            order: 3;
+            margin-left: auto;
+            width: auto;
+        }
+
+        .studio-header-actions {
+            order: 4;
+            margin-left: 0;
+        }
+
+        .studio-header-wordmark {
+            display: none;
+        }
+
+        .studio-header-title-input {
+            width: 8.5rem !important;
+        }
+    }
+
+    @media (min-width: 1960px) {
+        .studio-header-wordmark {
+            display: inline;
+        }
+
+        .studio-header-title-input {
+            width: 11rem !important;
+        }
+    }
 </style>
 @endpush
 
@@ -91,29 +177,29 @@
     <!-- ======================================================== -->
     <!-- 1. UNIFIED MASTER STUDIO COMMAND BAR (Ultra-Luxury Glass) -->
     <!-- ======================================================== -->
-    <header class="h-16 bg-white/90 dark:bg-[#0B0F17]/90 backdrop-blur-2xl border-b border-slate-200/80 dark:border-white/10 px-2 sm:px-4 lg:px-5 flex items-center justify-between shrink-0 z-30 transition-all shadow-[0_4px_25px_rgba(0,0,0,0.03)] dark:shadow-[0_4px_35px_rgba(0,0,0,0.6)] gap-1.5 sm:gap-2">
+    <header class="studio-header min-h-16 bg-white/90 dark:bg-[#0B0F17]/90 backdrop-blur-2xl border-b border-slate-200/80 dark:border-white/10 px-2.5 sm:px-4 lg:px-5 py-2 shrink-0 z-[35] transition-all shadow-[0_4px_25px_rgba(0,0,0,0.03)] dark:shadow-[0_4px_35px_rgba(0,0,0,0.6)]">
         
-        <!-- Left Section: Navigation, Brand Badge, Project Title -->
-        <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <!-- Row 1 Left: Navigation, Brand Badge, Project Title -->
+        <div class="studio-header-brand flex items-center gap-1.5 sm:gap-2.5 shrink-0 min-w-0">
             <!-- Catalog Back Button -->
             <a href="{{ route('products.index') }}" 
-               class="p-2 sm:p-2.5 rounded-2xl text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-slate-100 hover:bg-slate-200 dark:bg-slate-900/90 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-white/10 transition-all hover:scale-105 active:scale-95 shadow-sm" 
+               class="p-2 sm:p-2 rounded-2xl text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-slate-100 hover:bg-slate-200 dark:bg-slate-900/90 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-white/10 transition-all hover:scale-105 active:scale-95 shadow-sm shrink-0" 
                title="Back to Merch Catalog">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
             </a>
 
             <!-- Brand Logo & Studio Pill -->
-            <div class="flex items-center gap-1.5 sm:gap-2">
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
                 <a href="{{ route('home') }}" class="hidden sm:flex items-center gap-2 group">
                     <span class="w-8 h-8 rounded-full bg-black overflow-hidden ring-2 ring-amber-500/80 shadow-md shrink-0">
                         <img src="{{ asset('images/logo-icon.jpg') }}" alt="CampusDrop" class="w-full h-full object-cover scale-[1.06]">
                     </span>
-                    <span class="font-display font-black tracking-tight text-xs text-slate-900 dark:text-white hidden 2xl:inline">
+                    <span class="studio-header-wordmark font-display font-black tracking-tight text-xs text-slate-900 dark:text-white hidden xl:inline">
                         Campus<span class="text-amber-500">Drop</span>
                     </span>
                 </a>
 
-                <div class="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-black tracking-wide uppercase bg-gradient-to-r from-violet-500/15 via-indigo-500/15 to-cyan-500/15 text-violet-700 dark:text-violet-300 border border-violet-500/30 shadow-sm">
+                <div class="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-black tracking-wide uppercase bg-gradient-to-r from-violet-500/15 via-indigo-500/15 to-cyan-500/15 text-violet-700 dark:text-violet-300 border border-violet-500/30 shadow-sm shrink-0">
                     <span class="relative flex h-2 w-2">
                         <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-violet-400 opacity-75"></span>
                         <span class="relative inline-flex rounded-full h-2 w-2 bg-violet-500"></span>
@@ -122,26 +208,29 @@
                 </div>
             </div>
 
-            <div class="h-5 w-px bg-slate-200 dark:bg-slate-800 hidden md:block"></div>
+            <div class="h-5 w-px bg-slate-200 dark:bg-slate-800 hidden md:block shrink-0"></div>
 
             <!-- Editable Design Title -->
-            <div class="relative group">
+            <div class="relative group min-w-0">
                 <input type="text" 
                        x-model="designTitle" 
-                       class="bg-transparent border border-transparent hover:border-slate-300 dark:hover:border-slate-700 focus:border-violet-500 focus:bg-white dark:focus:bg-slate-900 rounded-xl px-2 py-1 text-xs sm:text-sm font-black text-slate-900 dark:text-white focus:outline-none transition-all w-24 sm:w-32 md:w-36 lg:w-32 xl:w-40 2xl:w-48 truncate shadow-none focus:shadow-md" 
+                       class="studio-header-title-input bg-transparent border border-transparent hover:border-slate-300 dark:hover:border-slate-700 focus:border-violet-500 focus:bg-white dark:focus:bg-slate-900 rounded-xl px-2 py-1 text-xs sm:text-sm font-black text-slate-900 dark:text-white focus:outline-none transition-all w-24 sm:w-36 md:w-44 lg:w-52 xl:w-64 truncate shadow-none focus:shadow-md" 
                        placeholder="Untitled Design">
                 <span class="absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none group-hover:inline-block hidden text-[10px]">✏️</span>
             </div>
         </div>
 
-        <!-- Center Section: Garment Silhouette, Front/Back Toggle, Color Swatches -->
-        <div class="hidden lg:flex items-center gap-1.5 xl:gap-2 shrink min-w-0">
+        <!-- Subtle Row Separator (visible in dual-line mode, auto-hidden on ultra-wide single line) -->
+        <div class="studio-header-divider bg-gradient-to-r from-transparent via-slate-200/90 to-transparent dark:via-white/10"></div>
+
+        <!-- Row 2 Left (Center on ultra-wide): Garment Silhouette, Front/Back Toggle, Color Swatches, Fabric -->
+        <div class="studio-header-garment hidden lg:flex flex-wrap items-center gap-1.5 xl:gap-2 min-w-0">
             
             <!-- Garment Silhouette Dropdown -->
-            <div class="relative shrink min-w-0">
+            <div class="relative shrink-0">
                 <select x-model="garmentType" 
                         @change="switchGarmentType(garmentType)" 
-                        class="pl-2.5 pr-7 py-1.5 rounded-2xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-900/90 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-white/10 text-xs font-black text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500 cursor-pointer shadow-sm transition appearance-none max-w-[130px] xl:max-w-[155px] truncate">
+                        class="pl-2.5 pr-7 py-1.5 rounded-2xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-900/90 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-white/10 text-xs font-black text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500 cursor-pointer shadow-sm transition appearance-none max-w-[140px] xl:max-w-[160px] truncate">
                     <option value="jersey">🎽 Apex Jersey</option>
                     <option value="bag">👜 Tote Bag</option>
                     <option value="tshirt">👕 Cotton Tee</option>
@@ -171,22 +260,22 @@
 
             <!-- Fabric Color Jewels Palette -->
             <div class="flex items-center gap-1 p-1 bg-slate-100/70 dark:bg-slate-900/60 rounded-2xl border border-slate-200/60 dark:border-white/5 shrink-0">
-                <!-- Swatches: 3 on normal screens, 6 on 2xl ultra-wide screens -->
+                <!-- Swatches: 4 on lg, 6 on xl+ -->
                 <template x-for="(c, idx) in colorOptions" :key="c.hex">
                     <button type="button" 
-                            x-show="idx < 3 || (window.innerWidth >= 1536 && idx < 6)"
+                            x-show="idx < 6"
                             @click="setProductColor(c.hex)" 
-                            :class="productColor.toLowerCase() === c.hex.toLowerCase() ? 'scale-125 ring-2 ring-violet-500 ring-offset-2 dark:ring-offset-slate-950 shadow-md' : 'opacity-80 hover:opacity-100 hover:scale-110'" 
-                            class="w-4 h-4 sm:w-5 sm:h-5 rounded-full border border-slate-300 dark:border-slate-700 transition-all duration-200" 
+                            :class="[productColor.toLowerCase() === c.hex.toLowerCase() ? 'scale-125 ring-2 ring-violet-500 ring-offset-2 dark:ring-offset-slate-950 shadow-md' : 'opacity-80 hover:opacity-100 hover:scale-110', idx >= 4 ? 'hidden xl:inline-flex' : '']" 
+                            class="w-4 h-4 rounded-full border border-slate-300 dark:border-slate-700 transition-all duration-200 shrink-0" 
                             :style="'background-color:' + c.hex" 
                             :title="c.name"></button>
                 </template>
 
                 <!-- Custom Eyedropper Color Picker -->
-                <div class="relative flex items-center ml-0.5" title="Pick Any Custom Fabric Color">
-                    <label class="w-4 h-4 sm:w-5 sm:h-5 rounded-full border-2 border-slate-400 dark:border-slate-500 cursor-pointer overflow-hidden flex items-center justify-center p-0 shadow-sm transition hover:scale-110 ring-1 ring-slate-200 dark:ring-slate-800" :style="'background-color:' + productColor">
+                <div class="relative flex items-center ml-0.5 shrink-0" title="Pick Any Custom Fabric Color">
+                    <label class="w-4 h-4 rounded-full border-2 border-slate-400 dark:border-slate-500 cursor-pointer overflow-hidden flex items-center justify-center p-0 shadow-sm transition hover:scale-110 ring-1 ring-slate-200 dark:ring-slate-800" :style="'background-color:' + productColor">
                         <input type="color" :value="productColor" @input="setProductColor($event.target.value)" class="opacity-0 w-0 h-0 absolute cursor-pointer">
-                        <svg class="w-2.5 h-2.5 sm:w-3 sm:h-3 text-white drop-shadow mix-blend-difference pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg class="w-2.5 h-2.5 text-white drop-shadow mix-blend-difference pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4 4 4 0 014-4c1.1 0 2.1.4 2.8 1.2l6.4-6.4a2 2 0 112.8 2.8l-6.4 6.4c.8.7 1.2 1.7 1.2 2.8a4 4 0 01-4 4z"/>
                         </svg>
                     </label>
@@ -194,7 +283,7 @@
             </div>
 
             <!-- Fabric Grade Capsule (Visible on PC & laptops: lg:flex) -->
-            <div class="hidden lg:flex items-center gap-1.5 bg-slate-100 dark:bg-slate-900/90 px-2.5 py-1.5 rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-sm shrink-0">
+            <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-900/90 px-2.5 py-1.5 rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-sm shrink-0">
                 <span class="text-[10px] font-bold text-slate-400">Fabric:</span>
                 <select x-model="selectedFabricId" @change="onFabricSelect()" class="bg-transparent text-xs font-black text-violet-700 dark:text-cyan-300 focus:outline-none cursor-pointer max-w-[125px] xl:max-w-[150px] truncate" title="Select Fabric Quality & GSM">
                     <template x-for="f in currentGarmentFabrics" :key="f.id">
@@ -204,60 +293,68 @@
             </div>
         </div>
 
-        <!-- Right Section: History, Cost, 3D Preview, Theme Toggle, Save, Export, Order Now -->
-        <div class="flex items-center gap-1 sm:gap-1.5 shrink-0 ml-auto">
+        <!-- Row 2 Right (Center-Right on ultra-wide): History, Cost, 3D Preview -->
+        <div class="studio-header-tools flex flex-wrap items-center justify-between lg:justify-end w-full lg:w-auto gap-1.5 sm:gap-2 shrink-0">
             
-            <!-- Mobile Front/Back switcher (< lg) -->
-            <div class="lg:hidden flex items-center bg-slate-100 dark:bg-slate-900 p-0.5 rounded-xl border border-slate-200 dark:border-white/10 shrink-0">
-                <button type="button" @click="switchView('front')" :class="activeView === 'front' ? 'bg-violet-600 text-white font-bold' : 'text-slate-600 dark:text-slate-400'" class="px-2 py-1 rounded-lg text-[11px] transition">F</button>
-                <button type="button" @click="switchView('back')" :class="activeView === 'back' ? 'bg-violet-600 text-white font-bold' : 'text-slate-600 dark:text-slate-400'" class="px-2 py-1 rounded-lg text-[11px] transition">B</button>
+            <div class="flex items-center gap-1.5">
+                <!-- Mobile Front/Back switcher (< lg) -->
+                <div class="lg:hidden flex items-center bg-slate-100 dark:bg-slate-900 p-0.5 rounded-xl border border-slate-200 dark:border-white/10 shrink-0">
+                    <button type="button" @click="switchView('front')" :class="activeView === 'front' ? 'bg-violet-600 text-white font-bold' : 'text-slate-600 dark:text-slate-400'" class="px-2 py-1 rounded-lg text-[11px] transition">F</button>
+                    <button type="button" @click="switchView('back')" :class="activeView === 'back' ? 'bg-violet-600 text-white font-bold' : 'text-slate-600 dark:text-slate-400'" class="px-2 py-1 rounded-lg text-[11px] transition">B</button>
+                </div>
+
+                <!-- History Controls (Undo / Redo / Reset) -->
+                <div class="flex items-center gap-0.5 bg-slate-100 dark:bg-slate-900/90 p-1 rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-inner shrink-0">
+                    <button type="button" 
+                            @click="undo()" 
+                            :disabled="!canUndo" 
+                            title="Undo (Ctrl+Z)" 
+                            class="p-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white dark:hover:bg-slate-800 disabled:opacity-30 disabled:pointer-events-none transition-all hover:scale-105 active:scale-95 shadow-sm">
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
+                    </button>
+                    <button type="button" 
+                            @click="redo()" 
+                            :disabled="!canRedo" 
+                            title="Redo (Ctrl+Y)" 
+                            class="p-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white dark:hover:bg-slate-800 disabled:opacity-30 disabled:pointer-events-none transition-all hover:scale-105 active:scale-95 shadow-sm">
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 10h-10a8 8 0 00-8 8v2M21 10l-6 6m6-6l-6-6"/></svg>
+                    </button>
+                    <div class="h-3.5 w-px bg-slate-200 dark:bg-slate-800 my-auto hidden md:block"></div>
+                    <button type="button" 
+                            @click="resetDesign()" 
+                            title="Clear Canvas" 
+                            class="hidden md:inline-block px-1.5 py-0.5 text-[10px] font-bold text-slate-500 hover:text-rose-500 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-lg transition">
+                        Reset
+                    </button>
+                </div>
             </div>
 
-            <!-- History Controls (Undo / Redo / Reset) -->
-            <div class="hidden sm:flex items-center gap-0.5 bg-slate-100 dark:bg-slate-900/90 p-1 rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-inner shrink-0">
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <!-- Live Price & Print Cost Calculator Button (Visible on PC: md:flex) -->
                 <button type="button" 
-                        @click="undo()" 
-                        :disabled="!canUndo" 
-                        title="Undo (Ctrl+Z)" 
-                        class="p-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white dark:hover:bg-slate-800 disabled:opacity-30 disabled:pointer-events-none transition-all hover:scale-105 active:scale-95 shadow-sm">
-                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
+                        @click="openCostModal()" 
+                        class="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-2xl bg-emerald-500/10 hover:bg-emerald-500/20 dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25 border border-emerald-500/30 text-xs font-black text-emerald-700 dark:text-emerald-400 transition-all hover:scale-105 shadow-sm shrink-0"
+                        title="Click to view detailed Print Pricing Breakdown">
+                    <svg class="w-3.5 h-3.5 text-emerald-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span x-show="costCalculation?.unit_price" x-text="costCalculation?.unit_price ? '৳' + costCalculation.unit_price : ''"></span>
+                    <span x-show="!costCalculation?.unit_price">Print Cost</span>
+                    <span x-show="costCalculation?.unit_price" class="hidden md:inline text-[10px] font-bold text-emerald-600/70 dark:text-emerald-400/70">/ unit</span>
                 </button>
+
+                <!-- 3D Orbit Preview Pill (Glow Cyan) -->
                 <button type="button" 
-                        @click="redo()" 
-                        :disabled="!canRedo" 
-                        title="Redo (Ctrl+Y)" 
-                        class="p-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white dark:hover:bg-slate-800 disabled:opacity-30 disabled:pointer-events-none transition-all hover:scale-105 active:scale-95 shadow-sm">
-                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 10h-10a8 8 0 00-8 8v2M21 10l-6 6m6-6l-6-6"/></svg>
-                </button>
-                <div class="h-3.5 w-px bg-slate-200 dark:bg-slate-800 my-auto hidden 2xl:block"></div>
-                <button type="button" 
-                        @click="resetDesign()" 
-                        title="Clear Canvas" 
-                        class="hidden 2xl:inline-block px-1.5 py-0.5 text-[10px] font-bold text-slate-500 hover:text-rose-500 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-lg transition">
-                    Reset
+                        @click="open3DPreview()" 
+                        class="flex items-center gap-1 px-2.5 py-1.5 rounded-2xl bg-cyan-500/10 hover:bg-cyan-500/20 dark:bg-cyan-500/20 dark:hover:bg-cyan-500/30 border border-cyan-500/40 text-xs font-black text-cyan-700 dark:text-cyan-300 transition-all hover:scale-105 shadow-sm shrink-0">
+                    <span class="px-1.5 py-0.5 rounded-md text-[9px] bg-gradient-to-r from-cyan-500 to-teal-400 text-slate-950 font-black">3D</span>
+                    <span class="hidden sm:inline">Preview</span>
                 </button>
             </div>
+        </div>
 
-            <!-- Live Price & Print Cost Calculator Button (Visible on PC: md:flex) -->
-            <button type="button" 
-                    @click="openCostModal()" 
-                    class="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-2xl bg-emerald-500/10 hover:bg-emerald-500/20 dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25 border border-emerald-500/30 text-xs font-black text-emerald-700 dark:text-emerald-400 transition-all hover:scale-105 shadow-sm shrink-0"
-                    title="Click to view detailed Print Pricing Breakdown">
-                <svg class="w-3.5 h-3.5 text-emerald-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                </svg>
-                <span x-show="costCalculation?.unit_price" x-text="costCalculation?.unit_price ? '৳' + costCalculation.unit_price : ''"></span>
-                <span x-show="!costCalculation?.unit_price">Print Cost</span>
-                <span x-show="costCalculation?.unit_price" class="hidden xl:inline text-[10px] font-bold text-emerald-600/70 dark:text-emerald-400/70">/ unit</span>
-            </button>
-
-            <!-- 3D Orbit Preview Pill (Glow Cyan) -->
-            <button type="button" 
-                    @click="open3DPreview()" 
-                    class="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-2xl bg-cyan-500/10 hover:bg-cyan-500/20 dark:bg-cyan-500/20 dark:hover:bg-cyan-500/30 border border-cyan-500/40 text-xs font-black text-cyan-700 dark:text-cyan-300 transition-all hover:scale-105 shadow-sm shrink-0">
-                <span class="px-1.5 py-0.5 rounded-md text-[9px] bg-gradient-to-r from-cyan-500 to-teal-400 text-slate-950 font-black">3D</span>
-                <span class="hidden xl:inline">Preview</span>
-            </button>
+        <!-- Row 1 Right: Theme Toggle, Saved, Save, Export, Order Now -->
+        <div class="studio-header-actions flex items-center gap-1 sm:gap-1.5 shrink-0">
 
             <!-- Instant Dark / Light Theme Capsule Toggle -->
             <button type="button" 
@@ -277,7 +374,7 @@
             <!-- My Saved Designs Button -->
             <button type="button" 
                     @click="openSavedDesignsModal()" 
-                    class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-2xl bg-violet-500/10 hover:bg-violet-500/20 dark:bg-violet-500/20 dark:hover:bg-violet-500/30 border border-violet-500/30 text-xs font-black text-violet-700 dark:text-violet-300 transition-all hover:scale-105 shadow-sm shrink-0" 
+                    class="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-2xl bg-violet-500/10 hover:bg-violet-500/20 dark:bg-violet-500/20 dark:hover:bg-violet-500/30 border border-violet-500/30 text-xs font-black text-violet-700 dark:text-violet-300 transition-all hover:scale-105 shadow-sm shrink-0" 
                     title="Open My Saved Designs">
                 <svg class="w-3.5 h-3.5 text-violet-600 dark:text-violet-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 19a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h4a2 2 0 012 2v1M5 19h14a2 2 0 002-2v-5a2 2 0 00-2-2H9a2 2 0 00-2 2v5a2 2 0 01-2 2z"/>
@@ -292,11 +389,11 @@
                     <button type="button" 
                             @click="saveDesign(false)" 
                             :disabled="saving" 
-                            class="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 hover:bg-slate-200 dark:hover:bg-slate-800 text-xs font-black text-slate-900 dark:text-white transition-all">
-                        <span x-show="!saving">💾 <span class="hidden xl:inline">Save</span></span>
+                            class="flex items-center gap-1 px-2 sm:px-3 py-1.5 hover:bg-slate-200 dark:hover:bg-slate-800 text-xs font-black text-slate-900 dark:text-white transition-all">
+                        <span x-show="!saving">💾 <span class="hidden sm:inline">Save</span></span>
                         <span x-show="saving" class="flex items-center gap-1.5">
                             <span class="w-3.5 h-3.5 border-2 border-violet-500 border-t-transparent rounded-full animate-spin"></span>
-                            <span class="hidden xl:inline">Saving...</span>
+                            <span class="hidden sm:inline">Saving...</span>
                         </span>
                     </button>
                     <button type="button" 
