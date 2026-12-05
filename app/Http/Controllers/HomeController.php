@@ -10,6 +10,7 @@ use App\Models\Product;
 use App\Models\Review;
 use App\Models\Supplier;
 use App\Models\University;
+use App\Services\TemplateCatalog;
 use Illuminate\Http\Request;
 
 class HomeController extends Controller
@@ -61,6 +62,9 @@ class HomeController extends Controller
             'satisfaction_rate' => '99.4%',
         ];
 
+        $templateCatalog = TemplateCatalog::all();
+        $templateCategories = TemplateCatalog::categories();
+
         return view('pages.home', compact(
             'categories',
             'featuredProducts',
@@ -69,7 +73,9 @@ class HomeController extends Controller
             'featuredClubs',
             'verifiedSuppliers',
             'reviews',
-            'stats'
+            'stats',
+            'templateCatalog',
+            'templateCategories'
         ));
     }
 

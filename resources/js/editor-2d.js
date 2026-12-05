@@ -1301,25 +1301,19 @@ export class CampusDropEditor {
             this.garmentSize = fullConfig.garment_size;
         }
 
-        if (fullConfig.front_canvas) {
-            this.viewsData.front.json = fullConfig.front_canvas;
-        }
-        if (fullConfig.back_canvas) {
-            this.viewsData.back.json = fullConfig.back_canvas;
-        }
+        this.viewsData.front.json = fullConfig.front_canvas || null;
+        this.viewsData.back.json = fullConfig.back_canvas || null;
 
-        const targetJson = this.activeView === 'back' ? (this.viewsData.back.json || this.viewsData.front.json) : this.viewsData.front.json;
-        if (targetJson) {
-            this.isHistoryLocked = true;
-            this.canvas.loadFromJSON(targetJson, () => {
-                this.canvas.getObjects().forEach(o => this.setControlCorners(o));
-                this.canvas.renderAll();
-                this.isHistoryLocked = false;
-                this.pushHistory();
-                this.updateLayers();
-                this.checkBounds();
-            });
-        }
+        const targetJson = this.activeView === 'back' ? (this.viewsData.back.json || { objects: [] }) : (this.viewsData.front.json || { objects: [] });
+        this.isHistoryLocked = true;
+        this.canvas.loadFromJSON(targetJson, () => {
+            this.canvas.getObjects().forEach(o => this.setControlCorners(o));
+            this.canvas.renderAll();
+            this.isHistoryLocked = false;
+            this.pushHistory();
+            this.updateLayers();
+            this.checkBounds();
+        });
     }
 }
 

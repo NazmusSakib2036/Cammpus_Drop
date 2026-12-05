@@ -36,138 +36,274 @@ class SettingsAndFabricsSeeder extends Seeder
             Setting::updateOrCreate(['key' => $s['key']], $s);
         }
 
-        // 2. Comprehensive Fabrics / Materials for All Garments
-        // Jersey (Product ID 3 or slug containing jersey)
-        $jersey = Product::where('slug', 'like', '%jersey%')->orWhere('default_model_type', 'jersey')->first();
+        // 2. Ensure core apparel products are active (restore if soft-deleted during testing)
+        $coreSlugs = [
+            'aerodrop-heavyweight-hoodie',
+            'quantum-boxy-fit-tee',
+            'apex-pro-cyber-jersey',
+            'heritage-structured-snapback',
+            'campus-canvas-minimalist-tote',
+        ];
+        Product::withTrashed()->whereIn('slug', $coreSlugs)->restore();
+
+        // 3. Comprehensive Real-World Fabrics / Materials for All Garments
+        $jersey = Product::where('slug', 'like', '%jersey%')
+            ->where('slug', 'not like', '%dog%')
+            ->orWhere(function ($q) {
+                $q->where('default_model_type', 'jersey')->where('slug', 'like', '%apex%');
+            })
+            ->first();
+
         if ($jersey) {
-            ProductMaterial::updateOrCreate(
-                ['product_id' => $jersey->id, 'name' => 'Dri-Fit Hexagon Performance Mesh (180 GSM)'],
+            $jerseyFabrics = [
                 [
-                    'description' => 'Micro-perforated polyester knit with rapid moisture evaporation, cool airflow & anti-snag finish.',
+                    'name' => 'Brush Jacquard (185 GSM)',
+                    'description' => 'Brushed micro-jacquard athletic weave with ultra-soft inner touch, sculpted texture & vivid full-bleed sublimation.',
+                    'gsm' => 185,
+                    'eco_certified' => true,
+                    'additional_cost' => 90.00,
+                ],
+                [
+                    'name' => 'Leaf Jacquard (190 GSM)',
+                    'description' => 'Botanical leaf-matrix engineered jacquard knit offering pro match-day airflow, lightweight drape & zero cling.',
+                    'gsm' => 190,
+                    'eco_certified' => true,
+                    'additional_cost' => 110.00,
+                ],
+                [
+                    'name' => 'Honeycomb (180 GSM)',
+                    'description' => 'Classic pro-grade hexagonal honeycomb dry-fit knit with rapid moisture-wicking ventilation channels.',
                     'gsm' => 180,
                     'eco_certified' => true,
                     'additional_cost' => 0.00,
-                ]
-            );
-            ProductMaterial::updateOrCreate(
-                ['product_id' => $jersey->id, 'name' => 'Pro-Elite Interlock Spandex (220 GSM)'],
+                ],
                 [
+                    'name' => 'Mesh (165 GSM)',
+                    'description' => 'Featherweight open sports micro-mesh engineered for maximum breathability in high-intensity tournaments.',
+                    'gsm' => 165,
+                    'eco_certified' => true,
+                    'additional_cost' => 40.00,
+                ],
+                [
+                    'name' => 'Interlock Spandex Pro (220 GSM)',
                     'description' => 'High-compression 4-way stretch sports interlock with sleek silky finish and zero color fade.',
                     'gsm' => 220,
                     'eco_certified' => true,
-                    'additional_cost' => 120.00,
-                ]
-            );
-            ProductMaterial::updateOrCreate(
-                ['product_id' => $jersey->id, 'name' => 'Eco-Recycled Ocean Mesh (190 GSM)'],
+                    'additional_cost' => 130.00,
+                ],
                 [
-                    'description' => '100% recycled ocean-bound plastic yarn, certified sustainable sports performance weave.',
-                    'gsm' => 190,
+                    'name' => 'Pin-Dot Micro Dry-Fit (175 GSM)',
+                    'description' => 'Micro pin-hole polyester performance knit with anti-snag coating and quick-evaporation finish.',
+                    'gsm' => 175,
                     'eco_certified' => true,
-                    'additional_cost' => 150.00,
-                ]
-            );
+                    'additional_cost' => 60.00,
+                ],
+            ];
+            foreach ($jerseyFabrics as $fab) {
+                ProductMaterial::updateOrCreate(
+                    ['product_id' => $jersey->id, 'name' => $fab['name']],
+                    $fab
+                );
+            }
         }
 
-        // Cap (Product ID 4 or slug containing snapback/cap)
+        // Cap (Structured Snapback)
         $cap = Product::where('slug', 'like', '%snapback%')->orWhere('default_model_type', 'cap')->first();
         if ($cap) {
-            ProductMaterial::updateOrCreate(
-                ['product_id' => $cap->id, 'name' => 'Structured Cotton Twill (280 GSM)'],
+            $capFabrics = [
                 [
-                    'description' => 'Hard buckram backed 6-panel crown with crisp structured shape retention and breathable cotton.',
+                    'name' => 'Structured Brushed Cotton Twill (280 GSM)',
+                    'description' => 'Hard buckram backed 6-panel crown with crisp structured shape retention and breathable brushed cotton.',
                     'gsm' => 280,
                     'eco_certified' => false,
                     'additional_cost' => 0.00,
-                ]
-            );
-            ProductMaterial::updateOrCreate(
-                ['product_id' => $cap->id, 'name' => 'Wool-Blend Melange Heritage (320 GSM)'],
+                ],
                 [
+                    'name' => 'Wool-Blend Varsity Melange (320 GSM)',
                     'description' => 'Vintage varsity wool-polyester blend with deep rich texture and premium satin inner taping.',
                     'gsm' => 320,
                     'eco_certified' => true,
                     'additional_cost' => 90.00,
-                ]
-            );
-            ProductMaterial::updateOrCreate(
-                ['product_id' => $cap->id, 'name' => 'Aero-Vent Ripstop Tech (150 GSM)'],
+                ],
                 [
+                    'name' => 'Aero-Vent Ripstop Tech (150 GSM)',
                     'description' => 'Ultra-lightweight water-repellent micro-ripstop with laser-cut ventilation ports.',
                     'gsm' => 150,
                     'eco_certified' => true,
                     'additional_cost' => 110.00,
-                ]
-            );
+                ],
+                [
+                    'name' => 'Washed Vintage Chino Twill (260 GSM)',
+                    'description' => 'Garment-washed soft chino cotton twill for relaxed heritage campus headwear.',
+                    'gsm' => 260,
+                    'eco_certified' => true,
+                    'additional_cost' => 50.00,
+                ],
+                [
+                    'name' => 'Trucker Poly-Mesh Back (220 GSM)',
+                    'description' => 'Foam-backed twill front crown paired with breathable high-airflow nylon trucker mesh rear.',
+                    'gsm' => 220,
+                    'eco_certified' => false,
+                    'additional_cost' => 40.00,
+                ],
+            ];
+            foreach ($capFabrics as $fab) {
+                ProductMaterial::updateOrCreate(
+                    ['product_id' => $cap->id, 'name' => $fab['name']],
+                    $fab
+                );
+            }
         }
 
-        // Tote Bag (Product ID 5 or slug containing tote/bag)
+        // Tote Bag
         $tote = Product::where('slug', 'like', '%tote%')->orWhere('default_model_type', 'tote')->first();
         if ($tote) {
-            ProductMaterial::updateOrCreate(
-                ['product_id' => $tote->id, 'name' => 'Heavyweight Cotton Canvas (12oz / 380 GSM)'],
+            $toteFabrics = [
                 [
+                    'name' => 'Heavyweight Cotton Canvas (12oz / 380 GSM)',
                     'description' => 'High-density unbleached cotton duck canvas with reinforced box stitching, carries up to 15kg.',
                     'gsm' => 380,
                     'eco_certified' => true,
                     'additional_cost' => 0.00,
-                ]
-            );
-            ProductMaterial::updateOrCreate(
-                ['product_id' => $tote->id, 'name' => 'Waxed Rugged Canvas Duck (16oz / 480 GSM)'],
+                ],
                 [
+                    'name' => 'Waxed Rugged Canvas Duck (16oz / 480 GSM)',
                     'description' => 'Water-resistant vintage beeswax coated heavy canvas with antique brass riveted handles.',
                     'gsm' => 480,
                     'eco_certified' => true,
                     'additional_cost' => 140.00,
-                ]
-            );
+                ],
+                [
+                    'name' => 'Natural Organic Cotton Twill (10oz / 310 GSM)',
+                    'description' => 'Smooth diagonal-weave organic cotton tote fabric ideal for ultra-crisp fine-line DTF & screen prints.',
+                    'gsm' => 310,
+                    'eco_certified' => true,
+                    'additional_cost' => 35.00,
+                ],
+                [
+                    'name' => 'Jute-Cotton Heritage Blend (420 GSM)',
+                    'description' => 'Bangladeshi golden-fiber jute blended with combed cotton for structured eco-campus carries.',
+                    'gsm' => 420,
+                    'eco_certified' => true,
+                    'additional_cost' => 90.00,
+                ],
+                [
+                    'name' => 'Ballistic Cordura Tech Canvas (450 GSM)',
+                    'description' => 'Tear-resistant matte nylon-canvas hybrid engineered for laptop commutes & fest kits.',
+                    'gsm' => 450,
+                    'eco_certified' => false,
+                    'additional_cost' => 180.00,
+                ],
+            ];
+            foreach ($toteFabrics as $fab) {
+                ProductMaterial::updateOrCreate(
+                    ['product_id' => $tote->id, 'name' => $fab['name']],
+                    $fab
+                );
+            }
         }
 
-        // Hoodie (Product ID 1)
+        // Hoodie
         $hoodie = Product::where('slug', 'like', '%hoodie%')->orWhere('default_model_type', 'hoodie')->first();
         if ($hoodie) {
-            ProductMaterial::updateOrCreate(
-                ['product_id' => $hoodie->id, 'name' => 'Heavyweight French Terry (320 GSM)'],
+            $hoodieFabrics = [
                 [
-                    'description' => 'Ultra-dense knit with soft loopback interior, zero shrinkage, winter warmth.',
+                    'name' => 'Heavyweight French Terry (320 GSM)',
+                    'description' => 'Ultra-dense knit with soft loopback interior, zero shrinkage, ideal all-season campus warmth.',
                     'gsm' => 320,
                     'eco_certified' => true,
                     'additional_cost' => 0.00,
-                ]
-            );
-            ProductMaterial::updateOrCreate(
-                ['product_id' => $hoodie->id, 'name' => 'Organic Carbon-Brushed Fleece (360 GSM Luxury)'],
+                ],
                 [
-                    'description' => 'Heaviest grade available in South Asia, velvety suede-touch exterior finish.',
+                    'name' => 'Organic Carbon-Brushed Fleece (360 GSM Luxury)',
+                    'description' => 'Velvety suede-touch exterior finish with plush thermal brushed interior.',
                     'gsm' => 360,
                     'eco_certified' => true,
                     'additional_cost' => 150.00,
-                ]
-            );
+                ],
+                [
+                    'name' => 'Boxy Streetwear 3-End Fleece (420 GSM)',
+                    'description' => 'Ultra-heavy structured streetwear fleece with crisp boxy hood silhouette and ribbed gussets.',
+                    'gsm' => 420,
+                    'eco_certified' => true,
+                    'additional_cost' => 240.00,
+                ],
+                [
+                    'name' => 'Loopback Breathable Terry (280 GSM)',
+                    'description' => 'Mid-weight breathable cotton terry tailored for mild evenings and indoor lab comfort.',
+                    'gsm' => 280,
+                    'eco_certified' => true,
+                    'additional_cost' => 0.00,
+                ],
+                [
+                    'name' => 'Sherpa-Lined Thermal Fleece (400 GSM)',
+                    'description' => 'Double-layered fleece outer shell bonded with plush warm micro-sherpa lining.',
+                    'gsm' => 400,
+                    'eco_certified' => true,
+                    'additional_cost' => 220.00,
+                ],
+            ];
+            foreach ($hoodieFabrics as $fab) {
+                ProductMaterial::updateOrCreate(
+                    ['product_id' => $hoodie->id, 'name' => $fab['name']],
+                    $fab
+                );
+            }
         }
 
-        // T-Shirt (Product ID 2)
+        // T-Shirt
         $tee = Product::where('slug', 'like', '%tee%')->orWhere('default_model_type', 'tshirt')->first();
         if ($tee) {
-            ProductMaterial::updateOrCreate(
-                ['product_id' => $tee->id, 'name' => '100% Combed Compact Cotton (220 GSM)'],
+            $teeFabrics = [
                 [
+                    'name' => '100% Combed Compact Cotton (220 GSM)',
                     'description' => 'Silky smooth handfeel, enzyme-washed, minimal fuzz, vibrant print absorption.',
                     'gsm' => 220,
                     'eco_certified' => true,
                     'additional_cost' => 0.00,
-                ]
-            );
-            ProductMaterial::updateOrCreate(
-                ['product_id' => $tee->id, 'name' => 'Vintage Drop-Shoulder Heavy Cotton (260 GSM)'],
+                ],
                 [
+                    'name' => 'Vintage Drop-Shoulder Heavy Cotton (260 GSM)',
                     'description' => 'Heavyweight Tokyo-streetwear grade single jersey with rigid boxy drape.',
                     'gsm' => 260,
                     'eco_certified' => true,
                     'additional_cost' => 80.00,
-                ]
-            );
+                ],
+                [
+                    'name' => 'Single Jersey Ring-Spun Cotton (180 GSM)',
+                    'description' => 'Lightweight breathable everyday campus cotton jersey with reactive colorfast dye.',
+                    'gsm' => 180,
+                    'eco_certified' => true,
+                    'additional_cost' => 0.00,
+                ],
+                [
+                    'name' => 'Cotton-Spandex Bi-Stretch Jersey (210 GSM)',
+                    'description' => '95% combed cotton, 5% elastane for athletic recovery, crisp drape & zero collar sag.',
+                    'gsm' => 210,
+                    'eco_certified' => true,
+                    'additional_cost' => 70.00,
+                ],
+                [
+                    'name' => 'Lacoste Pique Knit Polo Weave (230 GSM)',
+                    'description' => 'Textured breathable micro-pique knit with structured finish for clubs & symposiums.',
+                    'gsm' => 230,
+                    'eco_certified' => true,
+                    'additional_cost' => 95.00,
+                ],
+                [
+                    'name' => 'Organic Supima Luxury Cotton (200 GSM)',
+                    'description' => 'Extra-long staple combed cotton offering mirror-smooth surface and superior durability.',
+                    'gsm' => 200,
+                    'eco_certified' => true,
+                    'additional_cost' => 140.00,
+                ],
+            ];
+            foreach ($teeFabrics as $fab) {
+                ProductMaterial::updateOrCreate(
+                    ['product_id' => $tee->id, 'name' => $fab['name']],
+                    $fab
+                );
+            }
         }
     }
 }

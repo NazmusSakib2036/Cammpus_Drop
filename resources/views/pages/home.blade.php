@@ -258,6 +258,123 @@
     </section>
 
     <!-- ======================================================== -->
+    <!-- SECTION 2B: 100+ READY-TO-EDIT PRO TEMPLATES (FRONT+BACK) -->
+    <!-- ======================================================== -->
+    <section id="pro-templates" class="py-20 bg-slate-50 dark:bg-slate-950 relative" x-data="homeTemplateShowcase()">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between mb-8 gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-xs font-bold text-cyan-700 dark:text-cyan-300 uppercase tracking-wider mb-2">
+                        <span>🎨</span> 100+ Editable Front &amp; Back Templates
+                    </div>
+                    <h2 class="text-3xl sm:text-4xl font-black font-display text-slate-900 dark:text-white">
+                        Pick a Pro Template. Swap Logo &amp; Order.
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-2xl leading-relaxed">
+                        20+ gradient-styled Front &amp; Back templates for every product category — Jerseys (Brush Jacquard, Leaf Jacquard, Honeycomb, Mesh), T-Shirts, Hoodies, Tote Bags &amp; Caps. Click <strong>Edit</strong> to open the exact design in the studio!
+                    </p>
+                </div>
+
+                <!-- Live Search Input -->
+                <div class="w-full lg:w-72 shrink-0">
+                    <div class="relative">
+                        <input type="text"
+                               x-model="search"
+                               @input="visibleLimit = 12"
+                               placeholder="Search jersey, jacquard, esports..."
+                               class="w-full pl-9 pr-3.5 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500 shadow-sm">
+                        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Category Filter Pills (20+ per product) -->
+            <div class="flex flex-wrap items-center gap-2 pb-6 border-b border-slate-200 dark:border-slate-800/80 mb-8">
+                <template x-for="cat in categories" :key="cat.key">
+                    <button type="button"
+                            @click="selectCategory(cat.key)"
+                            :class="activeType === cat.key ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-black shadow-md shadow-violet-600/30' : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800'"
+                            class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5">
+                        <span x-text="cat.icon"></span>
+                        <span x-text="cat.label"></span>
+                        <span class="px-1.5 py-0.2 rounded-full text-[10px] font-black"
+                              :class="activeType === cat.key ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'"
+                              x-text="countByType(cat.key)"></span>
+                    </button>
+                </template>
+            </div>
+
+            <!-- Templates Grid (Dual Front + Back Preview Cards) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+                <template x-for="tpl in visibleTemplates" :key="tpl.id">
+                    <div class="glass-card rounded-3xl p-4 border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900/70 shadow-lg hover:shadow-2xl hover:border-violet-500/40 transition-all duration-300 flex flex-col justify-between group">
+                        <div>
+                            <!-- Front + Back Dual Mockup Stage -->
+                            <div class="relative rounded-2xl bg-gradient-to-b from-slate-100 to-slate-200/70 dark:from-[#0B0F17] dark:to-[#111827] border border-slate-200/80 dark:border-white/10 p-3 mb-3.5 overflow-hidden">
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <span class="px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider bg-violet-600/90 text-white shadow-sm" x-text="tpl.category_tag"></span>
+                                    <div class="flex items-center gap-1">
+                                        <span class="w-3.5 h-3.5 rounded-full border border-white/50 shadow-sm" :style="`background: linear-gradient(135deg, ${tpl.color_primary}, ${tpl.color_secondary});`" title="Gradient Body"></span>
+                                        <span class="w-2.5 h-2.5 rounded-full border border-white/40" :style="`background-color: ${tpl.accent_color};`" title="Accent Trim"></span>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-1.5 items-center py-1">
+                                    <div class="text-center">
+                                        <img :src="getSvgPreview(tpl, 'front')" :alt="tpl.name + ' Front'" class="w-full h-36 object-contain drop-shadow-md group-hover:scale-105 transition duration-300" loading="lazy">
+                                        <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400">Front</span>
+                                    </div>
+                                    <div class="text-center">
+                                        <img :src="getSvgPreview(tpl, 'back')" :alt="tpl.name + ' Back'" class="w-full h-36 object-contain drop-shadow-md group-hover:scale-105 transition duration-300" loading="lazy">
+                                        <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400">Back</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Template Info -->
+                            <div class="space-y-1">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[10px] font-black uppercase tracking-wider text-violet-600 dark:text-cyan-400" x-text="tpl.product_label"></span>
+                                    <span class="text-[9px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded" x-text="tpl.recommended_fabric.split('(')[0].trim()"></span>
+                                </div>
+                                <h3 class="font-bold text-slate-900 dark:text-white text-sm group-hover:text-violet-600 dark:group-hover:text-violet-400 transition line-clamp-1" x-text="tpl.name"></h3>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1" x-text="tpl.subtitle"></p>
+                            </div>
+                        </div>
+
+                        <!-- Edit & Customize CTA -> Opens directly in /editor with exact design -->
+                        <div class="pt-3 mt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center gap-2">
+                            <a :href="'{{ route('editor.index') }}?template=' + encodeURIComponent(tpl.id)"
+                               class="flex-1 py-2.5 px-3 rounded-xl bg-gradient-to-r from-violet-600 via-indigo-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 text-white font-black text-xs text-center shadow-md shadow-violet-600/25 transition hover:scale-[1.02] active:scale-95 flex items-center justify-center gap-1.5">
+                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                <span>Edit Design &amp; Order</span>
+                            </a>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <!-- Load More / Show All Bar -->
+            <div class="mt-8 flex flex-wrap items-center justify-center gap-3" x-show="filteredTemplates.length > visibleLimit">
+                <button type="button"
+                        @click="visibleLimit += 12"
+                        class="px-6 py-3 rounded-2xl bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-black text-slate-800 dark:text-white shadow-md transition hover:scale-105">
+                    Load More Templates (<span x-text="filteredTemplates.length - visibleLimit"></span> remaining)
+                </button>
+                <button type="button"
+                        @click="visibleLimit = filteredTemplates.length"
+                        class="px-5 py-3 rounded-2xl bg-violet-600/10 hover:bg-violet-600/20 border border-violet-500/30 text-xs font-black text-violet-700 dark:text-violet-300 transition">
+                    Show All <span x-text="filteredTemplates.length"></span>
+                </button>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ======================================================== -->
     <!-- SECTION 3: ⚡ AI DESIGN INTELLIGENCE                      -->
     <!-- ======================================================== -->
     <section class="py-24 relative overflow-hidden bg-slate-50 dark:bg-slate-950" x-data="{
@@ -690,4 +807,171 @@
     </section>
 
 </div>
+
+@push('scripts')
+<script>
+function homeTemplateShowcase() {
+    const templates = @json($templateCatalog ?? []);
+    const categories = Object.values(@json($templateCategories ?? []));
+    const svgCache = {};
+
+    const esc = (str) => String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    const renderGarmentPreviewSvg = (tpl, side) => {
+        const cacheKey = tpl.id + ':' + side;
+        if (svgCache[cacheKey]) return svgCache[cacheKey];
+
+        const c1 = tpl.color_primary || '#0F172A';
+        const c2 = tpl.color_secondary || '#1D4ED8';
+        const acc = tpl.accent_color || '#06B6D4';
+        const pat = tpl.pattern || 'solid';
+        const gType = tpl.product_type || 'jersey';
+        const gradAngle = tpl.gradient_angle || 'vertical';
+
+        let x1 = '0%', y1 = '0%', x2 = '0%', y2 = '100%';
+        if (gradAngle === 'diagonal') { x2 = '100%'; y2 = '100%'; }
+        else if (gradAngle === 'horizontal') { y1 = '50%'; x2 = '100%'; y2 = '50%'; }
+
+        const gid = 'g_' + tpl.id.replace(/[^a-z0-9]/gi, '_') + '_' + side;
+        const cid = 'c_' + gid;
+        const pid = 'p_' + gid;
+
+        let bodyPath = 'M95,30 C115,52 195,52 215,30 L286,70 L250,130 L220,115 L220,320 L90,320 L90,115 L60,130 L24,70 Z';
+        let extraDecor = '';
+
+        if (gType === 'jersey') {
+            bodyPath = 'M95,34 C112,48 135,59 155,61 C175,59 198,48 215,34 L289,70 C277,92 265,115 252,132 L222,115 L222,318 C222,322 218,325 210,325 L100,325 C92,325 88,322 88,318 L88,115 L58,132 C45,115 33,92 21,70 Z';
+            extraDecor = side === 'front'
+                ? `<path d="M130,56 L180,56 L155,86 Z" fill="#0B132B" stroke="${acc}" stroke-width="2.5"/><line x1="21" y1="70" x2="58" y2="132" stroke="${acc}" stroke-width="4"/><line x1="289" y1="70" x2="252" y2="132" stroke="${acc}" stroke-width="4"/>`
+                : `<path d="M128,54 C140,64 170,64 182,54" fill="#0B132B" stroke="${acc}" stroke-width="2.5"/><line x1="21" y1="70" x2="58" y2="132" stroke="${acc}" stroke-width="4"/><line x1="289" y1="70" x2="252" y2="132" stroke="${acc}" stroke-width="4"/>`;
+        } else if (gType === 'hoodie') {
+            bodyPath = 'M95,41 C112,58 198,58 215,41 L294,78 C282,135 270,190 258,200 L230,188 L230,318 C230,322 225,325 218,325 L92,325 C85,325 80,322 80,318 L80,188 L52,200 C40,190 28,135 16,78 Z';
+            extraDecor = side === 'front'
+                ? `<path d="M95,41 C100,6 210,6 215,41 C195,26 115,26 95,41 Z" fill="rgba(0,0,0,0.35)" stroke="#475569" stroke-width="1.5"/><line x1="142" y1="56" x2="140" y2="112" stroke="#E2E8F0" stroke-width="3"/><line x1="168" y1="56" x2="170" y2="112" stroke="#E2E8F0" stroke-width="3"/><path d="M105,235 L205,235 L220,300 L90,300 Z" fill="rgba(0,0,0,0.2)" stroke="#475569" stroke-width="1.5"/>`
+                : `<path d="M108,42 C125,75 185,75 202,42 Z" fill="rgba(0,0,0,0.3)" stroke="#475569" stroke-width="1.5"/>`;
+        } else if (gType === 'bag') {
+            bodyPath = 'M60,100 L250,100 L238,320 C238,328 230,332 220,332 L90,332 C80,332 72,328 72,320 Z';
+            extraDecor = `<path d="M115,108 C115,18 125,10 155,10 C185,10 195,18 195,108" fill="none" stroke="#334155" stroke-width="10" stroke-linecap="round"/><rect x="60" y="100" width="190" height="14" fill="rgba(0,0,0,0.22)"/>`;
+        } else if (gType === 'cap') {
+            bodyPath = 'M82,210 C82,105 115,68 155,68 C195,68 228,105 228,210 Z';
+            extraDecor = side === 'front'
+                ? `<line x1="155" y1="68" x2="155" y2="210" stroke="#475569" stroke-width="1.2"/><ellipse cx="155" cy="68" rx="7" ry="4.5" fill="${acc}"/><path d="M72,209 C90,258 220,258 238,209 C208,224 102,224 72,209 Z" fill="url(#${gid})" stroke="#334155" stroke-width="2"/><path d="M72,209 C90,258 220,258 238,209 C208,224 102,224 72,209 Z" fill="rgba(0,0,0,0.22)"/>`
+                : `<path d="M118,210 C125,180 185,180 192,210 Z" fill="#0B132B"/><rect x="118" y="202" width="74" height="10" rx="3" fill="#1E293B"/>`;
+        } else {
+            extraDecor = side === 'front'
+                ? `<path d="M98,32 C112,56 198,56 212,32 C198,46 112,46 98,32 Z" fill="rgba(0,0,0,0.28)" stroke="${acc}" stroke-width="1.5"/>`
+                : `<path d="M98,32 C112,44 198,44 212,32" fill="rgba(0,0,0,0.28)"/>`;
+        }
+
+        let patMarkup = '';
+        if (pat === 'geometric_shards') {
+            patMarkup = `<pattern id="${pid}" width="40" height="40" patternUnits="userSpaceOnUse"><polygon points="0,0 20,10 10,30" fill="${acc}" opacity="0.2"/><polygon points="20,10 40,0 40,22" fill="#000" opacity="0.18"/></pattern><rect x="0" y="0" width="310" height="340" fill="url(#${pid})"/>`;
+        } else if (pat === 'side_panels') {
+            patMarkup = `<rect x="82" y="110" width="18" height="220" fill="${acc}" opacity="0.88"/><rect x="210" y="110" width="18" height="220" fill="${acc}" opacity="0.88"/><path d="M95,34 L112,50 L42,84 L24,70 Z" fill="${acc}" opacity="0.9"/><path d="M215,34 L198,50 L268,84 L286,70 Z" fill="${acc}" opacity="0.9"/>`;
+        } else if (pat === 'polygonal_web') {
+            patMarkup = `<pattern id="${pid}" width="45" height="45" patternUnits="userSpaceOnUse"><path d="M0,10 L18,3 L35,15 L45,8 M8,0 L20,22 L5,42 M20,22 L42,30" fill="none" stroke="${acc}" stroke-width="1" opacity="0.45"/></pattern><rect x="0" y="0" width="310" height="340" fill="url(#${pid})"/>`;
+        } else if (pat === 'camo_splash') {
+            patMarkup = `<pattern id="${pid}" width="55" height="55" patternUnits="userSpaceOnUse"><path d="M5,10 C15,2 25,12 21,24 C15,31 2,25 5,10 Z" fill="${acc}" opacity="0.3"/><path d="M32,5 C45,8 50,22 40,30 C30,32 28,18 32,5 Z" fill="#000" opacity="0.3"/></pattern><rect x="0" y="0" width="310" height="340" fill="url(#${pid})"/>`;
+        } else if (pat === 'diagonal_slash') {
+            patMarkup = `<line x1="60" y1="235" x2="248" y2="92" stroke="${acc}" stroke-width="10" opacity="0.9"/><line x1="72" y1="268" x2="245" y2="135" stroke="${acc}" stroke-width="4" opacity="0.7"/>`;
+        } else if (pat === 'halftone_v') {
+            patMarkup = `<polygon points="88,68 155,142 222,68 222,98 155,172 88,98" fill="${acc}" opacity="0.28"/><path d="M92,46 L155,104 L218,46" fill="none" stroke="${acc}" stroke-width="5" stroke-linecap="round"/>`;
+        } else if (pat === 'cyber_stripes') {
+            patMarkup = `<line x1="50" y1="80" x2="190" y2="320" stroke="${acc}" stroke-width="18" opacity="0.45"/><line x1="75" y1="70" x2="215" y2="310" stroke="${acc}" stroke-width="7" opacity="0.6"/>`;
+        } else if (pat === 'hex_mesh') {
+            patMarkup = `<pattern id="${pid}" width="16" height="28" patternUnits="userSpaceOnUse"><path d="M8,0 L16,5 L16,14 L8,19 L0,14 L0,5 Z" fill="none" stroke="${acc}" stroke-width="1" opacity="0.45"/></pattern><rect x="0" y="0" width="310" height="340" fill="url(#${pid})"/>`;
+        } else if (pat === 'varsity_split') {
+            patMarkup = `<rect x="155" y="30" width="145" height="300" fill="${acc}" opacity="0.45"/>`;
+        } else if (pat === 'chevron_rise') {
+            patMarkup = `<g fill="none" stroke="${acc}" stroke-width="5" opacity="0.8"><polyline points="110,175 155,148 200,175"/><polyline points="104,218 155,188 206,218"/></g>`;
+        } else if (pat === 'retro_hoops') {
+            patMarkup = `<rect x="70" y="130" width="170" height="14" fill="${acc}" opacity="0.8"/>`;
+        }
+
+        let artwork = '';
+        if (side === 'front') {
+            const f = tpl.front || {};
+            const tc = esc(f.text_color || '#FFFFFF');
+            const isCap = gType === 'cap';
+            const isBag = gType === 'bag';
+            const crestX = (f.logo_pos === 'chest_left' && !isCap && !isBag) ? 176 : (isCap ? 136 : 132);
+            const crestY = isCap ? 98 : (isBag ? 136 : (f.logo_pos === 'chest_left' ? 88 : 88));
+            const crestSz = isCap ? 38 : (f.logo_pos === 'chest_left' && !isBag ? 30 : 46);
+            const teamY = isCap ? 162 : (isBag ? 215 : 158);
+            const spY = isCap ? 182 : (isBag ? 236 : (f.number_text ? 240 : 182));
+
+            artwork = `
+                ${tpl.crest_svg ? `<image href="${tpl.crest_svg}" x="${crestX}" y="${crestY}" width="${crestSz}" height="${crestSz}"/>` : ''}
+                ${f.team_text ? `<text x="155" y="${teamY}" font-family="'Space Grotesk', Impact, sans-serif" font-size="${isCap ? 12 : 14}" font-weight="900" fill="${tc}" text-anchor="middle">${esc(f.team_text).slice(0, 18)}</text>` : ''}
+                ${f.number_text && !isCap ? `<text x="155" y="218" font-family="Impact, sans-serif" font-size="44" font-weight="900" fill="${tc}" text-anchor="middle">${esc(f.number_text)}</text>` : ''}
+                ${f.sponsor_text ? `<text x="155" y="${spY}" font-family="'Space Grotesk', sans-serif" font-size="9" font-weight="700" fill="${tc}" opacity="0.85" text-anchor="middle">${esc(f.sponsor_text).slice(0, 20)}</text>` : ''}
+            `;
+        } else {
+            const b = tpl.back || {};
+            const tc = esc(b.text_color || '#FFFFFF');
+            const isCap = gType === 'cap';
+            artwork = `
+                ${b.player_name ? `<text x="155" y="${isCap ? 128 : 112}" font-family="'Space Grotesk', Impact, sans-serif" font-size="${isCap ? 11 : 14}" font-weight="900" fill="${tc}" text-anchor="middle">${esc(b.player_name).slice(0, 16)}</text>` : ''}
+                ${b.player_number ? `<text x="155" y="${isCap ? 166 : 206}" font-family="Impact, sans-serif" font-size="${isCap ? 28 : 82}" font-weight="900" fill="${tc}" text-anchor="middle">${esc(b.player_number)}</text>` : ''}
+                ${b.sub_text && !isCap ? `<text x="155" y="232" font-family="'Space Grotesk', sans-serif" font-size="9" font-weight="700" fill="${tc}" opacity="0.82" text-anchor="middle">${esc(b.sub_text).slice(0, 18)}</text>` : ''}
+            `;
+        }
+
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 340" width="310" height="340">
+            <defs>
+                <linearGradient id="${gid}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">
+                    <stop offset="0%" stop-color="${esc(c1)}"/>
+                    <stop offset="100%" stop-color="${esc(c2)}"/>
+                </linearGradient>
+                <clipPath id="${cid}"><path d="${bodyPath}"/></clipPath>
+            </defs>
+            <path d="${bodyPath}" fill="url(#${gid})" stroke="#334155" stroke-width="2"/>
+            <g clip-path="url(#${cid})">${patMarkup}</g>
+            ${extraDecor}
+            ${artwork}
+        </svg>`;
+
+        const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        svgCache[cacheKey] = url;
+        return url;
+    };
+
+    return {
+        templates: templates,
+        categories: categories,
+        activeType: 'all',
+        search: '',
+        visibleLimit: 8,
+
+        selectCategory(key) {
+            this.activeType = key;
+            this.visibleLimit = key === 'all' ? 8 : 20;
+        },
+
+        countByType(key) {
+            if (key === 'all') return this.templates.length;
+            return this.templates.filter(t => t.product_type === key).length;
+        },
+
+        get filteredTemplates() {
+            const q = (this.search || '').trim().toLowerCase();
+            return this.templates.filter(t => {
+                const matchType = this.activeType === 'all' || t.product_type === this.activeType;
+                if (!matchType) return false;
+                if (!q) return true;
+                return (t.name + ' ' + t.subtitle + ' ' + t.category_tag + ' ' + t.recommended_fabric + ' ' + t.product_label).toLowerCase().includes(q);
+            });
+        },
+
+        get visibleTemplates() {
+            return this.filteredTemplates.slice(0, this.visibleLimit);
+        },
+
+        getSvgPreview(tpl, side) {
+            return renderGarmentPreviewSvg(tpl, side);
+        }
+    };
+}
+</script>
+@endpush
 @endsection

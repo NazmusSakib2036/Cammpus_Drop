@@ -170,4 +170,47 @@ class EditorWorkflowTest extends TestCase
         $this->assertNotNull($customization->preview_front);
         $this->assertNotNull($customization->preview_back);
     }
+
+    public function test_template_catalog_has_minimum_20_per_product_and_real_fabrics_seeded(): void
+    {
+        $all = \App\Services\TemplateCatalog::all();
+        $counts = [];
+        foreach ($all as $tpl) {
+            $counts[$tpl['product_type']] = ($counts[$tpl['product_type']] ?? 0) + 1;
+        }
+
+        foreach (['jersey', 'tshirt', 'hoodie', 'bag', 'cap'] as $type) {
+            $this->assertArrayHasKey($type, $counts);
+            $this->assertGreaterThanOrEqual(20, $counts[$type], "Expected at least 20 templates for {$type}");
+        }
+
+        $jersey = Product::where('slug', 'apex-pro-cyber-jersey')->with('materials')->first();
+        $this->assertNotNull($jersey);
+        $jerseyNames = $jersey->materials->pluck('name')->implode(' | ');
+        $this->assertStringContainsString('Brush Jacquard', $jerseyNames);
+        $this->assertStringContainsString('Leaf Jacquard', $jerseyNames);
+        $this->assertStringContainsString('Honeycomb', $jerseyNames);
+        $this->assertStringContainsString('Mesh', $jerseyNames);
+
+        foreach (['aerodrop-heavyweight-hoodie', 'quantum-boxy-fit-tee', 'heritage-structured-snapback', 'campus-canvas-minimalist-tote'] as $slug) {
+            $prod = Product::where('slug', $slug)->with('materials')->first();
+            $this->assertNotNull($prod, "Missing core product {$slug}");
+            $this->assertGreaterThanOrEqual(4, $prod->materials->count(), "Expected >= 4 real fabrics for {$slug}");
+        }
+    }
+
+    public function test_home_page_displays_templates_and_editor_preloads_selected_template(): void
+    {
+        $homeResponse = $this->get('/');
+        $homeResponse->assertStatus(200);
+        $homeResponse->assertSee('jersey-01-crimson-champions');
+        $homeResponse->assertSee('Edit Design');
+
+        $user = User::where('role', 'customer')->first();
+        $editorResponse = $this->actingAs($user)->get('/editor?template=jersey-01-crimson-champions');
+        $editorResponse->assertStatus(200);
+        $editorResponse->assertSee('Crimson Geometric Champions');
+        $editorResponse->assertSee('Brush Jacquard (185 GSM)');
+        $editorResponse->assertSee('gradientPresets');
+    }
 }

@@ -1295,11 +1295,48 @@ export class Customizer3D {
 
     setProductColor(hex) {
         if (!hex) return;
+        if (this.garmentMaterial.map) {
+            this.garmentMaterial.map = null;
+            this.garmentMaterial.needsUpdate = true;
+        }
         this.garmentMaterial.color.set(hex);
         if (this.ribbingMaterial) {
             this.ribbingMaterial.color.set(hex);
         }
         this.pushHistory();
+    }
+
+    setProductGradient(c1, c2, angle = 'vertical') {
+        if (!c1 || !c2) return;
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+        let grad;
+        if (angle === 'horizontal') {
+            grad = ctx.createLinearGradient(0, 0, 512, 0);
+        } else if (angle === 'diagonal') {
+            grad = ctx.createLinearGradient(0, 0, 512, 512);
+        } else if (angle === 'radial') {
+            grad = ctx.createRadialGradient(256, 220, 30, 256, 256, 340);
+        } else {
+            grad = ctx.createLinearGradient(0, 0, 0, 512);
+        }
+        grad.addColorStop(0, c1);
+        grad.addColorStop(1, c2);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 512, 512);
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.needsUpdate = true;
+
+        this.garmentMaterial.color.set('#FFFFFF');
+        this.garmentMaterial.map = tex;
+        this.garmentMaterial.needsUpdate = true;
+        if (this.ribbingMaterial) {
+            this.ribbingMaterial.color.set(c2);
+        }
     }
 
     setAccentColor(hex) {

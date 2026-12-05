@@ -7,6 +7,7 @@ use App\Models\Design;
 use App\Models\Product;
 use App\Models\ProductMaterial;
 use App\Models\Setting;
+use App\Services\TemplateCatalog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -23,6 +24,28 @@ class EditorController extends Controller
             ->with(['variants', 'materials'])
             ->get();
 
+        // Build reliable map from garmentType ('jersey', 'tshirt', 'hoodie', 'bag', 'cap') -> real DB Product
+        $productByType = [];
+        foreach ($products as $prod) {
+            $slug = strtolower($prod->slug ?? '');
+            $type = match ($prod->default_model_type) {
+                'tote' => 'bag',
+                'jersey', 'tshirt', 'hoodie', 'cap' => $prod->default_model_type,
+                default => str_contains($slug, 'jersey') ? 'jersey'
+                    : (str_contains($slug, 'tote') || str_contains($slug, 'bag') ? 'bag'
+                    : (str_contains($slug, 'hoodie') ? 'hoodie'
+                    : (str_contains($slug, 'snapback') || str_contains($slug, 'cap') ? 'cap' : 'tshirt'))),
+            };
+            // Prefer products that have materials attached (avoid non-merch test entries)
+            if (!isset($productByType[$type]) || $prod->materials->count() > $productByType[$type]->materials->count()) {
+                $productByType[$type] = $prod;
+            }
+        }
+        $productIdMap = collect($productByType)->map(fn ($p) => $p->id)->all();
+
+        // Optional preloaded template from Home / Gallery / Themes
+        $preloadedTemplate = TemplateCatalog::find($request->query('template'));
+
         // Optional preloaded customization by id, load, or customization
         $customization = null;
         $loadParam = $request->query('customization_id', $request->query('load', $request->query('customization')));
@@ -32,6 +55,9 @@ class EditorController extends Controller
 
         if ($customization && $customization->product) {
             $selectedProduct = $customization->product;
+            $selectedProductId = $selectedProduct->id;
+        } elseif ($preloadedTemplate && isset($productByType[$preloadedTemplate['product_type']])) {
+            $selectedProduct = $productByType[$preloadedTemplate['product_type']];
             $selectedProductId = $selectedProduct->id;
         } else {
             $selectedProductId = $request->query('product_id', $products->first()?->id);
@@ -46,7 +72,7 @@ class EditorController extends Controller
 
         // Optional preloaded artwork from AI Studio
         $importedArtwork = $request->query('imported_artwork');
-        $importedTitle = $request->query('imported_title', 'My Custom Campus Merch');
+        $importedTitle = $request->query('imported_title', $preloadedTemplate['name'] ?? 'My Custom Campus Merch');
 
         // Fetch user's saved designs for quick modal/drawer switching inside the canvas editor
         $userSavedDesigns = collect();
@@ -74,6 +100,8 @@ class EditorController extends Controller
 
         $allMaterials = ProductMaterial::with('product')->get();
         $settings = Setting::all()->pluck('value', 'key');
+        $templateCatalog = TemplateCatalog::all();
+        $gradientPresets = TemplateCatalog::gradientPresets();
 
         return view('editor.index', compact(
             'products',
@@ -82,6 +110,10 @@ class EditorController extends Controller
             'userSavedDesigns',
             'formattedSavedDesigns',
             'preloadedDesign',
+            'preloadedTemplate',
+            'templateCatalog',
+            'gradientPresets',
+            'productIdMap',
             'importedArtwork',
             'importedTitle',
             'allMaterials',
@@ -133,11 +165,16 @@ class EditorController extends Controller
             $configPayload = [
                 'editor_type' => '2d',
                 'product_color' => $validated['product_color'],
+                'color_mode' => $request->input('color_mode', 'solid'),
+                'product_color_secondary' => $request->input('product_color_secondary', '#1E3A8A'),
+                'gradient_angle' => $request->input('gradient_angle', 'vertical'),
                 'garment_size' => $validated['garment_size'],
                 'current_view' => $validated['current_view'],
                 'fabric_id' => $request->input('fabric_id'),
                 'fabric_name' => $request->input('fabric_name'),
                 'jersey_pattern' => $request->input('jersey_pattern', 'solid'),
+                'jersey_accent_color' => $request->input('jersey_accent_color', '#06B6D4'),
+                'template_id' => $request->input('template_id'),
                 'front_canvas' => $validated['front_canvas'],
                 'back_canvas' => $validated['back_canvas'] ?? [],
             ];

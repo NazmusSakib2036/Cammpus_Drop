@@ -258,27 +258,111 @@
                 </button>
             </div>
 
-            <!-- Fabric Color Jewels Palette -->
-            <div class="flex items-center gap-1 p-1 bg-slate-100/70 dark:bg-slate-900/60 rounded-2xl border border-slate-200/60 dark:border-white/5 shrink-0">
-                <!-- Swatches: 4 on lg, 6 on xl+ -->
-                <template x-for="(c, idx) in colorOptions" :key="c.hex">
+            <!-- Fabric Gradient & Color Jewels Palette + Studio Popover -->
+            <div class="relative flex items-center gap-1 p-1 bg-slate-100/70 dark:bg-slate-900/60 rounded-2xl border border-slate-200/60 dark:border-white/5 shrink-0" x-data="{ colorPopoverOpen: false }">
+                <!-- Quick Gradient Presets (First 4 on lg, 6 on xl+) -->
+                <template x-for="(g, idx) in gradientPresets.slice(0, 6)" :key="g.id">
                     <button type="button" 
-                            x-show="idx < 6"
-                            @click="setProductColor(c.hex)" 
-                            :class="[productColor.toLowerCase() === c.hex.toLowerCase() ? 'scale-125 ring-2 ring-violet-500 ring-offset-2 dark:ring-offset-slate-950 shadow-md' : 'opacity-80 hover:opacity-100 hover:scale-110', idx >= 4 ? 'hidden xl:inline-flex' : '']" 
-                            class="w-4 h-4 rounded-full border border-slate-300 dark:border-slate-700 transition-all duration-200 shrink-0" 
-                            :style="'background-color:' + c.hex" 
-                            :title="c.name"></button>
+                            @click="applyGradientPreset(g)" 
+                            :class="[colorMode === 'gradient' && productColor.toLowerCase() === g.c1.toLowerCase() && productColorSecondary.toLowerCase() === g.c2.toLowerCase() ? 'scale-125 ring-2 ring-violet-500 ring-offset-2 dark:ring-offset-slate-950 shadow-md' : 'opacity-85 hover:opacity-100 hover:scale-110', idx >= 4 ? 'hidden xl:inline-flex' : '']" 
+                            class="w-4 h-4 rounded-full border border-white/40 dark:border-slate-700 transition-all duration-200 shrink-0" 
+                            :style="`background: linear-gradient(135deg, ${g.c1}, ${g.c2});`" 
+                            :title="g.name + ' Gradient'"></button>
                 </template>
 
-                <!-- Custom Eyedropper Color Picker -->
-                <div class="relative flex items-center ml-0.5 shrink-0" title="Pick Any Custom Fabric Color">
-                    <label class="w-4 h-4 rounded-full border-2 border-slate-400 dark:border-slate-500 cursor-pointer overflow-hidden flex items-center justify-center p-0 shadow-sm transition hover:scale-110 ring-1 ring-slate-200 dark:ring-slate-800" :style="'background-color:' + productColor">
-                        <input type="color" :value="productColor" @input="setProductColor($event.target.value)" class="opacity-0 w-0 h-0 absolute cursor-pointer">
-                        <svg class="w-2.5 h-2.5 text-white drop-shadow mix-blend-difference pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4 4 4 0 014-4c1.1 0 2.1.4 2.8 1.2l6.4-6.4a2 2 0 112.8 2.8l-6.4 6.4c.8.7 1.2 1.7 1.2 2.8a4 4 0 01-4 4z"/>
-                        </svg>
-                    </label>
+                <!-- Gradient / Color / Pattern Studio Popover Button -->
+                <button type="button" 
+                        @click="colorPopoverOpen = !colorPopoverOpen" 
+                        class="flex items-center gap-1 px-2 py-0.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/90 dark:border-white/10 text-[10px] font-black text-slate-700 dark:text-slate-200 hover:border-violet-500/50 transition shadow-sm shrink-0"
+                        title="Customize Gradient Body Colors, Solid Colors & Patterns">
+                    <span class="w-3 h-3 rounded-full border border-white/50 shrink-0" :style="colorMode === 'gradient' ? `background: linear-gradient(135deg, ${productColor}, ${productColorSecondary});` : `background-color: ${productColor};`"></span>
+                    <span x-text="colorMode === 'gradient' ? 'Gradient' : 'Solid'"></span>
+                    <svg class="w-2.5 h-2.5 text-slate-400 transition-transform" :class="colorPopoverOpen ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+                </button>
+
+                <!-- Floating Gradient, Color & Pattern Studio Popover -->
+                <div x-show="colorPopoverOpen" 
+                     @click.outside="colorPopoverOpen = false" 
+                     x-transition 
+                     class="absolute left-0 top-full mt-2.5 w-80 rounded-3xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl border border-slate-200 dark:border-white/10 shadow-2xl p-3.5 z-50 text-xs space-y-3">
+                    
+                    <!-- Mode Switcher: Gradient vs Solid -->
+                    <div class="flex items-center justify-between gap-2 bg-slate-100 dark:bg-slate-950 p-1 rounded-2xl border border-slate-200 dark:border-slate-800">
+                        <button type="button" @click="colorMode = 'gradient'; recalculateCost()" :class="colorMode === 'gradient' ? 'bg-gradient-to-r from-violet-600 to-cyan-500 text-white font-black shadow' : 'text-slate-600 dark:text-slate-400'" class="flex-1 py-1.5 rounded-xl text-[11px] transition">🌈 Gradient Body</button>
+                        <button type="button" @click="colorMode = 'solid'; recalculateCost()" :class="colorMode === 'solid' ? 'bg-violet-600 text-white font-black shadow' : 'text-slate-600 dark:text-slate-400'" class="flex-1 py-1.5 rounded-xl text-[11px] transition">● Solid Color</button>
+                    </div>
+
+                    <!-- Curated Gradient Swatches -->
+                    <div x-show="colorMode === 'gradient'" class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">Studio Gradient Presets</span>
+                            <select x-model="gradientAngle" class="bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:text-slate-200">
+                                <option value="vertical">↓ Vertical</option>
+                                <option value="diagonal">↘ Diagonal</option>
+                                <option value="horizontal">→ Horizontal</option>
+                                <option value="radial">◎ Radial Glow</option>
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-7 gap-1.5">
+                            <template x-for="g in gradientPresets" :key="g.id">
+                                <button type="button" @click="applyGradientPreset(g)" :title="g.name"
+                                        :class="productColor.toLowerCase() === g.c1.toLowerCase() && productColorSecondary.toLowerCase() === g.c2.toLowerCase() ? 'ring-2 ring-violet-500 scale-110' : 'opacity-85 hover:opacity-100 hover:scale-105'"
+                                        class="w-7 h-7 rounded-xl border border-white/30 shadow-sm transition"
+                                        :style="`background: linear-gradient(135deg, ${g.c1}, ${g.c2});`"></button>
+                            </template>
+                        </div>
+
+                        <!-- Custom Start & End Gradient Color Pickers -->
+                        <div class="grid grid-cols-2 gap-2 pt-1">
+                            <label class="flex items-center gap-2 p-1.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 cursor-pointer">
+                                <input type="color" x-model="productColor" @input="setProductColor($event.target.value)" class="w-6 h-6 rounded-lg border-0 bg-transparent cursor-pointer">
+                                <div>
+                                    <div class="text-[9px] text-slate-400 font-bold">Start Color</div>
+                                    <div class="text-[10px] font-mono font-bold text-slate-800 dark:text-slate-200 uppercase" x-text="productColor"></div>
+                                </div>
+                            </label>
+                            <label class="flex items-center gap-2 p-1.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 cursor-pointer">
+                                <input type="color" x-model="productColorSecondary" class="w-6 h-6 rounded-lg border-0 bg-transparent cursor-pointer">
+                                <div>
+                                    <div class="text-[9px] text-slate-400 font-bold">End Color</div>
+                                    <div class="text-[10px] font-mono font-bold text-slate-800 dark:text-slate-200 uppercase" x-text="productColorSecondary"></div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Solid Color Swatches -->
+                    <div x-show="colorMode === 'solid'" class="space-y-2">
+                        <div class="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">Classic Solid Colors</div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <template x-for="c in colorOptions" :key="c.hex">
+                                <button type="button" @click="setSolidColor(c.hex)" :title="c.name"
+                                        :class="productColor.toLowerCase() === c.hex.toLowerCase() ? 'ring-2 ring-violet-500 scale-110' : 'opacity-85 hover:opacity-100'"
+                                        class="w-7 h-7 rounded-full border border-slate-300 dark:border-slate-700 transition"
+                                        :style="'background-color:' + c.hex"></button>
+                            </template>
+                            <label class="w-7 h-7 rounded-full border-2 border-slate-400 cursor-pointer overflow-hidden flex items-center justify-center shadow-sm" :style="'background-color:' + productColor" title="Custom Color">
+                                <input type="color" :value="productColor" @input="setSolidColor($event.target.value)" class="opacity-0 w-0 h-0 absolute cursor-pointer">
+                                <span class="text-[10px] text-white mix-blend-difference font-bold">+</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Body Pattern & Accent Trim -->
+                    <div class="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">Body Pattern & Trim</span>
+                            <label class="flex items-center gap-1.5 cursor-pointer" title="Accent Trim Color">
+                                <span class="text-[9px] text-slate-400 font-bold">Accent:</span>
+                                <input type="color" x-model="jerseyAccentColor" class="w-5 h-5 rounded-md border border-slate-300 dark:border-slate-700 bg-transparent cursor-pointer">
+                            </label>
+                        </div>
+                        <select x-model="jerseyPattern" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-900 dark:text-white focus:outline-none">
+                            <template x-for="p in patternOptions" :key="p.id">
+                                <option :value="p.id" x-text="p.name"></option>
+                            </template>
+                        </select>
+                    </div>
                 </div>
             </div>
 
@@ -667,9 +751,36 @@
                         <template x-if="garmentType === 'jersey'">
                             <svg class="w-full h-full drop-shadow-2xl" viewBox="0 0 620 680" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <defs>
-                                    <pattern id="jerseyHexPattern" width="24" height="41.569" patternUnits="userSpaceOnUse" patternTransform="scale(0.8)">
-                                        <path d="M12,0 L24,6.928 L24,20.785 L12,27.713 L0,20.785 L0,6.928 Z" fill="none" :stroke="jerseyAccentColor" stroke-width="1.2" opacity="0.35"/>
-                                        <path d="M0,41.569 L12,34.641 L24,41.569" fill="none" :stroke="jerseyAccentColor" stroke-width="1.2" opacity="0.35"/>
+                                    <linearGradient id="jerseyBodyGrad" :x1="gradCoords.x1" :y1="gradCoords.y1" :x2="gradCoords.x2" :y2="gradCoords.y2">
+                                        <stop offset="0%" :stop-color="productColor" />
+                                        <stop offset="100%" :stop-color="colorMode === 'gradient' ? productColorSecondary : productColor" />
+                                    </linearGradient>
+                                    <radialGradient id="jerseyBodyRadial" cx="50%" cy="42%" r="60%">
+                                        <stop offset="0%" :stop-color="productColor" />
+                                        <stop offset="100%" :stop-color="colorMode === 'gradient' ? productColorSecondary : productColor" />
+                                    </radialGradient>
+                                    <clipPath id="jerseyBodyClip">
+                                        <path d="M190,68 C225,95 270,118 310,122 C350,118 395,95 430,68 L578,140 C555,185 530,230 505,265 L445,230 L445,635 C445,645 435,650 420,650 L200,650 C185,650 175,645 175,635 L175,230 L115,265 C90,230 65,185 42,140 Z" />
+                                    </clipPath>
+                                    <pattern id="jerseyHexPattern" width="24" height="41.569" patternUnits="userSpaceOnUse" patternTransform="scale(0.85)">
+                                        <path d="M12,0 L24,6.928 L24,20.785 L12,27.713 L0,20.785 L0,6.928 Z" fill="none" :stroke="jerseyAccentColor" stroke-width="1.4" opacity="0.45"/>
+                                        <path d="M0,41.569 L12,34.641 L24,41.569" fill="none" :stroke="jerseyAccentColor" stroke-width="1.4" opacity="0.45"/>
+                                    </pattern>
+                                    <pattern id="jerseyShardsPattern" width="80" height="80" patternUnits="userSpaceOnUse">
+                                        <polygon points="0,0 40,20 20,60" :fill="jerseyAccentColor" opacity="0.16"/>
+                                        <polygon points="40,20 80,0 80,45" fill="#000000" opacity="0.14"/>
+                                        <polygon points="20,60 60,40 80,80 0,80" :fill="jerseyAccentColor" opacity="0.10"/>
+                                        <polygon points="40,20 60,40 20,60" fill="#FFFFFF" opacity="0.08"/>
+                                    </pattern>
+                                    <pattern id="jerseyWebPattern" width="90" height="90" patternUnits="userSpaceOnUse">
+                                        <path d="M0,20 L35,5 L70,30 L90,15 M15,0 L40,45 L10,85 M40,45 L85,60 L60,90 M35,5 L40,45" fill="none" :stroke="jerseyAccentColor" stroke-width="1.4" opacity="0.38"/>
+                                        <polygon points="35,5 70,30 40,45" :fill="jerseyAccentColor" opacity="0.10"/>
+                                    </pattern>
+                                    <pattern id="jerseyCamoPattern" width="110" height="110" patternUnits="userSpaceOnUse">
+                                        <path d="M10,20 C30,5 50,25 42,48 C30,62 5,50 10,20 Z" :fill="jerseyAccentColor" opacity="0.28"/>
+                                        <path d="M65,10 C90,15 100,45 80,60 C60,65 55,35 65,10 Z" fill="#000000" opacity="0.28"/>
+                                        <path d="M25,75 C50,62 75,80 65,102 C42,108 18,95 25,75 Z" :fill="jerseyAccentColor" opacity="0.20"/>
+                                        <circle cx="92" cy="88" r="14" fill="#FFFFFF" opacity="0.08"/>
                                     </pattern>
                                     <linearGradient id="jerseyShade" x1="0" y1="0" x2="0" y2="1">
                                         <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.12" />
@@ -677,41 +788,93 @@
                                         <stop offset="100%" stop-color="#000000" stop-opacity="0.28" />
                                     </linearGradient>
                                     <linearGradient id="speedStripeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                        <stop offset="0%" :stop-color="jerseyAccentColor" stop-opacity="0.9" />
-                                        <stop offset="100%" :stop-color="jerseyAccentColor" stop-opacity="0.1" />
+                                        <stop offset="0%" :stop-color="jerseyAccentColor" stop-opacity="0.92" />
+                                        <stop offset="100%" :stop-color="jerseyAccentColor" stop-opacity="0.12" />
                                     </linearGradient>
                                 </defs>
-                                <path :fill="productColor" d="M190,68 C225,95 270,118 310,122 C350,118 395,95 430,68 L578,140 C555,185 530,230 505,265 L445,230 L445,635 C445,645 435,650 420,650 L200,650 C185,650 175,645 175,635 L175,230 L115,265 C90,230 65,185 42,140 Z" stroke="#334155" stroke-width="2.5" />
+                                <path :fill="getBodyFill('jersey')" d="M190,68 C225,95 270,118 310,122 C350,118 395,95 430,68 L578,140 C555,185 530,230 505,265 L445,230 L445,635 C445,645 435,650 420,650 L200,650 C185,650 175,645 175,635 L175,230 L115,265 C90,230 65,185 42,140 Z" stroke="#334155" stroke-width="2.5" />
                                 <path fill="url(#jerseyShade)" d="M190,68 C225,95 270,118 310,122 C350,118 395,95 430,68 L578,140 C555,185 530,230 505,265 L445,230 L445,635 C445,645 435,650 420,650 L200,650 C185,650 175,645 175,635 L175,230 L115,265 C90,230 65,185 42,140 Z" />
 
-                                <template x-if="jerseyPattern === 'cyber_stripes'">
-                                    <g fill="none" stroke-linecap="round">
-                                        <path d="M100,160 L380,640" stroke="url(#speedStripeGrad)" stroke-width="42" opacity="0.85" />
-                                        <path d="M150,140 L430,620" stroke="url(#speedStripeGrad)" stroke-width="16" opacity="0.6" />
-                                        <path d="M60,200 L280,640" stroke="url(#speedStripeGrad)" stroke-width="10" opacity="0.4" />
-                                    </g>
-                                </template>
+                                <g clip-path="url(#jerseyBodyClip)">
+                                    <template x-if="jerseyPattern === 'geometric_shards'">
+                                        <g>
+                                            <rect x="30" y="60" width="560" height="600" fill="url(#jerseyShardsPattern)" />
+                                            <path d="M190,74 L70,136 M195,84 L75,146 M430,74 L550,136 M425,84 L545,146" :stroke="jerseyAccentColor" stroke-width="5" stroke-linecap="round" opacity="0.9"/>
+                                        </g>
+                                    </template>
 
-                                <template x-if="jerseyPattern === 'hex_mesh'">
-                                    <rect x="175" y="125" width="270" height="520" fill="url(#jerseyHexPattern)" />
-                                </template>
+                                    <template x-if="jerseyPattern === 'side_panels'">
+                                        <g>
+                                            <path d="M175,230 L212,265 L212,650 L175,650 Z" :fill="jerseyAccentColor" opacity="0.88" />
+                                            <path d="M445,230 L408,265 L408,650 L445,650 Z" :fill="jerseyAccentColor" opacity="0.88" />
+                                            <path d="M190,68 L220,95 L88,164 L52,140 Z" :fill="jerseyAccentColor" opacity="0.9" />
+                                            <path d="M430,68 L400,95 L532,164 L568,140 Z" :fill="jerseyAccentColor" opacity="0.9" />
+                                        </g>
+                                    </template>
 
-                                <template x-if="jerseyPattern === 'varsity_split'">
-                                    <path :fill="jerseyAccentColor" opacity="0.8" d="M310,122 L430,68 L578,140 L505,265 L445,230 L445,650 L310,650 Z" />
-                                </template>
+                                    <template x-if="jerseyPattern === 'polygonal_web'">
+                                        <rect x="30" y="60" width="560" height="600" fill="url(#jerseyWebPattern)" />
+                                    </template>
 
-                                <template x-if="jerseyPattern === 'chevron_rise'">
-                                    <g fill="none" :stroke="jerseyAccentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity="0.75">
-                                        <polyline points="230,360 310,310 390,360" />
-                                        <polyline points="220,440 310,385 400,440" />
-                                        <polyline points="210,520 310,460 410,520" />
-                                    </g>
-                                </template>
+                                    <template x-if="jerseyPattern === 'camo_splash'">
+                                        <g>
+                                            <rect x="30" y="60" width="560" height="600" fill="url(#jerseyCamoPattern)" />
+                                            <path d="M190,76 L85,132 M430,76 L535,132" :stroke="jerseyAccentColor" stroke-width="8" stroke-linecap="round" opacity="0.85"/>
+                                        </g>
+                                    </template>
+
+                                    <template x-if="jerseyPattern === 'diagonal_slash'">
+                                        <g fill="none" stroke-linecap="round">
+                                            <line x1="120" y1="470" x2="495" y2="185" :stroke="jerseyAccentColor" stroke-width="18" opacity="0.9" />
+                                            <line x1="140" y1="535" x2="490" y2="270" :stroke="jerseyAccentColor" stroke-width="7" opacity="0.7" />
+                                            <line x1="150" y1="390" x2="455" y2="160" stroke="#FFFFFF" stroke-width="2.5" opacity="0.25" />
+                                        </g>
+                                    </template>
+
+                                    <template x-if="jerseyPattern === 'halftone_v'">
+                                        <g>
+                                            <polygon points="175,135 310,285 445,135 445,195 310,345 175,195" :fill="jerseyAccentColor" opacity="0.24" />
+                                            <polygon points="175,245 310,395 445,245 445,295 310,445 175,295" :fill="jerseyAccentColor" opacity="0.14" />
+                                            <path d="M185,90 L310,205 L435,90" fill="none" :stroke="jerseyAccentColor" stroke-width="9" stroke-linecap="round" opacity="0.85"/>
+                                        </g>
+                                    </template>
+
+                                    <template x-if="jerseyPattern === 'cyber_stripes'">
+                                        <g fill="none" stroke-linecap="round">
+                                            <path d="M100,160 L380,640" stroke="url(#speedStripeGrad)" stroke-width="42" opacity="0.85" />
+                                            <path d="M150,140 L430,620" stroke="url(#speedStripeGrad)" stroke-width="16" opacity="0.6" />
+                                            <path d="M60,200 L280,640" stroke="url(#speedStripeGrad)" stroke-width="10" opacity="0.4" />
+                                        </g>
+                                    </template>
+
+                                    <template x-if="jerseyPattern === 'hex_mesh'">
+                                        <rect x="30" y="60" width="560" height="600" fill="url(#jerseyHexPattern)" />
+                                    </template>
+
+                                    <template x-if="jerseyPattern === 'varsity_split'">
+                                        <path :fill="jerseyAccentColor" opacity="0.75" d="M310,122 L430,68 L578,140 L505,265 L445,230 L445,650 L310,650 Z" />
+                                    </template>
+
+                                    <template x-if="jerseyPattern === 'chevron_rise'">
+                                        <g fill="none" :stroke="jerseyAccentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity="0.78">
+                                            <polyline points="220,350 310,295 400,350" />
+                                            <polyline points="205,435 310,375 415,435" />
+                                            <polyline points="195,520 310,455 425,520" />
+                                        </g>
+                                    </template>
+
+                                    <template x-if="jerseyPattern === 'retro_hoops'">
+                                        <g>
+                                            <rect x="165" y="255" width="290" height="28" :fill="jerseyAccentColor" opacity="0.82" />
+                                            <rect x="165" y="294" width="290" height="10" :fill="jerseyAccentColor" opacity="0.45" />
+                                        </g>
+                                    </template>
+                                </g>
 
                                 <path d="M190,68 C210,110 205,170 175,230" fill="none" stroke="#64748B" stroke-width="2" stroke-dasharray="4 3" />
                                 <path d="M430,68 C410,110 415,170 445,230" fill="none" stroke="#64748B" stroke-width="2" stroke-dasharray="4 3" />
-                                <path d="M175,230 C195,260 200,320 200,650 L175,650 Z" fill="rgba(0,0,0,0.35)" stroke="#475569" stroke-width="1.5" />
-                                <path d="M445,230 C425,260 420,320 420,650 L445,650 Z" fill="rgba(0,0,0,0.35)" stroke="#475569" stroke-width="1.5" />
+                                <path d="M175,230 C195,260 200,320 200,650 L175,650 Z" fill="rgba(0,0,0,0.32)" stroke="#475569" stroke-width="1.5" />
+                                <path d="M445,230 C425,260 420,320 420,650 L445,650 Z" fill="rgba(0,0,0,0.32)" stroke="#475569" stroke-width="1.5" />
                                 <line x1="42" y1="140" x2="115" y2="265" :stroke="jerseyAccentColor" stroke-width="6" stroke-linecap="round" />
                                 <line x1="578" y1="140" x2="505" y2="265" :stroke="jerseyAccentColor" stroke-width="6" stroke-linecap="round" />
 
@@ -729,7 +892,7 @@
                                 <g transform="translate(182, 608)">
                                     <rect width="45" height="32" rx="3" fill="#0F172A" stroke="#38BDF8" stroke-width="1" />
                                     <text x="22.5" y="11" font-family="'Space Grotesk', sans-serif" font-size="6" font-weight="900" fill="#38BDF8" text-anchor="middle" letter-spacing="1">AERO-TECH</text>
-                                    <text x="22.5" y="20" font-family="'Space Grotesk', sans-serif" font-size="5" font-weight="bold" fill="#E2E8F0" text-anchor="middle" letter-spacing="0.5">NUB COMBAT</text>
+                                    <text x="22.5" y="20" font-family="'Space Grotesk', sans-serif" font-size="5" font-weight="bold" fill="#E2E8F0" text-anchor="middle" letter-spacing="0.5">CAMPUS PRO</text>
                                     <text x="22.5" y="28" font-family="'Courier New', monospace" font-size="5" fill="#64748B" text-anchor="middle">SPEC-2026</text>
                                 </g>
                             </svg>
@@ -739,6 +902,17 @@
                         <template x-if="garmentType === 'bag'">
                             <svg class="w-full h-full drop-shadow-2xl" viewBox="0 0 620 680" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <defs>
+                                    <linearGradient id="bagBodyGrad" :x1="gradCoords.x1" :y1="gradCoords.y1" :x2="gradCoords.x2" :y2="gradCoords.y2">
+                                        <stop offset="0%" :stop-color="productColor" />
+                                        <stop offset="100%" :stop-color="colorMode === 'gradient' ? productColorSecondary : productColor" />
+                                    </linearGradient>
+                                    <radialGradient id="bagBodyRadial" cx="50%" cy="48%" r="60%">
+                                        <stop offset="0%" :stop-color="productColor" />
+                                        <stop offset="100%" :stop-color="colorMode === 'gradient' ? productColorSecondary : productColor" />
+                                    </radialGradient>
+                                    <clipPath id="bagBodyClip">
+                                        <path d="M120,200 L500,200 L475,640 C475,655 460,665 440,665 L180,665 C160,665 145,655 145,640 Z" />
+                                    </clipPath>
                                     <linearGradient id="canvasShade" x1="0" y1="0" x2="0" y2="1">
                                         <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.08" />
                                         <stop offset="100%" stop-color="#000000" stop-opacity="0.22" />
@@ -746,8 +920,22 @@
                                 </defs>
                                 <path d="M230,215 C230,35 250,20 310,20 C370,20 390,35 390,215" fill="none" stroke="#1E293B" stroke-width="22" stroke-linecap="round" />
                                 <path d="M230,215 C230,35 250,20 310,20 C370,20 390,35 390,215" fill="none" stroke="#475569" stroke-width="14" stroke-linecap="round" />
-                                <path :fill="productColor" d="M120,200 L500,200 L475,640 C475,655 460,665 440,665 L180,665 C160,665 145,655 145,640 Z" stroke="#334155" stroke-width="3" />
+                                <path :fill="getBodyFill('bag')" d="M120,200 L500,200 L475,640 C475,655 460,665 440,665 L180,665 C160,665 145,655 145,640 Z" stroke="#334155" stroke-width="3" />
                                 <path fill="url(#canvasShade)" d="M120,200 L500,200 L475,640 C475,655 460,665 440,665 L180,665 C160,665 145,655 145,640 Z" />
+                                <g clip-path="url(#bagBodyClip)">
+                                    <template x-if="jerseyPattern === 'diagonal_slash'">
+                                        <line x1="110" y1="580" x2="510" y2="270" :stroke="jerseyAccentColor" stroke-width="18" opacity="0.65" />
+                                    </template>
+                                    <template x-if="jerseyPattern === 'retro_hoops'">
+                                        <rect x="120" y="255" width="380" height="22" :fill="jerseyAccentColor" opacity="0.65" />
+                                    </template>
+                                    <template x-if="jerseyPattern === 'chevron_rise'">
+                                        <polyline points="180,540 310,440 440,540" fill="none" :stroke="jerseyAccentColor" stroke-width="10" opacity="0.65" />
+                                    </template>
+                                    <template x-if="jerseyPattern === 'side_panels'">
+                                        <g><rect x="120" y="200" width="28" height="465" :fill="jerseyAccentColor" opacity="0.65"/><rect x="472" y="200" width="28" height="465" :fill="jerseyAccentColor" opacity="0.65"/></g>
+                                    </template>
+                                </g>
                                 <rect x="120" y="200" width="380" height="28" fill="rgba(0,0,0,0.22)" stroke="#475569" stroke-width="1.5" />
                                 <line x1="120" y1="228" x2="500" y2="228" stroke="rgba(255,255,255,0.18)" stroke-width="2" />
                                 <g stroke="#94A3B8" stroke-width="1.5" fill="none">
@@ -768,6 +956,17 @@
                         <template x-if="garmentType === 'hoodie'">
                             <svg class="w-full h-full drop-shadow-2xl" viewBox="0 0 620 680" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <defs>
+                                    <linearGradient id="hoodieBodyGrad" :x1="gradCoords.x1" :y1="gradCoords.y1" :x2="gradCoords.x2" :y2="gradCoords.y2">
+                                        <stop offset="0%" :stop-color="productColor" />
+                                        <stop offset="100%" :stop-color="colorMode === 'gradient' ? productColorSecondary : productColor" />
+                                    </linearGradient>
+                                    <radialGradient id="hoodieBodyRadial" cx="50%" cy="42%" r="60%">
+                                        <stop offset="0%" :stop-color="productColor" />
+                                        <stop offset="100%" :stop-color="colorMode === 'gradient' ? productColorSecondary : productColor" />
+                                    </radialGradient>
+                                    <clipPath id="hoodieBodyClip">
+                                        <path d="M190,82 C225,115 395,115 430,82 L588,155 C565,270 540,380 515,400 L460,375 L460,635 C460,645 450,650 435,650 L185,650 C170,650 160,645 160,635 L160,375 L105,400 C80,380 55,270 32,155 Z" />
+                                    </clipPath>
                                     <linearGradient id="hoodieShade" x1="0" y1="0" x2="0" y2="1">
                                         <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.08" />
                                         <stop offset="100%" stop-color="#000000" stop-opacity="0.25" />
@@ -778,10 +977,30 @@
                                         <stop offset="100%" stop-color="#64748B" />
                                     </linearGradient>
                                 </defs>
-                                <path :fill="productColor" d="M190,82 C225,115 395,115 430,82 L588,155 C565,270 540,380 515,400 L460,375 L460,635 C460,645 450,650 435,650 L185,650 C170,650 160,645 160,635 L160,375 L105,400 C80,380 55,270 32,155 Z" stroke="#334155" stroke-width="2.5" />
+                                <path :fill="getBodyFill('hoodie')" d="M190,82 C225,115 395,115 430,82 L588,155 C565,270 540,380 515,400 L460,375 L460,635 C460,645 450,650 435,650 L185,650 C170,650 160,645 160,635 L160,375 L105,400 C80,380 55,270 32,155 Z" stroke="#334155" stroke-width="2.5" />
                                 <path fill="url(#hoodieShade)" d="M190,82 C225,115 395,115 430,82 L588,155 C565,270 540,380 515,400 L460,375 L460,635 C460,645 450,650 435,650 L185,650 C170,650 160,645 160,635 L160,375 L105,400 C80,380 55,270 32,155 Z" />
+                                <g clip-path="url(#hoodieBodyClip)">
+                                    <template x-if="jerseyPattern === 'diagonal_slash'">
+                                        <line x1="120" y1="470" x2="500" y2="185" :stroke="jerseyAccentColor" stroke-width="18" opacity="0.7" />
+                                    </template>
+                                    <template x-if="jerseyPattern === 'varsity_split'">
+                                        <path :fill="jerseyAccentColor" opacity="0.4" d="M310,95 L430,82 L588,155 L515,400 L460,375 L460,650 L310,650 Z" />
+                                    </template>
+                                    <template x-if="jerseyPattern === 'chevron_rise'">
+                                        <g fill="none" :stroke="jerseyAccentColor" stroke-width="9" opacity="0.65">
+                                            <polyline points="210,330 310,275 410,330" />
+                                            <polyline points="200,405 310,345 420,405" />
+                                        </g>
+                                    </template>
+                                    <template x-if="jerseyPattern === 'retro_hoops'">
+                                        <rect x="160" y="265" width="300" height="24" :fill="jerseyAccentColor" opacity="0.65" />
+                                    </template>
+                                    <template x-if="jerseyPattern === 'side_panels'">
+                                        <g><rect x="160" y="210" width="26" height="440" :fill="jerseyAccentColor" opacity="0.7"/><rect x="434" y="210" width="26" height="440" :fill="jerseyAccentColor" opacity="0.7"/></g>
+                                    </template>
+                                </g>
                                 <path d="M190,82 C200,10 420,10 430,82 C390,52 230,52 190,82 Z" fill="rgba(0,0,0,0.35)" stroke="#475569" stroke-width="2" />
-                                <path d="M205,78 C215,22 405,22 415,78 C380,62 240,62 205,78 Z" :fill="productColor" />
+                                <path d="M205,78 C215,22 405,22 415,78 C380,62 240,62 205,78 Z" :fill="getBodyFill('hoodie')" />
                                 <line x1="160" y1="210" x2="160" y2="375" stroke="rgba(0,0,0,0.25)" stroke-width="2" />
                                 <line x1="460" y1="210" x2="460" y2="375" stroke="rgba(0,0,0,0.25)" stroke-width="2" />
                                 <rect x="500" y="380" width="30" height="28" rx="3" transform="rotate(-30 500 380)" fill="rgba(0,0,0,0.3)" stroke="#475569" stroke-width="1.5" />
@@ -813,16 +1032,50 @@
                         <template x-if="garmentType === 'tshirt'">
                             <svg class="w-full h-full drop-shadow-2xl" viewBox="0 0 620 680" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <defs>
+                                    <linearGradient id="tshirtBodyGrad" :x1="gradCoords.x1" :y1="gradCoords.y1" :x2="gradCoords.x2" :y2="gradCoords.y2">
+                                        <stop offset="0%" :stop-color="productColor" />
+                                        <stop offset="100%" :stop-color="colorMode === 'gradient' ? productColorSecondary : productColor" />
+                                    </linearGradient>
+                                    <radialGradient id="tshirtBodyRadial" cx="50%" cy="42%" r="60%">
+                                        <stop offset="0%" :stop-color="productColor" />
+                                        <stop offset="100%" :stop-color="colorMode === 'gradient' ? productColorSecondary : productColor" />
+                                    </radialGradient>
+                                    <clipPath id="tshirtBodyClip">
+                                        <path d="M195,65 C225,108 395,108 425,65 L572,142 C545,190 520,240 495,270 L442,235 L442,640 C442,648 435,650 420,650 L200,650 C185,650 178,648 178,640 L178,235 L125,270 C100,240 75,190 48,142 Z" />
+                                    </clipPath>
                                     <linearGradient id="teeShade" x1="0" y1="0" x2="0" y2="1">
                                         <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.08" />
                                         <stop offset="100%" stop-color="#000000" stop-opacity="0.22" />
                                     </linearGradient>
                                 </defs>
-                                <path :fill="productColor" d="M195,65 C225,108 395,108 425,65 L572,142 C545,190 520,240 495,270 L442,235 L442,640 C442,648 435,650 420,650 L200,650 C185,650 178,648 178,640 L178,235 L125,270 C100,240 75,190 48,142 Z" stroke="#334155" stroke-width="2.5" />
+                                <path :fill="getBodyFill('tshirt')" d="M195,65 C225,108 395,108 425,65 L572,142 C545,190 520,240 495,270 L442,235 L442,640 C442,648 435,650 420,650 L200,650 C185,650 178,648 178,640 L178,235 L125,270 C100,240 75,190 48,142 Z" stroke="#334155" stroke-width="2.5" />
                                 <path fill="url(#teeShade)" d="M195,65 C225,108 395,108 425,65 L572,142 C545,190 520,240 495,270 L442,235 L442,640 C442,648 435,650 420,650 L200,650 C185,650 178,648 178,640 L178,235 L125,270 C100,240 75,190 48,142 Z" />
+                                <g clip-path="url(#tshirtBodyClip)">
+                                    <template x-if="jerseyPattern === 'diagonal_slash'">
+                                        <line x1="120" y1="470" x2="495" y2="185" :stroke="jerseyAccentColor" stroke-width="16" opacity="0.7" />
+                                    </template>
+                                    <template x-if="jerseyPattern === 'cyber_stripes'">
+                                        <g fill="none" stroke-linecap="round">
+                                            <path d="M100,160 L380,640" :stroke="jerseyAccentColor" stroke-width="32" opacity="0.35" />
+                                            <path d="M150,140 L430,620" :stroke="jerseyAccentColor" stroke-width="12" opacity="0.45" />
+                                        </g>
+                                    </template>
+                                    <template x-if="jerseyPattern === 'chevron_rise'">
+                                        <g fill="none" :stroke="jerseyAccentColor" stroke-width="9" opacity="0.65">
+                                            <polyline points="215,350 310,295 405,350" />
+                                            <polyline points="200,430 310,370 420,430" />
+                                        </g>
+                                    </template>
+                                    <template x-if="jerseyPattern === 'retro_hoops'">
+                                        <rect x="175" y="255" width="270" height="24" :fill="jerseyAccentColor" opacity="0.65" />
+                                    </template>
+                                    <template x-if="jerseyPattern === 'side_panels'">
+                                        <g><rect x="178" y="235" width="24" height="415" :fill="jerseyAccentColor" opacity="0.7"/><rect x="418" y="235" width="24" height="415" :fill="jerseyAccentColor" opacity="0.7"/></g>
+                                    </template>
+                                </g>
                                 <g x-show="activeView === 'front'">
                                     <path d="M195,65 C225,115 395,115 425,65 C395,95 225,95 195,65 Z" fill="rgba(0,0,0,0.3)" stroke="#475569" stroke-width="2" />
-                                    <path d="M210,75 C240,118 380,118 410,75" stroke="rgba(255,255,255,0.15)" stroke-width="1.5" fill="none" />
+                                    <path d="M210,75 C240,118 380,118 410,75" :stroke="jerseyAccentColor" stroke-width="2" fill="none" opacity="0.55" />
                                 </g>
                                 <g x-show="activeView === 'back'">
                                     <path d="M195,65 C225,85 395,85 425,65 C395,78 225,78 195,65 Z" fill="rgba(0,0,0,0.3)" stroke="#475569" stroke-width="2" />
@@ -839,6 +1092,14 @@
                         <template x-if="garmentType === 'cap'">
                             <svg class="w-full h-full drop-shadow-2xl" viewBox="0 0 620 680" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <defs>
+                                    <linearGradient id="capBodyGrad" :x1="gradCoords.x1" :y1="gradCoords.y1" :x2="gradCoords.x2" :y2="gradCoords.y2">
+                                        <stop offset="0%" :stop-color="productColor" />
+                                        <stop offset="100%" :stop-color="colorMode === 'gradient' ? productColorSecondary : productColor" />
+                                    </linearGradient>
+                                    <radialGradient id="capBodyRadial" cx="50%" cy="40%" r="60%">
+                                        <stop offset="0%" :stop-color="productColor" />
+                                        <stop offset="100%" :stop-color="colorMode === 'gradient' ? productColorSecondary : productColor" />
+                                    </radialGradient>
                                     <linearGradient id="capVisorShadow" x1="0" y1="0" x2="0" y2="1">
                                         <stop offset="0%" stop-color="#000000" stop-opacity="0.4" />
                                         <stop offset="100%" stop-color="#000000" stop-opacity="0.1" />
@@ -848,7 +1109,7 @@
                                         <stop offset="100%" stop-color="#000000" stop-opacity="0.3"/>
                                     </radialGradient>
                                 </defs>
-                                <path :fill="productColor" d="M165,420 C165,210 230,135 310,135 C390,135 455,210 455,420 Z" stroke="#334155" stroke-width="2.5" />
+                                <path :fill="getBodyFill('cap')" d="M165,420 C165,210 230,135 310,135 C390,135 455,210 455,420 Z" stroke="#334155" stroke-width="2.5" />
                                 <path fill="url(#capCrownGlow)" d="M165,420 C165,210 230,135 310,135 C390,135 455,210 455,420 Z" />
                                 <line x1="310" y1="135" x2="310" y2="420" stroke="#475569" stroke-width="2" />
                                 <path d="M310,135 C260,215 220,320 200,420" stroke="#475569" stroke-width="1.8" />
@@ -857,11 +1118,11 @@
                                 <circle cx="370" cy="250" r="5" fill="#0F172A" stroke="#64748B" stroke-width="2" />
                                 <circle cx="215" cy="330" r="5" fill="#0F172A" stroke="#64748B" stroke-width="2" />
                                 <circle cx="405" cy="330" r="5" fill="#0F172A" stroke="#64748B" stroke-width="2" />
-                                <ellipse cx="310" cy="135" rx="14" ry="9" fill="#0B132B" stroke="#64748B" stroke-width="2" />
-                                <ellipse cx="310" cy="134" rx="10" ry="6" :fill="productColor" />
+                                <ellipse cx="310" cy="135" rx="14" ry="9" :fill="jerseyAccentColor" stroke="#64748B" stroke-width="2" />
+                                <ellipse cx="310" cy="134" rx="10" ry="6" :fill="getBodyFill('cap')" />
 
                                 <g x-show="activeView === 'front'">
-                                    <path d="M145,418 C180,515 440,515 475,418 C415,448 205,448 145,418 Z" :fill="productColor" stroke="#334155" stroke-width="2.5" />
+                                    <path d="M145,418 C180,515 440,515 475,418 C415,448 205,448 145,418 Z" :fill="getBodyFill('cap')" stroke="#334155" stroke-width="2.5" />
                                     <path d="M145,418 C180,515 440,515 475,418 C415,448 205,448 145,418 Z" fill="url(#capVisorShadow)" />
                                     <path d="M165,428 C195,490 425,490 455,428" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" stroke-dasharray="6 3" fill="none" />
                                     <path d="M175,438 C205,495 415,495 445,438" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" stroke-dasharray="6 3" fill="none" />
@@ -1104,16 +1365,62 @@
                         </div>
                     </div>
 
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Fabric Color Palette</label>
-                        <div class="flex flex-wrap gap-2.5">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs font-bold text-slate-700 dark:text-slate-300">Body Gradient & Colors</label>
+                            <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-900 p-0.5 rounded-xl border border-slate-200 dark:border-white/10">
+                                <button type="button" @click="colorMode = 'gradient'" :class="colorMode === 'gradient' ? 'bg-violet-600 text-white font-bold' : 'text-slate-500'" class="px-2.5 py-1 rounded-lg text-[10px] transition">Gradient</button>
+                                <button type="button" @click="colorMode = 'solid'" :class="colorMode === 'solid' ? 'bg-violet-600 text-white font-bold' : 'text-slate-500'" class="px-2.5 py-1 rounded-lg text-[10px] transition">Solid</button>
+                            </div>
+                        </div>
+
+                        <div x-show="colorMode === 'gradient'" class="space-y-2.5">
+                            <div class="flex flex-wrap gap-2">
+                                <template x-for="g in gradientPresets" :key="g.id">
+                                    <button type="button" @click="applyGradientPreset(g)" :class="productColor.toLowerCase() === g.c1.toLowerCase() && productColorSecondary.toLowerCase() === g.c2.toLowerCase() ? 'ring-2 ring-violet-500 scale-110' : 'opacity-85'" class="w-8 h-8 rounded-xl border border-white/30 shadow-sm transition" :style="`background: linear-gradient(135deg, ${g.c1}, ${g.c2});`" :title="g.name"></button>
+                                </template>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2">
+                                <label class="flex items-center gap-1.5 p-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-[10px] font-bold">
+                                    <input type="color" x-model="productColor" @input="setProductColor($event.target.value)" class="w-5 h-5 rounded border-0 bg-transparent">
+                                    <span>Start</span>
+                                </label>
+                                <label class="flex items-center gap-1.5 p-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-[10px] font-bold">
+                                    <input type="color" x-model="productColorSecondary" class="w-5 h-5 rounded border-0 bg-transparent">
+                                    <span>End</span>
+                                </label>
+                                <select x-model="gradientAngle" class="px-2 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-[10px] font-bold text-slate-900 dark:text-white">
+                                    <option value="vertical">↓ Vertical</option>
+                                    <option value="diagonal">↘ Diagonal</option>
+                                    <option value="horizontal">→ Horizontal</option>
+                                    <option value="radial">◎ Radial</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div x-show="colorMode === 'solid'" class="flex flex-wrap gap-2.5">
                             <template x-for="c in colorOptions" :key="c.hex">
-                                <button type="button" @click="setProductColor(c.hex)" :class="productColor.toLowerCase() === c.hex.toLowerCase() ? 'scale-125 ring-2 ring-violet-500 ring-offset-2 dark:ring-offset-slate-950 shadow-md' : 'opacity-80'" class="w-8 h-8 rounded-full border border-slate-300 dark:border-slate-700 transition" :style="'background-color:' + c.hex" :title="c.name"></button>
+                                <button type="button" @click="setSolidColor(c.hex)" :class="productColor.toLowerCase() === c.hex.toLowerCase() ? 'scale-125 ring-2 ring-violet-500 ring-offset-2 dark:ring-offset-slate-950 shadow-md' : 'opacity-80'" class="w-8 h-8 rounded-full border border-slate-300 dark:border-slate-700 transition" :style="'background-color:' + c.hex" :title="c.name"></button>
                             </template>
                             <label class="w-8 h-8 rounded-full border-2 border-slate-400 cursor-pointer overflow-hidden flex items-center justify-center p-0 shadow-sm" :style="'background-color:' + productColor">
-                                <input type="color" :value="productColor" @input="setProductColor($event.target.value)" class="opacity-0 w-0 h-0 absolute cursor-pointer">
+                                <input type="color" :value="productColor" @input="setSolidColor($event.target.value)" class="opacity-0 w-0 h-0 absolute cursor-pointer">
                                 <svg class="w-4 h-4 text-white drop-shadow mix-blend-difference pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4 4 4 0 014-4c1.1 0 2.1.4 2.8 1.2l6.4-6.4a2 2 0 112.8 2.8l-6.4 6.4c.8.7 1.2 1.7 1.2 2.8a4 4 0 01-4 4z"/></svg>
                             </label>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2">
+                            <div class="col-span-2">
+                                <label class="block text-[10px] font-bold text-slate-500 mb-1">Body Pattern</label>
+                                <select x-model="jerseyPattern" class="w-full px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-xs font-bold text-slate-900 dark:text-white">
+                                    <template x-for="p in patternOptions" :key="p.id">
+                                        <option :value="p.id" x-text="p.name"></option>
+                                    </template>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 mb-1">Accent</label>
+                                <input type="color" x-model="jerseyAccentColor" class="w-full h-9 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-white/10 cursor-pointer p-1">
+                            </div>
                         </div>
                     </div>
 
@@ -1411,22 +1718,68 @@
 @push('scripts')
 <script>
 function editorApp() {
+    @php
+        $resolvedType = $preloadedTemplate['product_type']
+            ?? match($selectedProduct->default_model_type ?? '') {
+                'tote' => 'bag',
+                'jersey', 'tshirt', 'hoodie', 'cap' => $selectedProduct->default_model_type,
+                default => str_contains(strtolower($selectedProduct->slug ?? ''), 'jersey') ? 'jersey'
+                    : (str_contains(strtolower($selectedProduct->slug ?? ''), 'tote') || str_contains(strtolower($selectedProduct->slug ?? ''), 'bag') ? 'bag'
+                    : (str_contains(strtolower($selectedProduct->slug ?? ''), 'hoodie') ? 'hoodie'
+                    : (str_contains(strtolower($selectedProduct->slug ?? ''), 'snapback') ? 'cap' : 'tshirt')))
+            };
+    @endphp
     return {
         currentTheme: localStorage.getItem('theme') || (document.documentElement.classList.contains('dark') ? 'dark' : 'light'),
         customizationId: '{{ $customization->id ?? "" }}',
         productId: '{{ $selectedProduct->id ?? 1 }}',
-        garmentType: '{{ str_contains(strtolower($selectedProduct->slug ?? ""), "jersey") ? "jersey" : (str_contains(strtolower($selectedProduct->slug ?? ""), "tote") || str_contains(strtolower($selectedProduct->slug ?? ""), "bag") ? "bag" : (str_contains(strtolower($selectedProduct->slug ?? ""), "hoodie") ? "hoodie" : (str_contains(strtolower($selectedProduct->slug ?? ""), "snapback") ? "cap" : "tshirt"))) }}',
-        designTitle: '{{ $customization->title ?? ($importedTitle ?? "My Custom Campus Merch") }}',
+        productIdMap: @json($productIdMap ?? []),
+        garmentType: '{{ $resolvedType }}',
+        designTitle: @json($customization->title ?? ($preloadedTemplate['name'] ?? ($importedTitle ?? 'My Custom Campus Merch'))),
         activeSidebarTab: 'upload',
         activeView: 'front',
-        productColor: '{{ $customization->config_json["product_color"] ?? "#0F172A" }}',
+        colorMode: @json($customization->config_json['color_mode'] ?? ($preloadedTemplate['color_mode'] ?? 'gradient')),
+        productColor: @json($customization->config_json['product_color'] ?? ($preloadedTemplate['color_primary'] ?? '#0F172A')),
+        productColorSecondary: @json($customization->config_json['product_color_secondary'] ?? ($preloadedTemplate['color_secondary'] ?? '#1D4ED8')),
+        gradientAngle: @json($customization->config_json['gradient_angle'] ?? ($preloadedTemplate['gradient_angle'] ?? 'diagonal')),
         garmentSize: '{{ $customization->config_json["garment_size"] ?? "L" }}',
         allMaterials: @json($allMaterials ?? []),
         selectedFabricId: '{{ $customization->config_json["fabric_id"] ?? "" }}',
         selectedFabricName: '{{ $customization->config_json["fabric_name"] ?? "" }}',
-        jerseyPattern: '{{ $customization->config_json["jersey_pattern"] ?? "solid" }}',
-        jerseyAccentColor: '#06B6D4',
+        jerseyPattern: @json($customization->config_json['jersey_pattern'] ?? ($preloadedTemplate['pattern'] ?? 'solid')),
+        jerseyAccentColor: @json($customization->config_json['jersey_accent_color'] ?? ($preloadedTemplate['accent_color'] ?? '#06B6D4')),
+        activeTemplateId: @json($customization->config_json['template_id'] ?? ($preloadedTemplate['id'] ?? null)),
+        preloadedTemplate: @json($preloadedTemplate ?? null),
+        templateCatalog: @json($templateCatalog ?? []),
+        gradientPresets: @json($gradientPresets ?? []),
+        patternOptions: [
+            { id: 'solid', name: 'Clean Body (No Pattern)' },
+            { id: 'geometric_shards', name: 'Geometric Shards' },
+            { id: 'side_panels', name: 'Side & Shoulder Panels' },
+            { id: 'polygonal_web', name: 'Polygonal Shatter Web' },
+            { id: 'camo_splash', name: 'Athletic Camo Splash' },
+            { id: 'diagonal_slash', name: 'Diagonal Speed Slash' },
+            { id: 'halftone_v', name: 'Halftone Chevron V-Wave' },
+            { id: 'cyber_stripes', name: 'Cyber Speed Stripes' },
+            { id: 'hex_mesh', name: 'Honeycomb Hex Matrix' },
+            { id: 'varsity_split', name: 'Varsity 50/50 Split' },
+            { id: 'chevron_rise', name: 'Triple Rising Chevron' },
+            { id: 'retro_hoops', name: 'Classic Chest Hoops' },
+        ],
         jerseyAccentColors: ['#06B6D4', '#7C3AED', '#F59E0B', '#E11D48', '#F8FAFC', '#10B981'],
+        get gradCoords() {
+            switch (this.gradientAngle) {
+                case 'horizontal': return { x1: '0%', y1: '50%', x2: '100%', y2: '50%' };
+                case 'diagonal': return { x1: '0%', y1: '0%', x2: '100%', y2: '100%' };
+                default: return { x1: '0%', y1: '0%', x2: '0%', y2: '100%' };
+            }
+        },
+        getBodyFill(prefix) {
+            if (this.colorMode === 'gradient' && this.gradientAngle === 'radial') {
+                return `url(#${prefix}BodyRadial)`;
+            }
+            return `url(#${prefix}BodyGrad)`;
+        },
         aspectRatioLocked: false,
         ordering: false,
         autoScale: 1.0,
@@ -1733,12 +2086,23 @@ function editorApp() {
 
                 const initialFabs = this.currentGarmentFabrics;
                 if (!this.selectedFabricId && initialFabs.length > 0) {
-                    this.selectedFabricId = initialFabs[0].id;
-                    this.selectedFabricName = initialFabs[0].name;
+                    if (this.preloadedTemplate && this.preloadedTemplate.recommended_fabric) {
+                        const matchFab = initialFabs.find(f => f.name === this.preloadedTemplate.recommended_fabric);
+                        if (matchFab) {
+                            this.selectedFabricId = matchFab.id;
+                            this.selectedFabricName = matchFab.name;
+                        }
+                    }
+                    if (!this.selectedFabricId) {
+                        this.selectedFabricId = initialFabs[0].id;
+                        this.selectedFabricName = initialFabs[0].name;
+                    }
                 }
 
                 @if(!empty($customization) && !empty($customization->config_json))
                     this.editor.loadDesignJSON(@json($customization->config_json));
+                @elseif(!empty($preloadedTemplate))
+                    this.applyRichTemplate(this.preloadedTemplate);
                 @elseif(!empty($importedArtwork))
                     this.editor.addImageFromUrl('{{ $importedArtwork }}');
                 @else
@@ -1818,22 +2182,26 @@ function editorApp() {
         },
 
         /* ==================== WORKSPACE CONTROLS ==================== */
-        switchGarmentType(type) {
+        switchGarmentType(type, silent = false) {
             this.garmentType = type;
-            const productMap = {
-                'jersey': 3,
-                'bag': 5,
-                'tshirt': 2,
-                'hoodie': 1,
-                'cap': 4,
+            const fallbackMap = {
+                'hoodie': 3,
+                'tshirt': 4,
+                'jersey': 5,
+                'cap': 6,
+                'bag': 7,
             };
-            if (productMap[type]) {
-                this.productId = productMap[type];
+            const resolvedId = (this.productIdMap && this.productIdMap[type]) || fallbackMap[type];
+            if (resolvedId) {
+                this.productId = resolvedId;
             }
             const fabs = this.currentGarmentFabrics;
             if (fabs && fabs.length > 0) {
                 this.selectedFabricId = fabs[0].id;
                 this.selectedFabricName = fabs[0].name;
+            } else {
+                this.selectedFabricId = '';
+                this.selectedFabricName = '';
             }
             this.applyGarmentLayout();
             this.calcResponsiveScale();
@@ -1841,7 +2209,7 @@ function editorApp() {
             this.$nextTick(() => {
                 if (this.editor) this.editor.canvas.calcOffset();
             });
-            if (typeof window.showToast === 'function') {
+            if (!silent && typeof window.showToast === 'function') {
                 const names = {
                     'jersey': 'Apex Pro Esports Jersey',
                     'bag': 'Campus Minimalist Tote (Bag)',
@@ -1864,6 +2232,226 @@ function editorApp() {
             this.productColor = hex;
             if (this.editor) this.editor.productColor = hex;
             this.recalculateCost();
+        },
+
+        setSolidColor(hex) {
+            this.colorMode = 'solid';
+            this.setProductColor(hex);
+        },
+
+        applyGradientPreset(preset) {
+            if (!preset) return;
+            this.colorMode = 'gradient';
+            this.productColor = preset.c1;
+            this.productColorSecondary = preset.c2;
+            if (preset.angle) this.gradientAngle = preset.angle;
+            if (this.editor) this.editor.productColor = preset.c1;
+            this.recalculateCost();
+        },
+
+        async applyRichTemplate(tpl) {
+            if (!tpl || !this.editor || !window.fabric) return;
+
+            if (tpl.product_type && tpl.product_type !== this.garmentType) {
+                this.switchGarmentType(tpl.product_type, true);
+            }
+
+            this.activeTemplateId = tpl.id;
+            this.designTitle = tpl.name;
+            this.colorMode = tpl.color_mode || 'gradient';
+            this.productColor = tpl.color_primary || '#0F172A';
+            this.productColorSecondary = tpl.color_secondary || '#1D4ED8';
+            this.gradientAngle = tpl.gradient_angle || 'vertical';
+            this.jerseyPattern = tpl.pattern || 'solid';
+            this.jerseyAccentColor = tpl.accent_color || '#06B6D4';
+            this.editor.productColor = this.productColor;
+
+            const fabs = this.currentGarmentFabrics;
+            if (fabs && fabs.length > 0 && tpl.recommended_fabric) {
+                const matchFab = fabs.find(f => f.name === tpl.recommended_fabric);
+                if (matchFab) {
+                    this.selectedFabricId = matchFab.id;
+                    this.selectedFabricName = matchFab.name;
+                }
+            }
+
+            const gType = this.garmentType || 'jersey';
+            const confs = this.layoutConfigs[gType] || this.layoutConfigs.tshirt;
+            const fCfg = confs.front || { width: 300, height: 400 };
+            const bCfg = confs.back || fCfg;
+
+            const buildSideJson = (side) => new Promise((resolve) => {
+                const cfg = side === 'front' ? fCfg : bCfg;
+                const el = document.createElement('canvas');
+                el.width = cfg.width;
+                el.height = cfg.height;
+                const sc = new window.fabric.StaticCanvas(el, { width: cfg.width, height: cfg.height, backgroundColor: 'transparent' });
+
+                const finish = () => {
+                    const json = sc.toJSON(['id', 'name', 'locked', 'lockMovementX', 'lockMovementY', 'lockRotation', 'lockScalingX', 'lockScalingY']);
+                    try { sc.dispose(); } catch (e) {}
+                    resolve(json);
+                };
+
+                if (side === 'front') {
+                    const fSpec = tpl.front || {};
+                    const textColor = fSpec.text_color || '#FFFFFF';
+                    const fontFamily = fSpec.font_family || "'Space Grotesk', sans-serif";
+                    const isCap = gType === 'cap';
+                    const isBag = gType === 'bag';
+
+                    const addFrontTexts = () => {
+                        if (fSpec.team_text) {
+                            const teamFontSize = isCap ? 20 : (fSpec.team_text.length > 13 ? 21 : 25);
+                            const teamTop = isCap ? Math.round(cfg.height * 0.62) : (isBag ? Math.round(cfg.height * 0.50) : Math.round(cfg.height * 0.34));
+                            const teamObj = new window.fabric.IText(fSpec.team_text, {
+                                left: Math.round(cfg.width / 2),
+                                top: teamTop,
+                                originX: 'center',
+                                originY: 'top',
+                                fontSize: teamFontSize,
+                                fontFamily: fontFamily,
+                                fontWeight: 'bold',
+                                fill: textColor,
+                                textAlign: 'center',
+                                name: 'Team / Brand Title',
+                            });
+                            sc.add(teamObj);
+                        }
+
+                        if (fSpec.number_text && !isCap) {
+                            const numObj = new window.fabric.IText(String(fSpec.number_text), {
+                                left: Math.round(cfg.width / 2),
+                                top: Math.round(cfg.height * 0.45),
+                                originX: 'center',
+                                originY: 'top',
+                                fontSize: 64,
+                                fontFamily: 'Impact, sans-serif',
+                                fontWeight: 'bold',
+                                fill: textColor,
+                                textAlign: 'center',
+                                name: 'Front Number',
+                            });
+                            sc.add(numObj);
+                        }
+
+                        if (fSpec.sponsor_text) {
+                            const spTop = isCap ? Math.round(cfg.height * 0.78) : (isBag ? Math.round(cfg.height * 0.64) : (fSpec.number_text ? Math.round(cfg.height * 0.68) : Math.round(cfg.height * 0.48)));
+                            const spObj = new window.fabric.IText(fSpec.sponsor_text, {
+                                left: Math.round(cfg.width / 2),
+                                top: spTop,
+                                originX: 'center',
+                                originY: 'top',
+                                fontSize: isCap ? 12 : 14,
+                                fontFamily: "'Space Grotesk', sans-serif",
+                                fontWeight: 'bold',
+                                fill: textColor,
+                                opacity: 0.9,
+                                textAlign: 'center',
+                                name: 'Sponsor / Tagline',
+                            });
+                            sc.add(spObj);
+                        }
+                        finish();
+                    };
+
+                    if (tpl.crest_svg) {
+                        window.fabric.Image.fromURL(tpl.crest_svg, (img) => {
+                            if (img && img.width) {
+                                const logoSize = isCap ? 74 : (fSpec.logo_pos === 'chest_left' ? 58 : 102);
+                                img.scaleToWidth(logoSize);
+                                const leftPos = (fSpec.logo_pos === 'chest_left' && !isCap && !isBag)
+                                    ? Math.round(cfg.width * 0.65)
+                                    : Math.round((cfg.width - img.getScaledWidth()) / 2);
+                                const topPos = isCap
+                                    ? 14
+                                    : (fSpec.logo_pos === 'chest_left' ? 28 : Math.round(cfg.height * 0.14));
+                                img.set({
+                                    originX: 'left',
+                                    originY: 'top',
+                                    left: leftPos,
+                                    top: topPos,
+                                    name: 'Swap Crest Logo',
+                                });
+                                sc.add(img);
+                            }
+                            addFrontTexts();
+                        });
+                    } else {
+                        addFrontTexts();
+                    }
+                } else {
+                    const bSpec = tpl.back || {};
+                    const textColor = bSpec.text_color || '#FFFFFF';
+                    const fontFamily = bSpec.font_family || "'Space Grotesk', sans-serif";
+                    const isCap = gType === 'cap';
+
+                    if (bSpec.player_name) {
+                        const nameObj = new window.fabric.IText(bSpec.player_name, {
+                            left: Math.round(cfg.width / 2),
+                            top: isCap ? 26 : Math.round(cfg.height * 0.08),
+                            originX: 'center',
+                            originY: 'top',
+                            fontSize: isCap ? 18 : (bSpec.player_name.length > 12 ? 22 : 26),
+                            fontFamily: fontFamily,
+                            fontWeight: 'bold',
+                            fill: textColor,
+                            textAlign: 'center',
+                            name: 'Player / Member Name',
+                        });
+                        sc.add(nameObj);
+                    }
+
+                    if (bSpec.player_number) {
+                        const numObj = new window.fabric.IText(String(bSpec.player_number), {
+                            left: Math.round(cfg.width / 2),
+                            top: isCap ? 56 : Math.round(cfg.height * 0.22),
+                            originX: 'center',
+                            originY: 'top',
+                            fontSize: isCap ? 34 : 112,
+                            fontFamily: 'Impact, sans-serif',
+                            fontWeight: 'bold',
+                            fill: textColor,
+                            textAlign: 'center',
+                            name: 'Back Number / Year',
+                        });
+                        sc.add(numObj);
+                    }
+
+                    if (bSpec.sub_text && !isCap) {
+                        const subObj = new window.fabric.IText(bSpec.sub_text, {
+                            left: Math.round(cfg.width / 2),
+                            top: Math.round(cfg.height * 0.56),
+                            originX: 'center',
+                            originY: 'top',
+                            fontSize: 15,
+                            fontFamily: "'Space Grotesk', sans-serif",
+                            fontWeight: 'bold',
+                            fill: textColor,
+                            opacity: 0.85,
+                            textAlign: 'center',
+                            name: 'Back Sub Label',
+                        });
+                        sc.add(subObj);
+                    }
+
+                    finish();
+                }
+            });
+
+            const [frontJson, backJson] = await Promise.all([buildSideJson('front'), buildSideJson('back')]);
+            this.editor.loadDesignJSON({
+                product_color: this.productColor,
+                garment_size: this.garmentSize,
+                front_canvas: frontJson,
+                back_canvas: backJson,
+            });
+            this.recalculateCost();
+
+            if (this.mobileSheetOpen) this.closeMobileSheet();
+            if (typeof window.showToast === 'function') {
+                window.showToast('success', 'Loaded "' + tpl.name + '" — swap logo or edit text & order!');
+            }
         },
 
         zoomIn() {
@@ -2173,8 +2761,17 @@ function editorApp() {
             this.customizationId = design.id;
             this.designTitle = design.title;
             if (design.config) {
+                if (design.config.color_mode) {
+                    this.colorMode = design.config.color_mode;
+                }
                 if (design.config.product_color) {
                     this.setProductColor(design.config.product_color);
+                }
+                if (design.config.product_color_secondary) {
+                    this.productColorSecondary = design.config.product_color_secondary;
+                }
+                if (design.config.gradient_angle) {
+                    this.gradientAngle = design.config.gradient_angle;
                 }
                 if (design.config.garment_size) {
                     this.garmentSize = design.config.garment_size;
@@ -2185,6 +2782,12 @@ function editorApp() {
                 }
                 if (design.config.jersey_pattern) {
                     this.jerseyPattern = design.config.jersey_pattern;
+                }
+                if (design.config.jersey_accent_color) {
+                    this.jerseyAccentColor = design.config.jersey_accent_color;
+                }
+                if (design.config.template_id) {
+                    this.activeTemplateId = design.config.template_id;
                 }
                 if (this.editor && typeof this.editor.loadDesignJSON === 'function') {
                     this.editor.loadDesignJSON(design.config);
@@ -2254,11 +2857,16 @@ function editorApp() {
                         save_as_new: saveAsNew,
                         title: this.designTitle,
                         product_color: this.productColor,
+                        color_mode: this.colorMode,
+                        product_color_secondary: this.productColorSecondary,
+                        gradient_angle: this.gradientAngle,
                         garment_size: this.garmentSize,
                         current_view: this.activeView,
                         fabric_id: this.selectedFabricId,
                         fabric_name: this.selectedFabricName,
                         jersey_pattern: this.jerseyPattern,
+                        jersey_accent_color: this.jerseyAccentColor,
+                        template_id: this.activeTemplateId,
                         front_canvas: fullConfig.front_canvas,
                         back_canvas: fullConfig.back_canvas,
                         preview_front: previewFront,
@@ -2295,117 +2903,129 @@ function editorApp() {
 
         /* ==================== VECTOR SILHOUETTE GENERATORS ==================== */
         getGarmentSvgString(type, view, color) {
-            const c = color || '#1E1B4B';
-            switch (type) {
-                case 'jersey':
-                    if (view === 'back') {
-                        return `<svg xmlns="http://www.w3.org/2000/svg" width="620" height="680" viewBox="0 0 620 680" fill="none">
-                            <path fill="${c}" d="M195,65 L270,120 L350,120 L425,65 L575,135 L510,250 L445,225 L445,640 L175,640 L175,225 L110,250 L45,135 Z" stroke="#334155" stroke-width="2" />
-                            <path d="M195,65 L270,120 L175,225 L110,250 L45,135 Z" fill="rgba(255,255,255,0.08)" stroke="#475569" stroke-width="1.5" />
-                            <path d="M425,65 L350,120 L445,225 L510,250 L575,135 Z" fill="rgba(255,255,255,0.08)" stroke="#475569" stroke-width="1.5" />
-                            <path d="M175,225 L215,250 L215,640 L175,640 Z" fill="rgba(0,0,0,0.3)" stroke="#475569" stroke-width="1.5" />
-                            <path d="M445,225 L405,250 L405,640 L445,640 Z" fill="rgba(0,0,0,0.3)" stroke="#475569" stroke-width="1.5" />
-                            <path d="M260,115 C280,135 340,135 360,115 C340,125 280,125 260,115 Z" fill="rgba(0,0,0,0.35)" stroke="#64748B" stroke-width="2" />
-                            <line x1="220" y1="180" x2="400" y2="180" stroke="rgba(124,58,237,0.4)" stroke-dasharray="4 4" stroke-width="2" />
-                            <line x1="45" y1="135" x2="110" y2="250" stroke="#7C3AED" stroke-width="4" />
-                            <line x1="575" y1="135" x2="510" y2="250" stroke="#7C3AED" stroke-width="4" />
-                            <line x1="175" y1="630" x2="445" y2="630" stroke="rgba(0,0,0,0.25)" stroke-width="3" />
-                        </svg>`;
-                    }
-                    return `<svg xmlns="http://www.w3.org/2000/svg" width="620" height="680" viewBox="0 0 620 680" fill="none">
-                        <path fill="${c}" d="M195,65 L270,120 L350,120 L425,65 L575,135 L510,250 L445,225 L445,640 L175,640 L175,225 L110,250 L45,135 Z" stroke="#334155" stroke-width="2" />
-                        <path d="M195,65 L270,120 L175,225 L110,250 L45,135 Z" fill="rgba(255,255,255,0.08)" stroke="#475569" stroke-width="1.5" />
-                        <path d="M425,65 L350,120 L445,225 L510,250 L575,135 Z" fill="rgba(255,255,255,0.08)" stroke="#475569" stroke-width="1.5" />
-                        <path d="M175,225 L215,250 L215,640 L175,640 Z" fill="rgba(0,0,0,0.3)" stroke="#475569" stroke-width="1.5" />
-                        <path d="M445,225 L405,250 L405,640 L445,640 Z" fill="rgba(0,0,0,0.3)" stroke="#475569" stroke-width="1.5" />
-                        <path d="M268,120 L352,120 L310,165 Z" fill="rgba(0,0,0,0.35)" stroke="#64748B" stroke-width="2" />
-                        <path d="M272,120 L310,158 L348,120" stroke="#7C3AED" stroke-width="4" fill="none" />
-                        <line x1="45" y1="135" x2="110" y2="250" stroke="#7C3AED" stroke-width="4" />
-                        <line x1="575" y1="135" x2="510" y2="250" stroke="#7C3AED" stroke-width="4" />
-                        <line x1="175" y1="630" x2="445" y2="630" stroke="rgba(0,0,0,0.25)" stroke-width="3" />
-                    </svg>`;
+            const c1 = color || this.productColor || '#1E1B4B';
+            const c2 = (this.colorMode === 'gradient' && this.productColorSecondary) ? this.productColorSecondary : c1;
+            const coords = this.gradCoords;
+            const accent = this.jerseyAccentColor || '#06B6D4';
+            const pat = this.jerseyPattern || 'solid';
+            const isRadial = (this.colorMode === 'gradient' && this.gradientAngle === 'radial');
+            const bodyFill = isRadial ? 'url(#expBodyRadial)' : 'url(#expBodyGrad)';
 
-                case 'bag':
+            const gradDefs = `
+                <linearGradient id="expBodyGrad" x1="${coords.x1}" y1="${coords.y1}" x2="${coords.x2}" y2="${coords.y2}">
+                    <stop offset="0%" stop-color="${c1}" />
+                    <stop offset="100%" stop-color="${c2}" />
+                </linearGradient>
+                <radialGradient id="expBodyRadial" cx="50%" cy="44%" r="60%">
+                    <stop offset="0%" stop-color="${c1}" />
+                    <stop offset="100%" stop-color="${c2}" />
+                </radialGradient>
+                <pattern id="expHex" width="24" height="41.569" patternUnits="userSpaceOnUse" patternTransform="scale(0.85)">
+                    <path d="M12,0 L24,6.928 L24,20.785 L12,27.713 L0,20.785 L0,6.928 Z" fill="none" stroke="${accent}" stroke-width="1.4" opacity="0.45"/>
+                    <path d="M0,41.569 L12,34.641 L24,41.569" fill="none" stroke="${accent}" stroke-width="1.4" opacity="0.45"/>
+                </pattern>
+                <pattern id="expShards" width="80" height="80" patternUnits="userSpaceOnUse">
+                    <polygon points="0,0 40,20 20,60" fill="${accent}" opacity="0.16"/>
+                    <polygon points="40,20 80,0 80,45" fill="#000000" opacity="0.14"/>
+                    <polygon points="20,60 60,40 80,80 0,80" fill="${accent}" opacity="0.10"/>
+                </pattern>
+                <pattern id="expWeb" width="90" height="90" patternUnits="userSpaceOnUse">
+                    <path d="M0,20 L35,5 L70,30 L90,15 M15,0 L40,45 L10,85 M40,45 L85,60 L60,90 M35,5 L40,45" fill="none" stroke="${accent}" stroke-width="1.4" opacity="0.38"/>
+                </pattern>
+                <pattern id="expCamo" width="110" height="110" patternUnits="userSpaceOnUse">
+                    <path d="M10,20 C30,5 50,25 42,48 C30,62 5,50 10,20 Z" fill="${accent}" opacity="0.28"/>
+                    <path d="M65,10 C90,15 100,45 80,60 C60,65 55,35 65,10 Z" fill="#000000" opacity="0.28"/>
+                </pattern>`;
+
+            const patternOverlay = () => {
+                if (pat === 'geometric_shards') return `<rect x="30" y="60" width="560" height="600" fill="url(#expShards)" />`;
+                if (pat === 'polygonal_web') return `<rect x="30" y="60" width="560" height="600" fill="url(#expWeb)" />`;
+                if (pat === 'camo_splash') return `<rect x="30" y="60" width="560" height="600" fill="url(#expCamo)" />`;
+                if (pat === 'hex_mesh') return `<rect x="30" y="60" width="560" height="600" fill="url(#expHex)" />`;
+                if (pat === 'diagonal_slash') return `<line x1="120" y1="470" x2="495" y2="185" stroke="${accent}" stroke-width="18" opacity="0.85" /><line x1="140" y1="535" x2="490" y2="270" stroke="${accent}" stroke-width="7" opacity="0.65" />`;
+                if (pat === 'halftone_v') return `<polygon points="175,135 310,285 445,135 445,195 310,345 175,195" fill="${accent}" opacity="0.24" /><path d="M185,90 L310,205 L435,90" fill="none" stroke="${accent}" stroke-width="9" stroke-linecap="round" opacity="0.85"/>`;
+                if (pat === 'cyber_stripes') return `<path d="M100,160 L380,640" stroke="${accent}" stroke-width="38" opacity="0.5" /><path d="M150,140 L430,620" stroke="${accent}" stroke-width="14" opacity="0.6" />`;
+                if (pat === 'chevron_rise') return `<g fill="none" stroke="${accent}" stroke-width="10" opacity="0.75"><polyline points="220,350 310,295 400,350" /><polyline points="205,435 310,375 415,435" /></g>`;
+                if (pat === 'retro_hoops') return `<rect x="150" y="255" width="320" height="26" fill="${accent}" opacity="0.78" />`;
+                if (pat === 'side_panels') return `<rect x="175" y="230" width="32" height="420" fill="${accent}" opacity="0.82" /><rect x="413" y="230" width="32" height="420" fill="${accent}" opacity="0.82" />`;
+                if (pat === 'varsity_split') return `<rect x="310" y="65" width="270" height="585" fill="${accent}" opacity="0.45" />`;
+                return '';
+            };
+
+            switch (type) {
+                case 'jersey': {
+                    const bodyPath = `M190,68 C225,95 270,118 310,122 C350,118 395,95 430,68 L578,140 C555,185 530,230 505,265 L445,230 L445,635 C445,645 435,650 420,650 L200,650 C185,650 175,645 175,635 L175,230 L115,265 C90,230 65,185 42,140 Z`;
+                    const collar = view === 'back'
+                        ? `<path d="M255,108 C280,128 340,128 365,108 C345,120 275,120 255,108 Z" fill="#0B132B" stroke="#64748B" stroke-width="2.5" />`
+                        : `<path d="M260,112 L360,112 L310,172 Z" fill="#0B132B" stroke="#64748B" stroke-width="2.5" /><path d="M264,112 L310,165 L356,112" stroke="${accent}" stroke-width="4.5" fill="none" stroke-linecap="round" />`;
                     return `<svg xmlns="http://www.w3.org/2000/svg" width="620" height="680" viewBox="0 0 620 680" fill="none">
+                        <defs>${gradDefs}<clipPath id="expClip"><path d="${bodyPath}"/></clipPath></defs>
+                        <path fill="${bodyFill}" d="${bodyPath}" stroke="#334155" stroke-width="2.5" />
+                        <g clip-path="url(#expClip)">${patternOverlay()}</g>
+                        <path d="M175,230 C195,260 200,320 200,650 L175,650 Z" fill="rgba(0,0,0,0.3)" />
+                        <path d="M445,230 C425,260 420,320 420,650 L445,650 Z" fill="rgba(0,0,0,0.3)" />
+                        <line x1="42" y1="140" x2="115" y2="265" stroke="${accent}" stroke-width="6" stroke-linecap="round" />
+                        <line x1="578" y1="140" x2="505" y2="265" stroke="${accent}" stroke-width="6" stroke-linecap="round" />
+                        ${collar}
+                    </svg>`;
+                }
+
+                case 'bag': {
+                    const bagPath = `M120,200 L500,200 L475,640 C475,655 460,665 440,665 L180,665 C160,665 145,655 145,640 Z`;
+                    return `<svg xmlns="http://www.w3.org/2000/svg" width="620" height="680" viewBox="0 0 620 680" fill="none">
+                        <defs>${gradDefs}<clipPath id="expClip"><path d="${bagPath}"/></clipPath></defs>
                         <path d="M235,210 C235,40 250,25 310,25 C370,25 385,40 385,210" fill="none" stroke="#1E293B" stroke-width="20" stroke-linecap="round" />
                         <path d="M235,210 C235,40 250,25 310,25 C370,25 385,40 385,210" fill="none" stroke="#475569" stroke-width="12" stroke-linecap="round" />
-                        <path fill="${c}" d="M120,200 L500,200 L475,640 C475,655 460,665 440,665 L180,665 C160,665 145,655 145,640 Z" stroke="#334155" stroke-width="3" />
+                        <path fill="${bodyFill}" d="${bagPath}" stroke="#334155" stroke-width="3" />
+                        <g clip-path="url(#expClip)">${patternOverlay()}</g>
                         <rect x="120" y="200" width="380" height="25" fill="rgba(0,0,0,0.2)" stroke="#475569" stroke-width="1.5" />
-                        <line x1="120" y1="225" x2="500" y2="225" stroke="rgba(255,255,255,0.15)" stroke-width="2" />
-                        <g stroke="#94A3B8" stroke-width="1.5" fill="none">
-                            <rect x="223" y="202" width="24" height="24" rx="2" />
-                            <line x1="223" y1="202" x2="247" y2="226" />
-                            <line x1="247" y1="202" x2="223" y2="226" />
-                            <rect x="373" y="202" width="24" height="24" rx="2" />
-                            <line x1="373" y1="202" x2="397" y2="226" />
-                            <line x1="397" y1="202" x2="373" y2="226" />
-                        </g>
-                        <line x1="145" y1="225" x2="160" y2="640" stroke="rgba(0,0,0,0.25)" stroke-width="2" />
-                        <line x1="475" y1="225" x2="460" y2="640" stroke="rgba(0,0,0,0.25)" stroke-width="2" />
-                        <line x1="160" y1="640" x2="460" y2="640" stroke="rgba(0,0,0,0.3)" stroke-width="2" />
                     </svg>`;
+                }
 
-                case 'hoodie':
-                    if (view === 'back') {
-                        return `<svg xmlns="http://www.w3.org/2000/svg" width="620" height="680" viewBox="0 0 620 680" fill="none">
-                            <path fill="${c}" d="M190,80 C230,120 390,120 430,80 L585,150 L520,380 L465,360 L465,640 L155,640 L155,360 L100,380 L35,150 Z" stroke="#334155" stroke-width="2" />
-                            <path d="M190,80 C200,10 420,10 430,80 C390,105 230,105 190,80 Z" fill="${c}" stroke="#334155" stroke-width="2" />
-                            <path d="M210,80 C230,35 390,35 410,80" stroke="rgba(0,0,0,0.25)" stroke-width="2" fill="none" />
-                            <rect x="155" y="605" width="310" height="35" fill="rgba(0,0,0,0.22)" stroke="#475569" stroke-width="1.5" />
-                        </svg>`;
-                    }
+                case 'hoodie': {
+                    const hoodiePath = `M190,82 C225,115 395,115 430,82 L588,155 C565,270 540,380 515,400 L460,375 L460,635 C460,645 450,650 435,650 L185,650 C170,650 160,645 160,635 L160,375 L105,400 C80,380 55,270 32,155 Z`;
+                    const frontDetails = view === 'back'
+                        ? `<path d="M220,85 C250,150 370,150 400,85 Z" fill="rgba(0,0,0,0.3)" stroke="#475569" stroke-width="2" />`
+                        : `<line x1="285" y1="110" x2="280" y2="230" stroke="#CBD5E1" stroke-width="4" stroke-linecap="round" /><line x1="335" y1="110" x2="340" y2="230" stroke="#CBD5E1" stroke-width="4" stroke-linecap="round" /><path d="M210,470 L410,470 L445,605 L175,605 Z" fill="rgba(0,0,0,0.22)" stroke="#475569" stroke-width="2" />`;
                     return `<svg xmlns="http://www.w3.org/2000/svg" width="620" height="680" viewBox="0 0 620 680" fill="none">
-                        <path fill="${c}" d="M190,80 C230,120 390,120 430,80 L585,150 L520,380 L465,360 L465,640 L155,640 L155,360 L100,380 L35,150 Z" stroke="#334155" stroke-width="2" />
-                        <path d="M195,85 C205,15 415,15 425,85 C390,55 230,55 195,85 Z" fill="rgba(0,0,0,0.25)" stroke="#475569" stroke-width="2" />
-                        <path d="M210,80 C220,30 400,30 410,80 C380,65 240,65 210,80 Z" fill="${c}" />
-                        <line x1="285" y1="110" x2="280" y2="230" stroke="#CBD5E1" stroke-width="4" stroke-linecap="round" />
-                        <circle cx="280" cy="235" r="5" fill="#94A3B8" />
-                        <line x1="335" y1="110" x2="340" y2="230" stroke="#CBD5E1" stroke-width="4" stroke-linecap="round" />
-                        <circle cx="340" cy="235" r="5" fill="#94A3B8" />
-                        <path d="M215,480 L405,480 L435,595 L185,595 Z" fill="rgba(0,0,0,0.18)" stroke="#475569" stroke-width="2" />
-                        <line x1="215" y1="480" x2="185" y2="595" stroke="rgba(255,255,255,0.15)" stroke-width="2" />
-                        <line x1="405" y1="480" x2="435" y2="595" stroke="rgba(255,255,255,0.15)" stroke-width="2" />
-                        <rect x="155" y="605" width="310" height="35" fill="rgba(0,0,0,0.22)" stroke="#475569" stroke-width="1.5" />
+                        <defs>${gradDefs}<clipPath id="expClip"><path d="${hoodiePath}"/></clipPath></defs>
+                        <path fill="${bodyFill}" d="${hoodiePath}" stroke="#334155" stroke-width="2.5" />
+                        <g clip-path="url(#expClip)">${patternOverlay()}</g>
+                        <path d="M190,82 C200,10 420,10 430,82 C390,52 230,52 190,82 Z" fill="rgba(0,0,0,0.35)" stroke="#475569" stroke-width="2" />
+                        <path d="M205,78 C215,22 405,22 415,78 C380,62 240,62 205,78 Z" fill="${bodyFill}" />
+                        ${frontDetails}
+                        <rect x="160" y="615" width="300" height="35" fill="rgba(0,0,0,0.25)" stroke="#475569" stroke-width="1.5" />
                     </svg>`;
+                }
 
-                case 'cap':
-                    if (view === 'back') {
-                        return `<svg xmlns="http://www.w3.org/2000/svg" width="620" height="680" viewBox="0 0 620 680" fill="none">
-                            <path fill="${c}" d="M140,430 C140,220 220,130 310,130 C400,130 480,220 480,430 Z" stroke="#334155" stroke-width="2" />
-                            <line x1="310" y1="130" x2="310" y2="430" stroke="#475569" stroke-width="2" />
-                            <ellipse cx="310" cy="130" rx="14" ry="10" fill="rgba(0,0,0,0.35)" stroke="#64748B" stroke-width="2" />
-                            <path d="M250,430 C270,390 350,390 370,430 Z" fill="#0F172A" stroke="#475569" stroke-width="2" />
-                            <rect x="260" y="420" width="100" height="18" rx="4" fill="#334155" />
-                        </svg>`;
-                    }
+                case 'cap': {
+                    const crownPath = `M165,420 C165,210 230,135 310,135 C390,135 455,210 455,420 Z`;
+                    const extra = view === 'back'
+                        ? `<path d="M235,420 C250,360 370,360 385,420 Z" fill="#0B132B" stroke="#475569" stroke-width="2" /><rect x="235" y="405" width="150" height="20" rx="4" fill="#1E293B" stroke="#475569" stroke-width="1.5" />`
+                        : `<path d="M145,418 C180,515 440,515 475,418 C415,448 205,448 145,418 Z" fill="${bodyFill}" stroke="#334155" stroke-width="2.5" />`;
                     return `<svg xmlns="http://www.w3.org/2000/svg" width="620" height="680" viewBox="0 0 620 680" fill="none">
-                        <path fill="${c}" d="M140,430 C140,220 220,130 310,130 C400,130 480,220 480,430 Z" stroke="#334155" stroke-width="2" />
-                        <line x1="310" y1="130" x2="310" y2="430" stroke="#475569" stroke-width="2" />
-                        <path d="M310,130 C250,220 210,330 190,430" stroke="#475569" stroke-width="1.5" />
-                        <path d="M310,130 C370,220 410,330 430,430" stroke="#475569" stroke-width="1.5" />
-                        <ellipse cx="310" cy="130" rx="14" ry="10" fill="rgba(0,0,0,0.35)" stroke="#64748B" stroke-width="2" />
-                        <path d="M120,430 C150,530 470,530 500,430 C420,470 200,470 120,430 Z" fill="rgba(0,0,0,0.3)" stroke="#334155" stroke-width="2" />
-                        <path d="M140,435 C170,510 450,510 480,435" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" fill="none" />
+                        <defs>${gradDefs}</defs>
+                        <path fill="${bodyFill}" d="${crownPath}" stroke="#334155" stroke-width="2.5" />
+                        <line x1="310" y1="135" x2="310" y2="420" stroke="#475569" stroke-width="2" />
+                        <ellipse cx="310" cy="135" rx="14" ry="9" fill="${accent}" stroke="#64748B" stroke-width="2" />
+                        ${extra}
                     </svg>`;
+                }
 
                 case 'tshirt':
-                default:
-                    if (view === 'back') {
-                        return `<svg xmlns="http://www.w3.org/2000/svg" width="620" height="680" viewBox="0 0 620 680" fill="none">
-                            <path fill="${c}" d="M200,60 C230,110 390,110 420,60 L570,140 L500,260 L440,230 L440,640 L180,640 L180,230 L120,260 L50,140 Z" stroke="#334155" stroke-width="2" />
-                            <path d="M200,60 C230,85 390,85 420,60 C390,75 230,75 200,60 Z" fill="rgba(0,0,0,0.25)" stroke="#475569" stroke-width="2" />
-                            <line x1="180" y1="230" x2="165" y2="120" stroke="rgba(255,255,255,0.12)" stroke-width="2" />
-                            <line x1="440" y1="230" x2="455" y2="120" stroke="rgba(255,255,255,0.12)" stroke-width="2" />
-                            <line x1="180" y1="620" x2="440" y2="620" stroke="rgba(0,0,0,0.18)" stroke-width="2" />
-                        </svg>`;
-                    }
+                default: {
+                    const teePath = `M195,65 C225,108 395,108 425,65 L572,142 C545,190 520,240 495,270 L442,235 L442,640 C442,648 435,650 420,650 L200,650 C185,650 178,648 178,640 L178,235 L125,270 C100,240 75,190 48,142 Z`;
+                    const collar = view === 'back'
+                        ? `<path d="M195,65 C225,85 395,85 425,65 C395,78 225,78 195,65 Z" fill="rgba(0,0,0,0.3)" stroke="#475569" stroke-width="2" />`
+                        : `<path d="M195,65 C225,115 395,115 425,65 C395,95 225,95 195,65 Z" fill="rgba(0,0,0,0.3)" stroke="#475569" stroke-width="2" />`;
                     return `<svg xmlns="http://www.w3.org/2000/svg" width="620" height="680" viewBox="0 0 620 680" fill="none">
-                        <path fill="${c}" d="M200,60 C230,110 390,110 420,60 L570,140 L500,260 L440,230 L440,640 L180,640 L180,230 L120,260 L50,140 Z" stroke="#334155" stroke-width="2" />
-                        <path d="M200,60 C230,115 390,115 420,60 C390,95 230,95 200,60 Z" fill="rgba(0,0,0,0.25)" stroke="#475569" stroke-width="2" />
-                        <line x1="180" y1="230" x2="165" y2="120" stroke="rgba(255,255,255,0.12)" stroke-width="2" />
-                        <line x1="440" y1="230" x2="455" y2="120" stroke="rgba(255,255,255,0.12)" stroke-width="2" />
-                        <line x1="180" y1="620" x2="440" y2="620" stroke="rgba(0,0,0,0.18)" stroke-width="2" />
+                        <defs>${gradDefs}<clipPath id="expClip"><path d="${teePath}"/></clipPath></defs>
+                        <path fill="${bodyFill}" d="${teePath}" stroke="#334155" stroke-width="2.5" />
+                        <g clip-path="url(#expClip)">${patternOverlay()}</g>
+                        ${collar}
+                        <line x1="178" y1="628" x2="442" y2="628" stroke="rgba(0,0,0,0.22)" stroke-width="2" />
                     </svg>`;
+                }
             }
         },
 
@@ -2857,10 +3477,15 @@ function editorApp() {
                     if (typeof this.threeEngine.setProductType === 'function') {
                         this.threeEngine.setProductType(target3dType);
                     }
-                    this.threeEngine.setProductColor(this.productColor);
                     if (typeof this.threeEngine.setAccentColor === 'function' && this.jerseyAccentColor) {
                         this.threeEngine.setAccentColor(this.jerseyAccentColor);
                     }
+                }
+
+                if (this.colorMode === 'gradient' && typeof this.threeEngine.setProductGradient === 'function') {
+                    this.threeEngine.setProductGradient(this.productColor, this.productColorSecondary, this.gradientAngle);
+                } else {
+                    this.threeEngine.setProductColor(this.productColor);
                 }
 
                 if (typeof this.threeEngine.onWindowResize === 'function') {
@@ -2964,11 +3589,16 @@ function editorApp() {
                         customization_id: this.customizationId || '',
                         title: this.designTitle,
                         product_color: this.productColor,
+                        color_mode: this.colorMode,
+                        product_color_secondary: this.productColorSecondary,
+                        gradient_angle: this.gradientAngle,
                         garment_size: this.garmentSize,
                         current_view: this.activeView,
                         fabric_id: this.selectedFabricId,
                         fabric_name: this.selectedFabricName,
                         jersey_pattern: this.jerseyPattern,
+                        jersey_accent_color: this.jerseyAccentColor,
+                        template_id: this.activeTemplateId,
                         front_canvas: fullConfig.front_canvas,
                         back_canvas: fullConfig.back_canvas,
                         preview_front: previewFront,

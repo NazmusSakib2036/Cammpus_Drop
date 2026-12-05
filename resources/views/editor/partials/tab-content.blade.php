@@ -117,21 +117,39 @@
     </div>
 </div>
 
-<!-- TAB 4: TEMPLATES -->
-<div x-show="activeSidebarTab === 'templates'" class="space-y-3">
-    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Ready Campus Themes</h3>
-    
+<!-- TAB 4: TEMPLATES (100+ Editable Pro Templates) -->
+<div x-show="activeSidebarTab === 'templates'" class="space-y-3" x-data="{ tplFilter: 'current', tplSearch: '' }">
+    <div class="flex items-center justify-between">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Pro Merch Templates</h3>
+        <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-violet-500/15 text-violet-600 dark:text-violet-300" x-text="(templateCatalog || []).length + ' Designs'"></span>
+    </div>
+
+    <!-- Filter Pills & Search -->
+    <div class="flex items-center gap-1.5">
+        <button type="button" @click="tplFilter = 'current'" :class="tplFilter === 'current' ? 'bg-violet-600 text-white font-black shadow-sm' : 'bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400'" class="flex-1 py-1.5 px-2 rounded-xl text-[10px] transition capitalize" x-text="'This ' + garmentType + ' (20)'"></button>
+        <button type="button" @click="tplFilter = 'all'" :class="tplFilter === 'all' ? 'bg-violet-600 text-white font-black shadow-sm' : 'bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400'" class="flex-1 py-1.5 px-2 rounded-xl text-[10px] transition">All Products (100)</button>
+    </div>
+
+    <input type="text" x-model="tplSearch" placeholder="Search template, club, sport..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-violet-500">
+
     <div class="space-y-2">
-        <template x-for="(theme, key) in readyThemes" :key="key">
-            <button type="button" @click="applyTemplate(key)" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 hover:border-violet-500/50 text-left transition flex items-center gap-3 group shadow-sm">
-                <div class="w-10 h-10 rounded-lg p-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shrink-0 flex items-center justify-center">
-                    <img :src="theme.graphicSvg" :alt="theme.name" class="w-full h-full object-contain">
+        <template x-for="tpl in (templateCatalog || []).filter(t => (tplFilter === 'all' || t.product_type === garmentType) && (!tplSearch || (t.name + ' ' + t.subtitle + ' ' + t.category_tag).toLowerCase().includes(tplSearch.toLowerCase())))" :key="tpl.id">
+            <button type="button" @click="applyRichTemplate(tpl)" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 hover:border-violet-500/50 text-left transition flex items-center gap-3 group shadow-sm">
+                <div class="w-11 h-11 rounded-xl p-1.5 border border-slate-200 dark:border-slate-700 shrink-0 flex items-center justify-center shadow-inner"
+                     :style="`background: linear-gradient(135deg, ${tpl.color_primary}, ${tpl.color_secondary});`">
+                    <img :src="tpl.crest_svg" :alt="tpl.name" class="w-full h-full object-contain drop-shadow">
                 </div>
-                <div class="flex-1 truncate">
-                    <div class="text-xs font-bold text-slate-900 dark:text-white group-hover:text-violet-600 dark:group-hover:text-violet-300 transition" x-text="theme.name"></div>
-                    <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate" x-text="theme.subtitle"></div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-xs font-bold text-slate-900 dark:text-white group-hover:text-violet-600 dark:group-hover:text-violet-300 transition truncate" x-text="tpl.name"></span>
+                    </div>
+                    <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate" x-text="tpl.subtitle"></div>
+                    <div class="flex items-center gap-1.5 mt-0.5">
+                        <span class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-violet-500/10 text-violet-600 dark:text-violet-300 uppercase" x-text="tpl.product_type"></span>
+                        <span class="text-[9px] text-slate-400 truncate" x-text="tpl.category_tag"></span>
+                    </div>
                 </div>
-                <span class="w-4 h-4 rounded-full border border-slate-300 dark:border-slate-600 shrink-0 shadow-sm" :style="'background-color:' + theme.color"></span>
+                <span class="w-5 h-5 rounded-full border border-white/40 shrink-0 shadow-sm" :style="`background: linear-gradient(135deg, ${tpl.color_primary}, ${tpl.color_secondary});`"></span>
             </button>
         </template>
     </div>
