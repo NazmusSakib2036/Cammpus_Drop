@@ -249,6 +249,9 @@ class EditorWorkflowTest extends TestCase
         $editorRes->assertSee('All Sections');
         $editorRes->assertSee('Primary Body CMYK Code');
         $editorRes->assertSee('Adobe Illustrator Print');
+        $editorRes->assertSee('getFlatSectionSvgString');
+        $editorRes->assertSee('cdShardsPat');
+        $editorRes->assertSee('capBodyClip');
         $editorRes->assertSee('<g x-show="jerseyPattern === \'diagonal_slash\'"', false);
         $editorRes->assertDontSee('<template x-if="jerseyPattern === \'diagonal_slash\'"', false);
 
@@ -273,6 +276,8 @@ class EditorWorkflowTest extends TestCase
         $aiExportRes->assertHeader('content-type', 'application/postscript');
         $this->assertStringStartsWith('%PDF-1.4', $aiExportRes->getContent());
         $this->assertStringContainsString('FRONT BODICE PANEL', $aiExportRes->getContent());
+        $this->assertStringContainsString('ASSEMBLED FRONT & BACK MOCKUPS', $aiExportRes->getContent());
+        $this->assertStringContainsString('W n', $aiExportRes->getContent());
         $this->assertStringContainsString('CMYK(', $aiExportRes->getContent());
 
         // 3. Save design & place order -> Admin can view All-Section SVG sheet and download .AI file

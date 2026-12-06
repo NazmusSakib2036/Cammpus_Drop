@@ -808,6 +808,39 @@
         <!-- CENTER: CREATIVE VIRTUAL STUDIO STAGE -->
         <div class="flex-1 bg-slate-100/60 dark:bg-[#07090E] flex flex-col relative overflow-hidden transition-colors pb-14 lg:pb-0"
              id="stage-viewport">
+            <!-- Shared Reactive SVG Pattern Definitions for all 5 Garments & All-Sections Board -->
+            <svg class="w-0 h-0 absolute pointer-events-none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <pattern id="cdHexPat" width="24" height="41.569" patternUnits="userSpaceOnUse" patternTransform="scale(0.85)">
+                        <path d="M12,0 L24,6.928 L24,20.785 L12,27.713 L0,20.785 L0,6.928 Z" fill="none" :stroke="jerseyAccentColor" stroke-width="1.5" opacity="0.48"/>
+                        <path d="M0,41.569 L12,34.641 L24,41.569" fill="none" :stroke="jerseyAccentColor" stroke-width="1.5" opacity="0.48"/>
+                    </pattern>
+                    <pattern id="cdShardsPat" width="80" height="80" patternUnits="userSpaceOnUse">
+                        <polygon points="0,0 40,20 20,60" :fill="jerseyAccentColor" opacity="0.20"/>
+                        <polygon points="40,20 80,0 80,45" fill="#000000" opacity="0.16"/>
+                        <polygon points="20,60 60,40 80,80 0,80" :fill="jerseyAccentColor" opacity="0.12"/>
+                        <polygon points="40,20 60,40 20,60" fill="#FFFFFF" opacity="0.09"/>
+                    </pattern>
+                    <pattern id="cdWebPat" width="90" height="90" patternUnits="userSpaceOnUse">
+                        <path d="M0,20 L35,5 L70,30 L90,15 M15,0 L40,45 L10,85 M40,45 L85,60 L60,90 M35,5 L40,45" fill="none" :stroke="jerseyAccentColor" stroke-width="1.6" opacity="0.45"/>
+                        <polygon points="35,5 70,30 40,45" :fill="jerseyAccentColor" opacity="0.12"/>
+                    </pattern>
+                    <pattern id="cdCamoPat" width="110" height="110" patternUnits="userSpaceOnUse">
+                        <path d="M10,20 C30,5 50,25 42,48 C30,62 5,50 10,20 Z" :fill="jerseyAccentColor" opacity="0.30"/>
+                        <path d="M65,10 C90,15 100,45 80,60 C60,65 55,35 65,10 Z" fill="#000000" opacity="0.28"/>
+                        <path d="M25,75 C50,62 75,80 65,102 C42,108 18,95 25,75 Z" :fill="jerseyAccentColor" opacity="0.22"/>
+                    </pattern>
+                    <pattern id="cdCircuitPat" width="100" height="100" patternUnits="userSpaceOnUse">
+                        <path d="M0,25 H32 L48,42 H80 M20,80 H55 L72,62 H100 M48,0 V20" fill="none" :stroke="jerseyAccentColor" stroke-width="1.8" opacity="0.48"/>
+                        <circle cx="80" cy="42" r="3" :fill="jerseyAccentColor" opacity="0.7"/>
+                        <circle cx="20" cy="80" r="3" :fill="jerseyAccentColor" opacity="0.7"/>
+                    </pattern>
+                    <linearGradient id="cdSpeedGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" :stop-color="jerseyAccentColor" stop-opacity="0.92" />
+                        <stop offset="100%" :stop-color="jerseyAccentColor" stop-opacity="0.16" />
+                    </linearGradient>
+                </defs>
+            </svg>
             
             <!-- Ambient Spotlight Glows behind garment -->
             <div class="absolute inset-0 studio-glow-violet pointer-events-none"></div>
@@ -895,6 +928,8 @@
                                                 <g x-show="jerseyPattern === 'varsity_split'"><rect x="150" y="0" width="150" height="365" :fill="jerseyAccentColor" opacity="0.5"/></g>
                                                 <g x-show="jerseyPattern === 'chevron_rise'" fill="none" :stroke="jerseyAccentColor" stroke-width="9" opacity="0.8"><polyline points="55,215 150,155 245,215"/><polyline points="45,280 150,220 255,280"/></g>
                                                 <g x-show="jerseyPattern === 'retro_hoops'"><rect x="15" y="135" width="270" height="24" :fill="jerseyAccentColor" opacity="0.82"/></g>
+                                                <g x-show="jerseyPattern === 'minimal_crest'" fill="none"><rect x="42" y="60" width="216" height="260" rx="16" :stroke="jerseyAccentColor" stroke-width="2" stroke-dasharray="8 5" opacity="0.48"/></g>
+                                                <g x-show="jerseyPattern === 'circuit'"><rect x="15" y="0" width="270" height="365" fill="url(#cdCircuitPat)"/></g>
                                             </g>
                                             <path d="M95,4 L150,56 L205,4 L285,28 L285,358 L15,358 L15,28 Z" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="5 3"/>
                                             <path d="M95,4 L150,56 L205,4" fill="none" :stroke="collarColor" stroke-width="5" stroke-linecap="round"/>
@@ -929,6 +964,8 @@
                                                 <g x-show="jerseyPattern === 'varsity_split'"><rect x="150" y="0" width="150" height="365" :fill="jerseyAccentColor" opacity="0.5"/></g>
                                                 <g x-show="jerseyPattern === 'chevron_rise'" fill="none" :stroke="jerseyAccentColor" stroke-width="9" opacity="0.8"><polyline points="55,215 150,155 245,215"/><polyline points="45,280 150,220 255,280"/></g>
                                                 <g x-show="jerseyPattern === 'retro_hoops'"><rect x="15" y="135" width="270" height="24" :fill="jerseyAccentColor" opacity="0.82"/></g>
+                                                <g x-show="jerseyPattern === 'minimal_crest'" fill="none"><rect x="42" y="60" width="216" height="260" rx="16" :stroke="jerseyAccentColor" stroke-width="2" stroke-dasharray="8 5" opacity="0.48"/></g>
+                                                <g x-show="jerseyPattern === 'circuit'"><rect x="15" y="0" width="270" height="365" fill="url(#cdCircuitPat)"/></g>
                                             </g>
                                             <path d="M95,4 C120,24 180,24 205,4 L285,28 L285,358 L15,358 L15,28 Z" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="5 3"/>
                                             <path d="M95,4 C120,24 180,24 205,4" fill="none" :stroke="collarColor" stroke-width="5" stroke-linecap="round"/>
@@ -1077,63 +1114,7 @@
                                 <path fill="url(#jerseyShade)" d="M190,68 C225,95 270,118 310,122 C350,118 395,95 430,68 L578,140 C555,185 530,230 505,265 L445,230 L445,635 C445,645 435,650 420,650 L200,650 C185,650 175,645 175,635 L175,230 L115,265 C90,230 65,185 42,140 Z" />
 
                                 <g clip-path="url(#jerseyBodyClip)">
-                                    <g x-show="jerseyPattern === 'geometric_shards'">
-                                        <rect x="30" y="60" width="560" height="600" fill="url(#jerseyShardsPattern)" />
-                                        <path d="M190,74 L70,136 M195,84 L75,146 M430,74 L550,136 M425,84 L545,146" :stroke="jerseyAccentColor" stroke-width="5" stroke-linecap="round" opacity="0.9"/>
-                                    </g>
-
-                                    <g x-show="jerseyPattern === 'side_panels'">
-                                        <path d="M175,230 L212,265 L212,650 L175,650 Z" :fill="jerseyAccentColor" opacity="0.88" />
-                                        <path d="M445,230 L408,265 L408,650 L445,650 Z" :fill="jerseyAccentColor" opacity="0.88" />
-                                        <path d="M190,68 L220,95 L88,164 L52,140 Z" :fill="jerseyAccentColor" opacity="0.9" />
-                                        <path d="M430,68 L400,95 L532,164 L568,140 Z" :fill="jerseyAccentColor" opacity="0.9" />
-                                    </g>
-
-                                    <g x-show="jerseyPattern === 'polygonal_web'">
-                                        <rect x="30" y="60" width="560" height="600" fill="url(#jerseyWebPattern)" />
-                                    </g>
-
-                                    <g x-show="jerseyPattern === 'camo_splash'">
-                                        <rect x="30" y="60" width="560" height="600" fill="url(#jerseyCamoPattern)" />
-                                        <path d="M190,76 L85,132 M430,76 L535,132" :stroke="jerseyAccentColor" stroke-width="8" stroke-linecap="round" opacity="0.85"/>
-                                    </g>
-
-                                    <g x-show="jerseyPattern === 'diagonal_slash'" fill="none" stroke-linecap="round">
-                                        <line x1="120" y1="470" x2="495" y2="185" :stroke="jerseyAccentColor" stroke-width="18" opacity="0.9" />
-                                        <line x1="140" y1="535" x2="490" y2="270" :stroke="jerseyAccentColor" stroke-width="7" opacity="0.7" />
-                                        <line x1="150" y1="390" x2="455" y2="160" stroke="#FFFFFF" stroke-width="2.5" opacity="0.25" />
-                                    </g>
-
-                                    <g x-show="jerseyPattern === 'halftone_v'">
-                                        <polygon points="175,135 310,285 445,135 445,195 310,345 175,195" :fill="jerseyAccentColor" opacity="0.28" />
-                                        <polygon points="175,245 310,395 445,245 445,295 310,445 175,295" :fill="jerseyAccentColor" opacity="0.16" />
-                                        <path d="M185,90 L310,205 L435,90" fill="none" :stroke="jerseyAccentColor" stroke-width="9" stroke-linecap="round" opacity="0.85"/>
-                                    </g>
-
-                                    <g x-show="jerseyPattern === 'cyber_stripes'" fill="none" stroke-linecap="round">
-                                        <path d="M100,160 L380,640" stroke="url(#speedStripeGrad)" stroke-width="42" opacity="0.85" />
-                                        <path d="M150,140 L430,620" stroke="url(#speedStripeGrad)" stroke-width="16" opacity="0.6" />
-                                        <path d="M60,200 L280,640" stroke="url(#speedStripeGrad)" stroke-width="10" opacity="0.4" />
-                                    </g>
-
-                                    <g x-show="jerseyPattern === 'hex_mesh'">
-                                        <rect x="30" y="60" width="560" height="600" fill="url(#jerseyHexPattern)" />
-                                    </g>
-
-                                    <g x-show="jerseyPattern === 'varsity_split'">
-                                        <path :fill="jerseyAccentColor" opacity="0.75" d="M310,122 L430,68 L578,140 L505,265 L445,230 L445,650 L310,650 Z" />
-                                    </g>
-
-                                    <g x-show="jerseyPattern === 'chevron_rise'" fill="none" :stroke="jerseyAccentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity="0.78">
-                                        <polyline points="220,350 310,295 400,350" />
-                                        <polyline points="205,435 310,375 415,435" />
-                                        <polyline points="195,520 310,455 425,520" />
-                                    </g>
-
-                                    <g x-show="jerseyPattern === 'retro_hoops'">
-                                        <rect x="165" y="255" width="290" height="28" :fill="jerseyAccentColor" opacity="0.82" />
-                                        <rect x="165" y="294" width="290" height="10" :fill="jerseyAccentColor" opacity="0.45" />
-                                    </g>
+                                    @include('editor.partials.pattern-layers')
                                 </g>
 
                                 <path d="M190,68 C210,110 205,170 175,230" fill="none" stroke="#64748B" stroke-width="2" stroke-dasharray="4 3" />
@@ -1204,19 +1185,7 @@
                                 <path :fill="getBodyFill('bag')" d="M120,200 L500,200 L475,640 C475,655 460,665 440,665 L180,665 C160,665 145,655 145,640 Z" stroke="#334155" stroke-width="3" />
                                 <path fill="url(#canvasShade)" d="M120,200 L500,200 L475,640 C475,655 460,665 440,665 L180,665 C160,665 145,655 145,640 Z" />
                                 <g clip-path="url(#bagBodyClip)">
-                                    <g x-show="jerseyPattern === 'diagonal_slash'">
-                                        <line x1="110" y1="580" x2="510" y2="270" :stroke="jerseyAccentColor" stroke-width="18" opacity="0.65" />
-                                    </g>
-                                    <g x-show="jerseyPattern === 'retro_hoops'">
-                                        <rect x="120" y="255" width="380" height="22" :fill="jerseyAccentColor" opacity="0.65" />
-                                    </g>
-                                    <g x-show="jerseyPattern === 'chevron_rise'">
-                                        <polyline points="180,540 310,440 440,540" fill="none" :stroke="jerseyAccentColor" stroke-width="10" opacity="0.65" />
-                                    </g>
-                                    <g x-show="jerseyPattern === 'side_panels'">
-                                        <rect x="120" y="200" width="28" height="465" :fill="jerseyAccentColor" opacity="0.65"/>
-                                        <rect x="472" y="200" width="28" height="465" :fill="jerseyAccentColor" opacity="0.65"/>
-                                    </g>
+                                    @include('editor.partials.pattern-layers')
                                 </g>
                                 <rect x="120" y="200" width="380" height="28" fill="rgba(0,0,0,0.22)" stroke="#475569" stroke-width="1.5" />
                                 <line x1="120" y1="228" x2="500" y2="228" stroke="rgba(255,255,255,0.18)" stroke-width="2" />
@@ -1262,23 +1231,7 @@
                                 <path :fill="getBodyFill('hoodie')" d="M190,82 C225,115 395,115 430,82 L588,155 C565,270 540,380 515,400 L460,375 L460,635 C460,645 450,650 435,650 L185,650 C170,650 160,645 160,635 L160,375 L105,400 C80,380 55,270 32,155 Z" stroke="#334155" stroke-width="2.5" />
                                 <path fill="url(#hoodieShade)" d="M190,82 C225,115 395,115 430,82 L588,155 C565,270 540,380 515,400 L460,375 L460,635 C460,645 450,650 435,650 L185,650 C170,650 160,645 160,635 L160,375 L105,400 C80,380 55,270 32,155 Z" />
                                 <g clip-path="url(#hoodieBodyClip)">
-                                    <g x-show="jerseyPattern === 'diagonal_slash'">
-                                        <line x1="120" y1="470" x2="500" y2="185" :stroke="jerseyAccentColor" stroke-width="18" opacity="0.7" />
-                                    </g>
-                                    <g x-show="jerseyPattern === 'varsity_split'">
-                                        <path :fill="jerseyAccentColor" opacity="0.4" d="M310,95 L430,82 L588,155 L515,400 L460,375 L460,650 L310,650 Z" />
-                                    </g>
-                                    <g x-show="jerseyPattern === 'chevron_rise'" fill="none" :stroke="jerseyAccentColor" stroke-width="9" opacity="0.65">
-                                        <polyline points="210,330 310,275 410,330" />
-                                        <polyline points="200,405 310,345 420,405" />
-                                    </g>
-                                    <g x-show="jerseyPattern === 'retro_hoops'">
-                                        <rect x="160" y="265" width="300" height="24" :fill="jerseyAccentColor" opacity="0.65" />
-                                    </g>
-                                    <g x-show="jerseyPattern === 'side_panels'">
-                                        <rect x="160" y="210" width="26" height="440" :fill="jerseyAccentColor" opacity="0.7"/>
-                                        <rect x="434" y="210" width="26" height="440" :fill="jerseyAccentColor" opacity="0.7"/>
-                                    </g>
+                                    @include('editor.partials.pattern-layers')
                                 </g>
                                 <path d="M190,82 C200,10 420,10 430,82 C390,52 230,52 190,82 Z" fill="rgba(0,0,0,0.35)" stroke="#475569" stroke-width="2" />
                                 <path d="M205,78 C215,22 405,22 415,78 C380,62 240,62 205,78 Z" :fill="getBodyFill('hoodie')" />
@@ -1332,24 +1285,7 @@
                                 <path :fill="getBodyFill('tshirt')" d="M195,65 C225,108 395,108 425,65 L572,142 C545,190 520,240 495,270 L442,235 L442,640 C442,648 435,650 420,650 L200,650 C185,650 178,648 178,640 L178,235 L125,270 C100,240 75,190 48,142 Z" stroke="#334155" stroke-width="2.5" />
                                 <path fill="url(#teeShade)" d="M195,65 C225,108 395,108 425,65 L572,142 C545,190 520,240 495,270 L442,235 L442,640 C442,648 435,650 420,650 L200,650 C185,650 178,648 178,640 L178,235 L125,270 C100,240 75,190 48,142 Z" />
                                 <g clip-path="url(#tshirtBodyClip)">
-                                    <g x-show="jerseyPattern === 'diagonal_slash'">
-                                        <line x1="120" y1="470" x2="495" y2="185" :stroke="jerseyAccentColor" stroke-width="16" opacity="0.7" />
-                                    </g>
-                                    <g x-show="jerseyPattern === 'cyber_stripes'" fill="none" stroke-linecap="round">
-                                        <path d="M100,160 L380,640" :stroke="jerseyAccentColor" stroke-width="32" opacity="0.35" />
-                                        <path d="M150,140 L430,620" :stroke="jerseyAccentColor" stroke-width="12" opacity="0.45" />
-                                    </g>
-                                    <g x-show="jerseyPattern === 'chevron_rise'" fill="none" :stroke="jerseyAccentColor" stroke-width="9" opacity="0.65">
-                                        <polyline points="215,350 310,295 405,350" />
-                                        <polyline points="200,430 310,370 420,430" />
-                                    </g>
-                                    <g x-show="jerseyPattern === 'retro_hoops'">
-                                        <rect x="175" y="255" width="270" height="24" :fill="jerseyAccentColor" opacity="0.65" />
-                                    </g>
-                                    <g x-show="jerseyPattern === 'side_panels'">
-                                        <rect x="178" y="235" width="24" height="415" :fill="jerseyAccentColor" opacity="0.7"/>
-                                        <rect x="418" y="235" width="24" height="415" :fill="jerseyAccentColor" opacity="0.7"/>
-                                    </g>
+                                    @include('editor.partials.pattern-layers')
                                 </g>
                                 <g x-show="activeView === 'front'">
                                     <path d="M195,65 C225,115 395,115 425,65 C395,95 225,95 195,65 Z" fill="rgba(0,0,0,0.3)" stroke="#475569" stroke-width="2" />
@@ -1386,8 +1322,14 @@
                                         <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.12"/>
                                         <stop offset="100%" stop-color="#000000" stop-opacity="0.3"/>
                                     </radialGradient>
+                                    <clipPath id="capBodyClip">
+                                        <path d="M165,420 C165,210 230,135 310,135 C390,135 455,210 455,420 Z" />
+                                    </clipPath>
                                 </defs>
                                 <path :fill="getBodyFill('cap')" d="M165,420 C165,210 230,135 310,135 C390,135 455,210 455,420 Z" stroke="#334155" stroke-width="2.5" />
+                                <g clip-path="url(#capBodyClip)">
+                                    @include('editor.partials.pattern-layers')
+                                </g>
                                 <path fill="url(#capCrownGlow)" d="M165,420 C165,210 230,135 310,135 C390,135 455,210 455,420 Z" />
                                 <line x1="310" y1="135" x2="310" y2="420" stroke="#475569" stroke-width="2" />
                                 <path d="M310,135 C260,215 220,320 200,420" stroke="#475569" stroke-width="1.8" />
@@ -2057,6 +1999,8 @@ function editorApp() {
             { id: 'varsity_split', name: 'Varsity 50/50 Split' },
             { id: 'chevron_rise', name: 'Triple Rising Chevron' },
             { id: 'retro_hoops', name: 'Classic Chest Hoops' },
+            { id: 'minimal_crest', name: 'Minimalist Heritage Frame' },
+            { id: 'circuit', name: 'Tech Circuit Grid' },
         ],
         jerseyAccentColors: ['#06B6D4', '#7C3AED', '#F59E0B', '#E11D48', '#F8FAFC', '#10B981'],
         get gradCoords() {
@@ -3282,20 +3226,31 @@ function editorApp() {
                 <pattern id="expCamo" width="110" height="110" patternUnits="userSpaceOnUse">
                     <path d="M10,20 C30,5 50,25 42,48 C30,62 5,50 10,20 Z" fill="${accent}" opacity="0.28"/>
                     <path d="M65,10 C90,15 100,45 80,60 C60,65 55,35 65,10 Z" fill="#000000" opacity="0.28"/>
-                </pattern>`;
+                </pattern>
+                <pattern id="expCircuit" width="100" height="100" patternUnits="userSpaceOnUse">
+                    <path d="M0,25 H32 L48,42 H80 M20,80 H55 L72,62 H100 M48,0 V20" fill="none" stroke="${accent}" stroke-width="1.8" opacity="0.48"/>
+                    <circle cx="80" cy="42" r="3" fill="${accent}" opacity="0.7"/>
+                    <circle cx="20" cy="80" r="3" fill="${accent}" opacity="0.7"/>
+                </pattern>
+                <linearGradient id="expSpeedGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="${accent}" stop-opacity="0.92" />
+                    <stop offset="100%" stop-color="${accent}" stop-opacity="0.16" />
+                </linearGradient>`;
 
             const patternOverlay = () => {
-                if (pat === 'geometric_shards') return `<rect x="30" y="60" width="560" height="600" fill="url(#expShards)" />`;
-                if (pat === 'polygonal_web') return `<rect x="30" y="60" width="560" height="600" fill="url(#expWeb)" />`;
-                if (pat === 'camo_splash') return `<rect x="30" y="60" width="560" height="600" fill="url(#expCamo)" />`;
-                if (pat === 'hex_mesh') return `<rect x="30" y="60" width="560" height="600" fill="url(#expHex)" />`;
+                if (pat === 'geometric_shards') return `<rect x="0" y="0" width="620" height="680" fill="url(#expShards)" />`;
+                if (pat === 'polygonal_web') return `<rect x="0" y="0" width="620" height="680" fill="url(#expWeb)" />`;
+                if (pat === 'camo_splash') return `<rect x="0" y="0" width="620" height="680" fill="url(#expCamo)" />`;
+                if (pat === 'hex_mesh') return `<rect x="0" y="0" width="620" height="680" fill="url(#expHex)" />`;
+                if (pat === 'circuit') return `<rect x="0" y="0" width="620" height="680" fill="url(#expCircuit)" />`;
+                if (pat === 'minimal_crest') return `<rect x="195" y="160" width="230" height="390" rx="22" fill="none" stroke="${accent}" stroke-width="2" stroke-dasharray="10 6" opacity="0.45" />`;
                 if (pat === 'diagonal_slash') return `<line x1="120" y1="470" x2="495" y2="185" stroke="${accent}" stroke-width="18" opacity="0.85" /><line x1="140" y1="535" x2="490" y2="270" stroke="${accent}" stroke-width="7" opacity="0.65" />`;
-                if (pat === 'halftone_v') return `<polygon points="175,135 310,285 445,135 445,195 310,345 175,195" fill="${accent}" opacity="0.24" /><path d="M185,90 L310,205 L435,90" fill="none" stroke="${accent}" stroke-width="9" stroke-linecap="round" opacity="0.85"/>`;
-                if (pat === 'cyber_stripes') return `<path d="M100,160 L380,640" stroke="${accent}" stroke-width="38" opacity="0.5" /><path d="M150,140 L430,620" stroke="${accent}" stroke-width="14" opacity="0.6" />`;
-                if (pat === 'chevron_rise') return `<g fill="none" stroke="${accent}" stroke-width="10" opacity="0.75"><polyline points="220,350 310,295 400,350" /><polyline points="205,435 310,375 415,435" /></g>`;
-                if (pat === 'retro_hoops') return `<rect x="150" y="255" width="320" height="26" fill="${accent}" opacity="0.78" />`;
-                if (pat === 'side_panels') return `<rect x="175" y="230" width="32" height="420" fill="${accent}" opacity="0.82" /><rect x="413" y="230" width="32" height="420" fill="${accent}" opacity="0.82" />`;
-                if (pat === 'varsity_split') return `<rect x="310" y="65" width="270" height="585" fill="${accent}" opacity="0.45" />`;
+                if (pat === 'halftone_v') return `<polygon points="175,135 310,285 445,135 445,195 310,345 175,195" fill="${accent}" opacity="0.28" /><path d="M185,90 L310,205 L435,90" fill="none" stroke="${accent}" stroke-width="9" stroke-linecap="round" opacity="0.85"/>`;
+                if (pat === 'cyber_stripes') return `<path d="M100,160 L380,640" stroke="url(#expSpeedGrad)" stroke-width="42" opacity="0.88" /><path d="M150,140 L430,620" stroke="url(#expSpeedGrad)" stroke-width="16" opacity="0.65" />`;
+                if (pat === 'chevron_rise') return `<g fill="none" stroke="${accent}" stroke-width="10" opacity="0.78"><polyline points="220,350 310,295 400,350" /><polyline points="205,435 310,375 415,435" /></g>`;
+                if (pat === 'retro_hoops') return `<rect x="130" y="255" width="360" height="26" fill="${accent}" opacity="0.82" />`;
+                if (pat === 'side_panels') return `<rect x="165" y="210" width="32" height="440" fill="${accent}" opacity="0.82" /><rect x="423" y="210" width="32" height="440" fill="${accent}" opacity="0.82" />`;
+                if (pat === 'varsity_split') return `<rect x="310" y="60" width="280" height="595" fill="${accent}" opacity="0.55" />`;
                 return '';
             };
 
@@ -3365,8 +3320,9 @@ function editorApp() {
                         ? `<path d="M235,420 C250,360 370,360 385,420 Z" fill="#0B132B" stroke="#475569" stroke-width="2" /><rect x="235" y="405" width="150" height="20" rx="4" fill="#1E293B" stroke="#475569" stroke-width="1.5" />`
                         : `<path d="M145,418 C180,515 440,515 475,418 C415,448 205,448 145,418 Z" fill="${bodyFill}" stroke="#334155" stroke-width="2.5" />`;
                     return `<svg xmlns="http://www.w3.org/2000/svg" width="620" height="680" viewBox="0 0 620 680" fill="none">
-                        <defs>${gradDefs}</defs>
+                        <defs>${gradDefs}<clipPath id="expClip"><path d="${crownPath}"/></clipPath></defs>
                         <path fill="${bodyFill}" d="${crownPath}" stroke="#334155" stroke-width="2.5" />
+                        <g clip-path="url(#expClip)">${patternOverlay()}</g>
                         <line x1="310" y1="135" x2="310" y2="420" stroke="#475569" stroke-width="2" />
                         <ellipse cx="310" cy="135" rx="14" ry="9" fill="${accent}" stroke="#64748B" stroke-width="2" />
                         ${extra}
@@ -3860,23 +3816,106 @@ function editorApp() {
             }
         },
 
+        getFlatSectionSvgString(panelType) {
+            const c1 = this.productColor || '#0F172A';
+            const c2 = (this.colorMode === 'gradient' && this.productColorSecondary) ? this.productColorSecondary : c1;
+            const coords = this.gradCoords;
+            const accent = this.jerseyAccentColor || '#06B6D4';
+            const colCol = this.collarColor || '#0B132B';
+            const cuffCol = this.cuffColor || accent;
+            const pat = this.jerseyPattern || 'solid';
+            const cStyle = this.collarStyle || 'vneck';
+            const sText = String(this.sleeveText || '').replace(/</g, '&lt;');
+
+            const defs = `
+                <linearGradient id="fpGrad" x1="${coords.x1}" y1="${coords.y1}" x2="${coords.x2}" y2="${coords.y2}">
+                    <stop offset="0%" stop-color="${c1}" />
+                    <stop offset="100%" stop-color="${c2}" />
+                </linearGradient>
+                <pattern id="fpHex" width="20" height="34" patternUnits="userSpaceOnUse">
+                    <path d="M10,0 L20,6 L20,18 L10,24 L0,18 L0,6 Z" fill="none" stroke="${accent}" stroke-width="1.3" opacity="0.45"/>
+                </pattern>
+                <pattern id="fpShards" width="60" height="60" patternUnits="userSpaceOnUse">
+                    <polygon points="0,0 30,15 15,45" fill="${accent}" opacity="0.2"/>
+                    <polygon points="30,15 60,0 60,34" fill="#000000" opacity="0.16"/>
+                </pattern>
+                <pattern id="fpWeb" width="70" height="70" patternUnits="userSpaceOnUse">
+                    <path d="M0,15 L28,4 L55,22 L70,12 M12,0 L30,36 L8,66" fill="none" stroke="${accent}" stroke-width="1.4" opacity="0.45"/>
+                </pattern>
+                <pattern id="fpCamo" width="85" height="85" patternUnits="userSpaceOnUse">
+                    <path d="M8,16 C24,4 40,20 34,38 C24,48 4,40 8,16 Z" fill="${accent}" opacity="0.30"/>
+                    <path d="M50,8 C70,12 78,36 62,48 C48,52 44,28 50,8 Z" fill="#000000" opacity="0.28"/>
+                </pattern>
+                <pattern id="fpCircuit" width="75" height="75" patternUnits="userSpaceOnUse">
+                    <path d="M0,18 H24 L36,30 H62 M15,60 H42 L56,46 H75" fill="none" stroke="${accent}" stroke-width="1.6" opacity="0.48"/>
+                </pattern>`;
+
+            const patSvg = () => {
+                if (pat === 'diagonal_slash') return `<line x1="15" y1="310" x2="285" y2="95" stroke="${accent}" stroke-width="16" opacity="0.85"/><line x1="35" y1="348" x2="285" y2="155" stroke="${accent}" stroke-width="7" opacity="0.65"/>`;
+                if (pat === 'cyber_stripes') return `<path d="M25,40 L225,360" stroke="${accent}" stroke-width="24" opacity="0.45"/><path d="M68,25 L268,345" stroke="${accent}" stroke-width="10" opacity="0.65"/>`;
+                if (pat === 'geometric_shards') return `<rect x="0" y="0" width="300" height="365" fill="url(#fpShards)"/>`;
+                if (pat === 'polygonal_web') return `<rect x="0" y="0" width="300" height="365" fill="url(#fpWeb)"/>`;
+                if (pat === 'camo_splash') return `<rect x="0" y="0" width="300" height="365" fill="url(#fpCamo)"/>`;
+                if (pat === 'hex_mesh') return `<rect x="0" y="0" width="300" height="365" fill="url(#fpHex)"/>`;
+                if (pat === 'circuit') return `<rect x="0" y="0" width="300" height="365" fill="url(#fpCircuit)"/>`;
+                if (pat === 'halftone_v') return `<polygon points="30,70 150,190 270,70 270,115 150,235 30,115" fill="${accent}" opacity="0.28"/>`;
+                if (pat === 'side_panels') return `<rect x="15" y="0" width="24" height="365" fill="${accent}" opacity="0.85"/><rect x="261" y="0" width="24" height="365" fill="${accent}" opacity="0.85"/>`;
+                if (pat === 'varsity_split') return `<rect x="150" y="0" width="150" height="365" fill="${accent}" opacity="0.5"/>`;
+                if (pat === 'chevron_rise') return `<g fill="none" stroke="${accent}" stroke-width="9" opacity="0.8"><polyline points="55,215 150,155 245,215"/><polyline points="45,280 150,220 255,280"/></g>`;
+                if (pat === 'retro_hoops') return `<rect x="15" y="135" width="270" height="24" fill="${accent}" opacity="0.82"/>`;
+                if (pat === 'minimal_crest') return `<rect x="42" y="60" width="216" height="260" rx="16" fill="none" stroke="${accent}" stroke-width="2" stroke-dasharray="8 5" opacity="0.48"/>`;
+                return '';
+            };
+
+            if (panelType === 'front_panel' || panelType === 'back_panel') {
+                const isFront = panelType === 'front_panel';
+                const pathD = (isFront && cStyle === 'vneck')
+                    ? 'M95,4 L150,56 L205,4 L285,28 L285,358 L15,358 L15,28 Z'
+                    : (isFront && cStyle === 'crew'
+                        ? 'M95,4 C115,40 185,40 205,4 L285,28 L285,358 L15,358 L15,28 Z'
+                        : 'M95,4 C120,24 180,24 205,4 L285,28 L285,358 L15,358 L15,28 Z');
+                const neckStroke = (isFront && cStyle === 'vneck')
+                    ? `<path d="M95,4 L150,56 L205,4" fill="none" stroke="${colCol}" stroke-width="5" stroke-linecap="round"/>`
+                    : `<path d="M95,4 C120,28 180,28 205,4" fill="none" stroke="${colCol}" stroke-width="5" stroke-linecap="round"/>`;
+                return `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="365" viewBox="0 0 300 365">
+                    <defs>${defs}<clipPath id="fpClip"><path d="${pathD}"/></clipPath></defs>
+                    <g clip-path="url(#fpClip)"><rect x="0" y="0" width="300" height="365" fill="url(#fpGrad)"/>${patSvg()}</g>
+                    <path d="${pathD}" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="5 3"/>${neckStroke}
+                </svg>`;
+            }
+
+            // Bell-shaped Sleeve panel (Left / Right)
+            const sPath = 'M18,110 C55,14 225,14 262,110 L248,134 L32,134 Z';
+            const stripe = this.sleeveStripe ? `<line x1="90" y1="15" x2="190" y2="15" stroke="${accent}" stroke-width="6" stroke-linecap="round"/>` : '';
+            return `<svg xmlns="http://www.w3.org/2000/svg" width="280" height="140" viewBox="0 0 280 140">
+                <defs>${defs}<clipPath id="slClip"><path d="${sPath}"/></clipPath></defs>
+                <g clip-path="url(#slClip)">
+                    <rect x="0" y="0" width="280" height="140" fill="url(#fpGrad)"/>
+                    <rect x="0" y="114" width="280" height="22" fill="${cuffCol}"/>
+                    ${stripe}
+                </g>
+                <path d="${sPath}" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="5 3"/>
+                ${sText ? `<text x="140" y="84" fill="#FFFFFF" font-family="sans-serif" font-size="14" font-weight="900" text-anchor="middle">${sText}</text>` : ''}
+            </svg>`;
+        },
+
         async exportAllSectionsPNG() {
             if (!this.editor) return;
             if (typeof window.showToast === 'function') {
-                window.showToast('info', 'Rendering All-Sections Pattern Sheet...');
+                window.showToast('info', 'Rendering All-Sections Cut & Sew PNG Sheet...');
             }
 
             try {
                 await this.refreshAllSectionsBoard();
                 const canvas = document.createElement('canvas');
                 canvas.width = 1440;
-                canvas.height = 880;
+                canvas.height = 900;
                 const ctx = canvas.getContext('2d');
 
                 ctx.fillStyle = '#0B0F19';
-                ctx.fillRect(0, 0, 1440, 880);
+                ctx.fillRect(0, 0, 1440, 900);
 
-                // Accent header bar
+                // Top Header Bar
                 ctx.fillStyle = '#111827';
                 ctx.fillRect(0, 0, 1440, 68);
                 ctx.fillStyle = this.jerseyAccentColor || '#06B6D4';
@@ -3889,80 +3928,106 @@ function editorApp() {
                 ctx.font = 'bold 12px monospace';
                 ctx.fillText(`PRODUCT: ${this.garmentType.toUpperCase()}  |  SIZE: ${this.garmentSize}  |  ${this.cmykLabel(this.productColor).formatted} (${this.productColor})`, 32, 54);
 
-                const frontCanvas = await this.renderSingleMockupCanvas('front', this.sheetFrontPreview);
-                const backCanvas = await this.renderSingleMockupCanvas('back', this.sheetBackPreview);
+                const [frontPanelImg, backPanelImg, leftSlImg, rightSlImg, frontMock, backMock] = await Promise.all([
+                    this.loadSvgImage(this.getFlatSectionSvgString('front_panel')),
+                    this.loadSvgImage(this.getFlatSectionSvgString('back_panel')),
+                    this.loadSvgImage(this.getFlatSectionSvgString('left_sleeve')),
+                    this.loadSvgImage(this.getFlatSectionSvgString('right_sleeve')),
+                    this.renderSingleMockupCanvas('front', this.sheetFrontPreview),
+                    this.renderSingleMockupCanvas('back', this.sheetBackPreview),
+                ]);
 
-                // Flat Bodice Cards Left (1 & 2) + Sleeves & Collar Bottom + Assembled Mockups Right
-                const grad = ctx.createLinearGradient(0, 100, 0, 500);
-                grad.addColorStop(0, this.productColor);
-                grad.addColorStop(1, this.colorMode === 'gradient' ? this.productColorSecondary : this.productColor);
-
-                // 01 Front Bodice
+                // 01 Front Bodice Curved Cut Piece + Live Artwork
                 ctx.fillStyle = '#111827';
-                this.drawCanvasRoundRect(ctx, 32, 92, 430, 460, 16, true, false);
-                ctx.fillStyle = grad;
-                ctx.fillRect(62, 125, 370, 390);
+                this.drawCanvasRoundRect(ctx, 32, 90, 430, 470, 16, true, false);
+                ctx.fillStyle = '#A78BFA';
+                ctx.font = 'bold 12px sans-serif';
+                ctx.fillText('01. FRONT BODY PANEL (21" x 29")', 52, 114);
+                ctx.drawImage(frontPanelImg, 72, 126, 350, 422);
                 if (this.sheetFrontPreview) {
                     const fi = await this.loadImage(this.sheetFrontPreview);
-                    if (fi) ctx.drawImage(fi, 110, 160, 270, 320);
+                    if (fi) ctx.drawImage(fi, 112, 180, 270, 325);
                 }
-                ctx.fillStyle = '#A78BFA';
-                ctx.font = 'bold 12px sans-serif';
-                ctx.fillText('01. FRONT BODICE PANEL (21" x 29")', 62, 115);
 
-                // 02 Back Bodice
+                // 02 Back Bodice Curved Cut Piece + Live Artwork
                 ctx.fillStyle = '#111827';
-                this.drawCanvasRoundRect(ctx, 486, 92, 430, 460, 16, true, false);
-                ctx.fillStyle = grad;
-                ctx.fillRect(516, 125, 370, 390);
+                this.drawCanvasRoundRect(ctx, 486, 90, 430, 470, 16, true, false);
+                ctx.fillStyle = '#34D399';
+                ctx.font = 'bold 12px sans-serif';
+                ctx.fillText('02. BACK BODY PANEL (21" x 29")', 506, 114);
+                ctx.drawImage(backPanelImg, 526, 126, 350, 422);
                 if (this.sheetBackPreview) {
                     const bi = await this.loadImage(this.sheetBackPreview);
-                    if (bi) ctx.drawImage(bi, 564, 160, 270, 320);
+                    if (bi) ctx.drawImage(bi, 566, 180, 270, 325);
                 }
-                ctx.fillStyle = '#34D399';
-                ctx.font = 'bold 12px sans-serif';
-                ctx.fillText('02. BACK BODICE PANEL (21" x 29")', 516, 115);
 
-                // 03 Left Sleeve & 04 Right Sleeve + 05 Collar
+                // 03 Left Sleeve Curved Bell Panel
                 ctx.fillStyle = '#111827';
-                this.drawCanvasRoundRect(ctx, 32, 574, 430, 190, 16, true, false);
-                ctx.fillStyle = grad;
-                ctx.fillRect(62, 608, 370, 125);
-                ctx.fillStyle = this.cuffColor || '#06B6D4';
-                ctx.fillRect(62, 712, 370, 21);
+                this.drawCanvasRoundRect(ctx, 32, 578, 430, 210, 16, true, false);
                 ctx.fillStyle = '#38BDF8';
                 ctx.font = 'bold 12px sans-serif';
-                ctx.fillText('03. LEFT SLEEVE PANEL (14.5" x 9.5")', 62, 598);
+                ctx.fillText('03. LEFT SLEEVE (14.5" x 9.5")', 52, 602);
+                ctx.drawImage(leftSlImg, 77, 610, 340, 168);
 
+                // 04 Right Sleeve Curved Bell Panel
                 ctx.fillStyle = '#111827';
-                this.drawCanvasRoundRect(ctx, 486, 574, 430, 190, 16, true, false);
-                ctx.fillStyle = grad;
-                ctx.fillRect(516, 608, 370, 125);
-                ctx.fillStyle = this.cuffColor || '#06B6D4';
-                ctx.fillRect(516, 712, 370, 21);
+                this.drawCanvasRoundRect(ctx, 486, 578, 430, 210, 16, true, false);
                 ctx.fillStyle = '#38BDF8';
                 ctx.font = 'bold 12px sans-serif';
-                ctx.fillText('04. RIGHT SLEEVE PANEL (14.5" x 9.5")', 516, 598);
+                ctx.fillText('04. RIGHT SLEEVE (14.5" x 9.5")', 506, 602);
+                ctx.drawImage(rightSlImg, 531, 610, 340, 168);
 
-                ctx.fillStyle = this.collarColor || '#0B132B';
-                ctx.fillRect(32, 788, 884, 52);
-                ctx.fillStyle = this.jerseyAccentColor || '#06B6D4';
-                ctx.fillRect(32, 826, 884, 8);
+                // 05 Collar Neckband Strip
+                ctx.fillStyle = '#111827';
+                this.drawCanvasRoundRect(ctx, 32, 804, 884, 72, 14, true, false);
                 ctx.fillStyle = '#FBBF24';
-                ctx.font = 'bold 12px sans-serif';
-                ctx.fillText(`05. COLLAR NECKBAND (${this.collarStyle.toUpperCase()} • ${this.cmykLabel(this.collarColor).short})`, 46, 812);
+                ctx.font = 'bold 11px sans-serif';
+                ctx.fillText(`05. COLLAR / NECKBAND STRIP (${this.collarStyle.toUpperCase()} • ${this.cmykLabel(this.collarColor).short})`, 50, 824);
+                ctx.fillStyle = this.collarColor || '#0B132B';
+                ctx.fillRect(50, 834, 848, 28);
+                ctx.fillStyle = this.jerseyAccentColor || '#06B6D4';
+                ctx.fillRect(50, 856, 848, 6);
 
-                // Right Column: Assembled Front + Back Mockups
+                // Right Column: Live Assembled Front + Back Mockups + CMYK Swatch Matrix
                 ctx.fillStyle = '#111827';
-                this.drawCanvasRoundRect(ctx, 944, 92, 464, 748, 18, true, false);
-                ctx.drawImage(frontCanvas, 1006, 118, 340, 340);
+                this.drawCanvasRoundRect(ctx, 944, 90, 464, 515, 18, true, false);
+                ctx.fillStyle = '#94A3B8';
+                ctx.font = 'bold 12px sans-serif';
+                ctx.fillText('LIVE ASSEMBLED MOCKUPS', 968, 114);
+                ctx.drawImage(frontMock, 962, 130, 210, 232);
+                ctx.drawImage(backMock, 1180, 130, 210, 232);
                 ctx.fillStyle = '#A78BFA';
-                ctx.font = 'bold 13px sans-serif';
-                ctx.fillText('ASSEMBLED FRONT MOCKUP', 1090, 470);
-
-                ctx.drawImage(backCanvas, 1006, 484, 340, 340);
+                ctx.font = 'bold 11px sans-serif';
+                ctx.fillText('ASSEMBLED FRONT', 1018, 378);
                 ctx.fillStyle = '#34D399';
-                ctx.fillText('ASSEMBLED BACK MOCKUP', 1092, 832);
+                ctx.fillText('ASSEMBLED BACK', 1242, 378);
+
+                // CMYK Color Specs Card Bottom Right
+                ctx.fillStyle = '#111827';
+                this.drawCanvasRoundRect(ctx, 944, 622, 464, 254, 18, true, false);
+                ctx.fillStyle = '#38BDF8';
+                ctx.font = 'bold 11px sans-serif';
+                ctx.fillText('CMYK PRODUCTION SEPARATION SPEC', 968, 646);
+                const cmykRows = [
+                    ['Body Primary', this.productColor],
+                    ['Gradient End', this.colorMode === 'gradient' ? this.productColorSecondary : this.productColor],
+                    ['Pattern & Trim Accent', this.jerseyAccentColor],
+                    ['Collar Neckband', this.collarColor],
+                    ['Sleeve Cuff', this.cuffColor],
+                ];
+                let ry = 666;
+                for (const [lbl, hex] of cmykRows) {
+                    const info = this.cmykLabel(hex);
+                    ctx.fillStyle = hex;
+                    this.drawCanvasRoundRect(ctx, 968, ry, 24, 24, 6, true, false);
+                    ctx.fillStyle = '#E2E8F0';
+                    ctx.font = 'bold 11px sans-serif';
+                    ctx.fillText(lbl, 1002, ry + 11);
+                    ctx.fillStyle = '#38BDF8';
+                    ctx.font = 'bold 10px monospace';
+                    ctx.fillText(`${info.formatted} • ${info.hex}`, 1002, ry + 23);
+                    ry += 40;
+                }
 
                 const filename = (this.designTitle.replace(/\s+/g, '_') || 'campusdrop') + '_' + this.garmentType.toUpperCase() + '_ALL_SECTIONS.png';
                 this.downloadCanvasAsFile(canvas, filename, 'image/png');
