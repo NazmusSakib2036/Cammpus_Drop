@@ -399,6 +399,8 @@ class EditorWorkflowTest extends TestCase
             'product_color_secondary' => '#1D4ED8',
             'garment_size' => 'L',
             'current_view' => 'left_sleeve',
+            'front_canvas' => ['objects' => [['type' => 'i-text', 'text' => 'VIPERS', 'fill' => '#FFFFFF']]],
+            'back_canvas' => ['objects' => [['type' => 'i-text', 'text' => '10', 'fill' => '#FFFFFF']]],
             'left_sleeve_canvas' => ['objects' => [['type' => 'i-text', 'text' => 'CLUB CREST', 'fill' => '#FFFFFF']]],
             'right_sleeve_canvas' => ['objects' => [['type' => 'i-text', 'text' => 'SPONSOR X', 'fill' => '#F59E0B']]],
             'preview_left_sleeve' => $tinyPng,
@@ -436,8 +438,9 @@ class EditorWorkflowTest extends TestCase
         $aiPreviewRes = $this->actingAs($admin)->get(route('admin.orders.items.ai-preview', ['order' => $order->id, 'item' => $item->id]));
         $aiPreviewRes->assertStatus(200);
         $previewSvg = $aiPreviewRes->getContent();
-        $this->assertStringContainsString('03. LEFT SLEEVE PANEL', $previewSvg);
-        $this->assertStringContainsString('04. RIGHT SLEEVE PANEL', $previewSvg);
-        $this->assertStringContainsString('data:image/png;base64,', $previewSvg);
+        $this->assertStringContainsString('03. LEFT SLEEVE (14.5" x 9.5")', $previewSvg);
+        $this->assertStringContainsString('04. RIGHT SLEEVE (14.5" x 9.5")', $previewSvg);
+        $this->assertStringContainsString('/uploads/customizations/lsleeve_', $previewSvg);
+        $this->assertStringContainsString('/uploads/customizations/rsleeve_', $previewSvg);
     }
 }
