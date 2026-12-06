@@ -23,6 +23,7 @@ use App\Models\Shipment;
 use App\Models\Supplier;
 use App\Models\SupplierPortfolio;
 use App\Models\University;
+use App\Services\ProductMockupGenerator;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
@@ -311,6 +312,8 @@ class CampusDropSeeder extends Seeder
         ]);
 
         // 6. Products
+        ProductMockupGenerator::ensureDefaultProductImages();
+
         $hoodieProduct = Product::create([
             'category_id' => $catHoodie->id,
             'name' => 'AeroDrop Heavyweight Streetwear Hoodie',
@@ -320,10 +323,9 @@ class CampusDropSeeder extends Seeder
             'default_model_type' => 'hoodie',
             'is_customizable' => true,
             'min_bulk_quantity' => 15,
-            'featured_image' => 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?w=800&auto=format&fit=crop&q=80',
+            'featured_image' => ProductMockupGenerator::defaultImagePath('hoodie'),
             'gallery_images' => [
-                'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?w=800&auto=format&fit=crop&q=80',
-                'https://images.unsplash.com/photo-1509967419530-da38b4704bc6?w=800&auto=format&fit=crop&q=80',
+                ProductMockupGenerator::saveGeneratedMockup('hoodie', 'back', ['garment_color' => '#0F172A', 'back_text' => 'AERODROP', 'back_text_color' => '#38BDF8']),
             ],
             'specifications' => [
                 'Fabric' => '80% Combed Cotton, 20% Polyester Anti-Pilling Fleece',
@@ -345,10 +347,9 @@ class CampusDropSeeder extends Seeder
             'default_model_type' => 'tshirt',
             'is_customizable' => true,
             'min_bulk_quantity' => 20,
-            'featured_image' => 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=800&auto=format&fit=crop&q=80',
+            'featured_image' => ProductMockupGenerator::defaultImagePath('tshirt'),
             'gallery_images' => [
-                'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=800&auto=format&fit=crop&q=80',
-                'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?w=800&auto=format&fit=crop&q=80',
+                ProductMockupGenerator::saveGeneratedMockup('tshirt', 'back', ['garment_color' => '#1E293B', 'back_text' => 'QUANTUM', 'back_text_color' => '#A855F7']),
             ],
             'specifications' => [
                 'Fabric' => '100% Ring-Spun Combed Organic Cotton',
@@ -369,9 +370,9 @@ class CampusDropSeeder extends Seeder
             'default_model_type' => 'jersey',
             'is_customizable' => true,
             'min_bulk_quantity' => 10,
-            'featured_image' => 'https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=800&auto=format&fit=crop&q=80',
+            'featured_image' => ProductMockupGenerator::defaultImagePath('jersey'),
             'gallery_images' => [
-                'https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=800&auto=format&fit=crop&q=80',
+                ProductMockupGenerator::saveGeneratedMockup('jersey', 'back', ['garment_color' => '#0F172A', 'back_text' => 'APEX 10', 'back_text_color' => '#22D3EE']),
             ],
             'specifications' => [
                 'Fabric' => '100% Quick-Dry Polyester Honeycomb Mesh',
@@ -391,9 +392,9 @@ class CampusDropSeeder extends Seeder
             'default_model_type' => 'cap',
             'is_customizable' => true,
             'min_bulk_quantity' => 25,
-            'featured_image' => 'https://images.unsplash.com/photo-1588850561407-ed78c282e89b?w=800&auto=format&fit=crop&q=80',
+            'featured_image' => ProductMockupGenerator::defaultImagePath('cap'),
             'gallery_images' => [
-                'https://images.unsplash.com/photo-1588850561407-ed78c282e89b?w=800&auto=format&fit=crop&q=80',
+                ProductMockupGenerator::saveGeneratedMockup('cap', 'back', ['garment_color' => '#1E293B', 'back_text' => 'CAMPUS', 'back_text_color' => '#F59E0B']),
             ],
             'specifications' => [
                 'Structure' => '6-Panel High Crown Buckram',
@@ -412,9 +413,9 @@ class CampusDropSeeder extends Seeder
             'default_model_type' => 'tote',
             'is_customizable' => true,
             'min_bulk_quantity' => 30,
-            'featured_image' => 'https://images.unsplash.com/photo-1544816155-12df9643f363?w=800&auto=format&fit=crop&q=80',
+            'featured_image' => ProductMockupGenerator::defaultImagePath('tote'),
             'gallery_images' => [
-                'https://images.unsplash.com/photo-1544816155-12df9643f363?w=800&auto=format&fit=crop&q=80',
+                ProductMockupGenerator::saveGeneratedMockup('tote', 'back', ['garment_color' => '#E2E8F0', 'back_text' => 'CAMPUS', 'back_text_color' => '#0F172A']),
             ],
             'specifications' => [
                 'Fabric' => '100% Unbleached Eco Canvas (16 oz)',

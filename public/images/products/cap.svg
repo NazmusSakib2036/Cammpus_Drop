@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="680" viewBox="0 0 620 680" fill="none">
+    <defs>
+        <radialGradient id="studioStageGlow" cx="50%" cy="45%" r="55%">
+            <stop offset="0%" stop-color="#7C3AED" stop-opacity="0.18"/>
+            <stop offset="100%" stop-color="#0F172A" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="fabricSheen" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.12"/>
+            <stop offset="55%" stop-color="#000000" stop-opacity="0"/>
+            <stop offset="100%" stop-color="#000000" stop-opacity="0.28"/>
+        </linearGradient>
+    </defs>
+    <rect width="620" height="680" rx="32" fill="url(#studioStageGlow)"/>
+    <path fill="#1E1B4B" d="M165,420 C165,210 230,135 310,135 C390,135 455,210 455,420 Z" stroke="#334155" stroke-width="2.5" />
+                <path fill="url(#fabricSheen)" d="M165,420 C165,210 230,135 310,135 C390,135 455,210 455,420 Z" />
+                <line x1="310" y1="135" x2="310" y2="420" stroke="#475569" stroke-width="2" />
+                <path d="M310,135 C260,215 220,320 200,420" stroke="#475569" stroke-width="1.8" />
+                <path d="M310,135 C360,215 400,320 420,420" stroke="#475569" stroke-width="1.8" />
+                <ellipse cx="310" cy="135" rx="14" ry="9" fill="#F59E0B" stroke="#64748B" stroke-width="2" /><path d="M145,418 C180,515 440,515 475,418 C415,448 205,448 145,418 Z" fill="#1E1B4B" stroke="#334155" stroke-width="2.5" /><path d="M165,428 C195,490 425,490 455,428" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" stroke-dasharray="6 3" fill="none" />
+    <image href="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20200%20200%27%20width%3D%27200%27%20height%3D%27200%27%3E%3Crect%20x%3D%2726%27%20y%3D%2726%27%20width%3D%27148%27%20height%3D%27148%27%20rx%3D%2732%27%20fill%3D%27%231E1B4B%27%20stroke%3D%27%23F59E0B%27%20stroke-width%3D%278%27%2F%3E%3Cpolygon%20points%3D%2754%2C82%2070%2C48%20100%2C72%20130%2C48%20146%2C82%20146%2C96%2054%2C96%27%20fill%3D%27%23F59E0B%27%2F%3E%3Ctext%20x%3D%27100%27%20y%3D%27142%27%20font-family%3D%22%27Space%20Grotesk%27%2C%20Impact%2C%20sans-serif%22%20font-size%3D%2738%27%20font-weight%3D%27900%27%20fill%3D%27%23FFFFFF%27%20text-anchor%3D%27middle%27%3ECD%3C%2Ftext%3E%3C%2Fsvg%3E" x="250" y="244" width="120" height="104" preserveAspectRatio="xMidYMid meet" />
+    
+</svg>

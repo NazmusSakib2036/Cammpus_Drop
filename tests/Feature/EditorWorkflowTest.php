@@ -213,4 +213,24 @@ class EditorWorkflowTest extends TestCase
         $editorResponse->assertSee('Brush Jacquard (185 GSM)');
         $editorResponse->assertSee('gradientPresets');
     }
+
+    public function test_home_and_admin_products_render_local_product_mockups_without_unsplash(): void
+    {
+        $homeResponse = $this->get('/');
+        $homeResponse->assertStatus(200);
+        $homeResponse->assertDontSee('images.unsplash.com');
+
+        $admin = User::where('role', 'admin')->first();
+        $this->assertNotNull($admin);
+
+        $adminProductsResponse = $this->actingAs($admin)->get('/admin-panel/products');
+        $adminProductsResponse->assertStatus(200);
+        $adminProductsResponse->assertDontSee('images.unsplash.com');
+
+        foreach (Product::all() as $prod) {
+            $resolved = $prod->featured_image_url;
+            $this->assertNotEmpty($resolved);
+            $this->assertStringNotContainsString('images.unsplash.com', $resolved);
+        }
+    }
 }

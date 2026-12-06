@@ -8,8 +8,8 @@
     $mConfig = $specs['mockup_config'] ?? [];
     $initGarmentType = old('default_model_type', $product->default_model_type ?? 'jersey');
     $initColor = old('mockup_garment_color', $mConfig['garment_color'] ?? '#0F172A');
-    $initFrontArt = old('front_artwork', $mConfig['front_artwork'] ?? ($product->gallery_images[1] ?? ''));
-    $initBackArt = old('back_artwork', $mConfig['back_artwork'] ?? ($product->gallery_images[2] ?? ''));
+    $initFrontArt = \App\Models\Product::normalizeImageUrl(old('front_artwork', $mConfig['front_artwork'] ?? ($product->gallery_images[1] ?? ''))) ?? '';
+    $initBackArt = \App\Models\Product::normalizeImageUrl(old('back_artwork', $mConfig['back_artwork'] ?? ($product->gallery_images[2] ?? ''))) ?? '';
     $initFrontScale = (int) ($mConfig['front_scale'] ?? 100);
     $initFrontX = (int) ($mConfig['front_x'] ?? 0);
     $initFrontY = (int) ($mConfig['front_y'] ?? 0);

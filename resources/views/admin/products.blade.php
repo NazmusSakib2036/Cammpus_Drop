@@ -77,7 +77,10 @@
                     <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/35 transition-colors">
                         <td class="py-3.5 px-5">
                             <div class="flex items-center gap-3.5">
-                                <img src="{{ $prod->featured_image }}" alt="{{ $prod->name }}" class="w-12 h-12 rounded-xl object-cover bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shrink-0">
+                                <img src="{{ $prod->featured_image_url }}"
+                                     alt="{{ $prod->name }}"
+                                     class="w-12 h-12 rounded-xl object-contain p-1 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shrink-0"
+                                     onerror="this.onerror=null; this.src='{{ $prod->fallback_image_url }}';">
                                 <div class="min-w-0 max-w-[240px]">
                                     <div class="font-bold text-slate-900 dark:text-white text-sm truncate">{{ $prod->name }}</div>
                                     <div class="text-[11px] text-slate-500 dark:text-slate-400 font-mono truncate">{{ $prod->slug }} &bull; MOQ: {{ $prod->min_bulk_quantity }} pcs</div>

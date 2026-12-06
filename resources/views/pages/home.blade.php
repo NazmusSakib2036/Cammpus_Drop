@@ -171,10 +171,10 @@
                     <div>
                         <!-- Product Image with 3D/2D Badges -->
                         <div class="relative aspect-square rounded-2xl bg-slate-100 dark:bg-slate-950 overflow-hidden mb-4 border border-slate-200/80 dark:border-white/5 flex items-center justify-center">
-                            <img src="{{ $prod->featured_image_url ?? $prod->featured_image }}" 
+                            <img src="{{ $prod->featured_image_url }}" 
                                  alt="{{ $prod->name }}" 
                                  class="w-full h-full object-contain p-3 group-hover:scale-105 transition duration-500" 
-                                 onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1556905055-8f358a7a47b2?w=600&auto=format&fit=crop&q=80';">
+                                 onerror="this.onerror=null; this.src='{{ $prod->fallback_image_url }}';">
                             
                             <!-- Badges -->
                             <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5">
@@ -381,10 +381,10 @@
         samplePrompt: 'Futuristic cybernetic falcon mascot for BUET Robotics with neon circuit lines and geometric vector shield',
         activeConcept: 0,
         concepts: [
-            { id: 1, title: 'BUET Robotics Cyber Falcon', img: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=600&auto=format&fit=crop&q=80', style: 'Neon Vector Emblem' },
-            { id: 2, title: 'NUB CSE Day Tech Laurel', img: 'https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?w=600&auto=format&fit=crop&q=80', style: 'Dark Gradient Badge' },
-            { id: 3, title: 'DU Debating Heritage Crest', img: 'https://images.unsplash.com/photo-1550684848-fac1c5b4e853?w=600&auto=format&fit=crop&q=80', style: 'Metallic Crest 300DPI' },
-            { id: 4, title: 'NSU Wildcats Athletic Predator', img: 'https://images.unsplash.com/photo-1509967419530-da38b4704bc6?w=600&auto=format&fit=crop&q=80', style: 'Geometric Streetwear' }
+            { id: 1, title: 'BUET Robotics Cyber Falcon', img: '{{ asset('images/products/jersey.svg') }}', style: 'Neon Vector Emblem' },
+            { id: 2, title: 'NUB CSE Day Tech Laurel', img: '{{ asset('images/products/tshirt.svg') }}', style: 'Dark Gradient Badge' },
+            { id: 3, title: 'DU Debating Heritage Crest', img: '{{ asset('images/products/hoodie.svg') }}', style: 'Metallic Crest 300DPI' },
+            { id: 4, title: 'NSU Wildcats Athletic Predator', img: '{{ asset('images/products/cap.svg') }}', style: 'Geometric Streetwear' }
         ]
     }">
         <div class="absolute w-[500px] h-[500px] bg-violet-600/10 dark:bg-violet-600/20 rounded-full blur-[140px] pointer-events-none top-1/2 left-0"></div>
@@ -545,8 +545,8 @@
                 <div class="glass-card rounded-3xl overflow-hidden flex flex-col justify-between border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900/60 shadow-lg">
                     <div>
                         <!-- Cover Image with Badge -->
-                        <div class="relative aspect-[16/9] overflow-hidden bg-slate-100 dark:bg-slate-950">
-                            <img src="{{ $camp->cover_image }}" alt="{{ $camp->title }}" class="w-full h-full object-cover">
+                        <div class="relative aspect-[16/9] overflow-hidden bg-slate-100 dark:bg-slate-950 flex items-center justify-center">
+                            <img src="{{ \App\Models\Product::normalizeImageUrl($camp->cover_image, $camp->product?->default_model_type ?? 'hoodie') }}" alt="{{ $camp->title }}" class="w-full h-full object-contain p-3">
                             <div class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-bold bg-violet-600/90 text-white backdrop-blur-md">
                                 {{ $camp->club?->name ?? 'Campus Special' }}
                             </div>
@@ -626,8 +626,8 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 @foreach($trendingDesigns as $design)
                 <div class="glass-card rounded-2xl overflow-hidden p-4 space-y-3 group border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 shadow-md">
-                    <div class="relative aspect-square rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-900">
-                        <img src="{{ $design->preview_image }}" alt="{{ $design->title }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                    <div class="relative aspect-square rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-900 flex items-center justify-center">
+                        <img src="{{ \App\Models\Product::normalizeImageUrl($design->preview_image, $design->product?->default_model_type ?? 'tshirt') }}" alt="{{ $design->title }}" class="w-full h-full object-contain p-3 group-hover:scale-105 transition duration-300">
                         <div class="absolute top-2.5 right-2.5 px-2 py-1 rounded-lg bg-white/90 dark:bg-slate-950/80 backdrop-blur-md text-[11px] font-bold text-pink-500 dark:text-pink-400 flex items-center gap-1 shadow-sm">
                             <span>❤️</span>
                             <span>{{ $design->likes_count }}</span>

@@ -2,9 +2,12 @@
 
 namespace Database\Seeders;
 
+use App\Models\Design;
+use App\Models\GroupCampaign;
 use App\Models\Product;
 use App\Models\ProductMaterial;
 use App\Models\Setting;
+use App\Services\ProductMockupGenerator;
 use Illuminate\Database\Seeder;
 
 class SettingsAndFabricsSeeder extends Seeder
@@ -303,6 +306,88 @@ class SettingsAndFabricsSeeder extends Seeder
                     ['product_id' => $tee->id, 'name' => $fab['name']],
                     $fab
                 );
+            }
+        }
+
+        // 3. Ensure local real product mockups exist & replace any Unsplash / legacy localhost URLs
+        ProductMockupGenerator::ensureDefaultProductImages();
+
+        foreach (Product::all() as $prod) {
+            $specs = is_array($prod->specifications) ? $prod->specifications : [];
+            $mockupConfig = $specs['mockup_config'] ?? [];
+            $modelType = $prod->default_model_type ?: 'jersey';
+
+            $rawGallery = is_array($prod->gallery_images) ? $prod->gallery_images : [];
+            $cleanGallery = [];
+            foreach ($rawGallery as $gImg) {
+                $norm = Product::normalizeImageUrl($gImg);
+                if (!empty($norm)) {
+                    $cleanGallery[] = $norm;
+                    if (empty($mockupConfig['front_artwork']) && str_contains($norm, 'art_front_')) {
+                        $mockupConfig['front_artwork'] = $norm;
+                    }
+                    if (empty($mockupConfig['back_artwork']) && str_contains($norm, 'art_back_')) {
+                        $mockupConfig['back_artwork'] = $norm;
+                    }
+                }
+            }
+
+            foreach (['front_artwork', 'back_artwork', 'back_mockup_url'] as $cfgKey) {
+                if (!empty($mockupConfig[$cfgKey])) {
+                    $mockupConfig[$cfgKey] = Product::normalizeImageUrl($mockupConfig[$cfgKey]);
+                }
+            }
+
+            $normalizedFeatured = Product::normalizeImageUrl($prod->featured_image);
+            if (empty($normalizedFeatured)) {
+                $hasCustomContent = !empty($mockupConfig['front_artwork']) || !empty($mockupConfig['front_text']);
+                $normalizedFeatured = $hasCustomContent
+                    ? ProductMockupGenerator::saveGeneratedMockup($modelType, 'front', $mockupConfig)
+                    : ProductMockupGenerator::defaultImagePath($modelType);
+            }
+
+            if (empty($mockupConfig['back_mockup_url']) && (!empty($mockupConfig['back_artwork']) || !empty($mockupConfig['back_text']))) {
+                $mockupConfig['back_mockup_url'] = ProductMockupGenerator::saveGeneratedMockup($modelType, 'back', $mockupConfig);
+            }
+
+            $finalGallery = [];
+            if (!empty($mockupConfig['back_mockup_url'])) {
+                $finalGallery[] = $mockupConfig['back_mockup_url'];
+            }
+            if (!empty($mockupConfig['front_artwork'])) {
+                $finalGallery[] = $mockupConfig['front_artwork'];
+            }
+            if (!empty($mockupConfig['back_artwork'])) {
+                $finalGallery[] = $mockupConfig['back_artwork'];
+            }
+            if (empty($finalGallery)) {
+                $finalGallery = !empty($cleanGallery)
+                    ? $cleanGallery
+                    : [ProductMockupGenerator::defaultImagePath($modelType)];
+            }
+
+            $specs['mockup_config'] = $mockupConfig;
+            $prod->update([
+                'featured_image' => $normalizedFeatured,
+                'gallery_images' => array_values(array_unique($finalGallery)),
+                'specifications' => $specs,
+            ]);
+        }
+
+        // Normalize GroupCampaign & Design images so no external Unsplash links persist in DB
+        foreach (GroupCampaign::with('product')->get() as $camp) {
+            $mType = $camp->product?->default_model_type ?: 'hoodie';
+            $cleanCover = Product::normalizeImageUrl($camp->cover_image, $mType);
+            if ($cleanCover !== $camp->cover_image) {
+                $camp->update(['cover_image' => $cleanCover]);
+            }
+        }
+
+        foreach (Design::with('product')->get() as $design) {
+            $mType = $design->product?->default_model_type ?: 'tshirt';
+            $cleanPreview = Product::normalizeImageUrl($design->preview_image, $mType);
+            if ($cleanPreview !== $design->preview_image) {
+                $design->update(['preview_image' => $cleanPreview]);
             }
         }
     }

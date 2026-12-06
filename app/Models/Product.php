@@ -58,23 +58,52 @@ class Product extends Model
         return $this->hasMany(Design::class);
     }
 
-    public function getFeaturedImageUrlAttribute(): ?string
+    /**
+     * Normalize stored image URLs so legacy localhost/subdirectory/Unsplash paths resolve cleanly.
+     */
+    public static function normalizeImageUrl(?string $url, ?string $fallbackModelType = null): ?string
     {
-        if (empty($this->featured_image)) {
-            return null;
+        if (empty($url)) {
+            return $fallbackModelType ? \App\Services\ProductMockupGenerator::defaultImagePath($fallbackModelType) : null;
         }
 
-        if (str_starts_with($this->featured_image, 'data:image') || str_starts_with($this->featured_image, 'http://') || str_starts_with($this->featured_image, 'https://')) {
-            return $this->featured_image;
+        if (str_starts_with($url, 'data:image')) {
+            return $url;
         }
 
-        $clean = ltrim($this->featured_image, '/');
-        $baseUrl = request()->getBaseUrl();
+        if (preg_match('~^https?://images\.unsplash\.com/~i', $url)) {
+            return $fallbackModelType ? \App\Services\ProductMockupGenerator::defaultImagePath($fallbackModelType) : null;
+        }
+
+        // Rewrite legacy local/XAMPP/localhost absolute URLs containing uploads/ or images/
+        if (preg_match('~^https?://(?:localhost|127\.0\.0\.1)(?::\d+)?(?:/[^?#]*?)?/(uploads|images)/(.*)$~i', $url, $m)) {
+            $clean = $m[1] . '/' . $m[2];
+        } elseif (str_starts_with($url, 'http://') || str_starts_with($url, 'https://')) {
+            return $url;
+        } else {
+            $clean = ltrim($url, '/');
+        }
+
+        $baseUrl = request()?->getBaseUrl() ?? '';
         if (!empty($baseUrl) && !str_starts_with($clean, ltrim($baseUrl, '/'))) {
             return rtrim($baseUrl, '/') . '/' . $clean;
         }
 
         return '/' . $clean;
+    }
+
+    public function getFallbackImageUrlAttribute(): string
+    {
+        return self::normalizeImageUrl(
+            \App\Services\ProductMockupGenerator::defaultImagePath($this->default_model_type),
+            $this->default_model_type
+        );
+    }
+
+    public function getFeaturedImageUrlAttribute(): string
+    {
+        return self::normalizeImageUrl($this->featured_image, $this->default_model_type)
+            ?? $this->fallback_image_url;
     }
 
     public function campaigns(): HasMany

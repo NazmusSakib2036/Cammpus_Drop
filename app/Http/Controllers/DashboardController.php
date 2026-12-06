@@ -24,6 +24,7 @@ use App\Models\SupplierPayout;
 use App\Models\SupportTicket;
 use App\Models\University;
 use App\Models\User;
+use App\Services\ProductMockupGenerator;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -543,62 +544,24 @@ class DashboardController extends Controller
             $slug = "{$originalSlug}-" . $counter++;
         }
 
-        // 1. Front Mockup / Featured Image
-        $featuredImage = $validated['featured_image'] ?? null;
-        if ($request->hasFile('featured_image_file')) {
-            $file = $request->file('featured_image_file');
-            $fileName = 'front_' . time() . '_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
-            $file->move($uploadDir, $fileName);
-            $featuredImage = asset('uploads/products/' . $fileName);
-        } elseif ($featuredImage && str_starts_with($featuredImage, 'data:image')) {
-            preg_match('/data:image\/(.*?);base64,(.*)/', $featuredImage, $matches);
-            if (!empty($matches[2])) {
-                $ext = $matches[1] === 'jpeg' ? 'jpg' : ($matches[1] ?? 'png');
-                $fileName = 'front_mock_' . time() . '_' . Str::random(8) . '.' . $ext;
-                file_put_contents($uploadDir . '/' . $fileName, base64_decode($matches[2]));
-                $featuredImage = asset('uploads/products/' . $fileName);
-            }
-        }
-        if (empty($featuredImage)) {
-            $featuredImage = 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=800&q=80';
-        }
-
-        // 2. Back Mockup Image (Full Frame)
-        $backImage = $validated['back_image'] ?? null;
-        if ($request->hasFile('back_image_file')) {
-            $file = $request->file('back_image_file');
-            $fileName = 'back_' . time() . '_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
-            $file->move($uploadDir, $fileName);
-            $backImage = asset('uploads/products/' . $fileName);
-        } elseif ($backImage && str_starts_with($backImage, 'data:image')) {
-            preg_match('/data:image\/(.*?);base64,(.*)/', $backImage, $matches);
-            if (!empty($matches[2])) {
-                $ext = $matches[1] === 'jpeg' ? 'jpg' : ($matches[1] ?? 'png');
-                $fileName = 'back_mock_' . time() . '_' . Str::random(8) . '.' . $ext;
-                file_put_contents($uploadDir . '/' . $fileName, base64_decode($matches[2]));
-                $backImage = asset('uploads/products/' . $fileName);
-            }
-        }
-
-        // 3. Standalone Front Artwork
-        $frontArtwork = $validated['front_artwork'] ?? null;
+        // 1. Standalone Front & Back Artwork (process first so mockup generator can embed them)
+        $frontArtwork = Product::normalizeImageUrl($validated['front_artwork'] ?? null);
         if ($request->hasFile('front_artwork_file')) {
             $file = $request->file('front_artwork_file');
             $fileName = 'art_front_' . time() . '_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
             $file->move($uploadDir, $fileName);
-            $frontArtwork = asset('uploads/products/' . $fileName);
+            $frontArtwork = '/uploads/products/' . $fileName;
         }
 
-        // 4. Standalone Back Artwork
-        $backArtwork = $validated['back_artwork'] ?? null;
+        $backArtwork = Product::normalizeImageUrl($validated['back_artwork'] ?? null);
         if ($request->hasFile('back_artwork_file')) {
             $file = $request->file('back_artwork_file');
             $fileName = 'art_back_' . time() . '_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
             $file->move($uploadDir, $fileName);
-            $backArtwork = asset('uploads/products/' . $fileName);
+            $backArtwork = '/uploads/products/' . $fileName;
         }
 
-        // Parse mockup placement & text configuration
+        // 2. Parse mockup placement & text configuration
         $mockupConfig = [];
         if ($request->filled('mockup_config')) {
             $decoded = json_decode($request->input('mockup_config'), true);
@@ -608,7 +571,48 @@ class DashboardController extends Controller
         }
         if ($frontArtwork) $mockupConfig['front_artwork'] = $frontArtwork;
         if ($backArtwork) $mockupConfig['back_artwork'] = $backArtwork;
-        if ($backImage) $mockupConfig['back_mockup_url'] = $backImage;
+
+        // 3. Front Mockup / Featured Image
+        $featuredImage = Product::normalizeImageUrl($validated['featured_image'] ?? null);
+        if ($request->hasFile('featured_image_file')) {
+            $file = $request->file('featured_image_file');
+            $fileName = 'front_' . time() . '_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
+            $file->move($uploadDir, $fileName);
+            $featuredImage = '/uploads/products/' . $fileName;
+        } elseif (($validated['featured_image'] ?? null) && str_starts_with($validated['featured_image'], 'data:image')) {
+            preg_match('/data:image\/(.*?);base64,(.*)/', $validated['featured_image'], $matches);
+            if (!empty($matches[2])) {
+                $ext = $matches[1] === 'jpeg' ? 'jpg' : ($matches[1] ?? 'png');
+                $fileName = 'front_mock_' . time() . '_' . Str::random(8) . '.' . $ext;
+                file_put_contents($uploadDir . '/' . $fileName, base64_decode($matches[2]));
+                $featuredImage = '/uploads/products/' . $fileName;
+            }
+        }
+        if (empty($featuredImage)) {
+            $featuredImage = ProductMockupGenerator::saveGeneratedMockup($validated['default_model_type'], 'front', $mockupConfig);
+        }
+
+        // 4. Back Mockup Image (Full Frame)
+        $backImage = Product::normalizeImageUrl($validated['back_image'] ?? null);
+        if ($request->hasFile('back_image_file')) {
+            $file = $request->file('back_image_file');
+            $fileName = 'back_' . time() . '_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
+            $file->move($uploadDir, $fileName);
+            $backImage = '/uploads/products/' . $fileName;
+        } elseif (($validated['back_image'] ?? null) && str_starts_with($validated['back_image'], 'data:image')) {
+            preg_match('/data:image\/(.*?);base64,(.*)/', $validated['back_image'], $matches);
+            if (!empty($matches[2])) {
+                $ext = $matches[1] === 'jpeg' ? 'jpg' : ($matches[1] ?? 'png');
+                $fileName = 'back_mock_' . time() . '_' . Str::random(8) . '.' . $ext;
+                file_put_contents($uploadDir . '/' . $fileName, base64_decode($matches[2]));
+                $backImage = '/uploads/products/' . $fileName;
+            }
+        }
+        if (empty($backImage)) {
+            $backImage = ProductMockupGenerator::saveGeneratedMockup($validated['default_model_type'], 'back', $mockupConfig);
+        }
+
+        $mockupConfig['back_mockup_url'] = $backImage;
 
         // Build gallery images:
         // [0] Back Mockup (full frame)
@@ -692,59 +696,24 @@ class DashboardController extends Controller
             mkdir($uploadDir, 0755, true);
         }
 
-        // 1. Front Mockup / Featured Image
-        $featuredImage = $validated['featured_image'] ?? $product->featured_image;
-        if ($request->hasFile('featured_image_file')) {
-            $file = $request->file('featured_image_file');
-            $fileName = 'front_' . time() . '_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
-            $file->move($uploadDir, $fileName);
-            $featuredImage = asset('uploads/products/' . $fileName);
-        } elseif ($request->filled('featured_image') && str_starts_with($request->input('featured_image'), 'data:image')) {
-            preg_match('/data:image\/(.*?);base64,(.*)/', $request->input('featured_image'), $matches);
-            if (!empty($matches[2])) {
-                $ext = $matches[1] === 'jpeg' ? 'jpg' : ($matches[1] ?? 'png');
-                $fileName = 'front_mock_' . time() . '_' . Str::random(8) . '.' . $ext;
-                file_put_contents($uploadDir . '/' . $fileName, base64_decode($matches[2]));
-                $featuredImage = asset('uploads/products/' . $fileName);
-            }
-        }
-
-        // 2. Back Mockup Image (Full Frame)
-        $backImage = $validated['back_image'] ?? null;
-        if ($request->hasFile('back_image_file')) {
-            $file = $request->file('back_image_file');
-            $fileName = 'back_' . time() . '_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
-            $file->move($uploadDir, $fileName);
-            $backImage = asset('uploads/products/' . $fileName);
-        } elseif ($backImage && str_starts_with($backImage, 'data:image')) {
-            preg_match('/data:image\/(.*?);base64,(.*)/', $backImage, $matches);
-            if (!empty($matches[2])) {
-                $ext = $matches[1] === 'jpeg' ? 'jpg' : ($matches[1] ?? 'png');
-                $fileName = 'back_mock_' . time() . '_' . Str::random(8) . '.' . $ext;
-                file_put_contents($uploadDir . '/' . $fileName, base64_decode($matches[2]));
-                $backImage = asset('uploads/products/' . $fileName);
-            }
-        }
-
-        // 3. Standalone Front Artwork
-        $frontArtwork = $validated['front_artwork'] ?? null;
+        // 1. Standalone Front & Back Artwork
+        $frontArtwork = Product::normalizeImageUrl($validated['front_artwork'] ?? null);
         if ($request->hasFile('front_artwork_file')) {
             $file = $request->file('front_artwork_file');
             $fileName = 'art_front_' . time() . '_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
             $file->move($uploadDir, $fileName);
-            $frontArtwork = asset('uploads/products/' . $fileName);
+            $frontArtwork = '/uploads/products/' . $fileName;
         }
 
-        // 4. Standalone Back Artwork
-        $backArtwork = $validated['back_artwork'] ?? null;
+        $backArtwork = Product::normalizeImageUrl($validated['back_artwork'] ?? null);
         if ($request->hasFile('back_artwork_file')) {
             $file = $request->file('back_artwork_file');
             $fileName = 'art_back_' . time() . '_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
             $file->move($uploadDir, $fileName);
-            $backArtwork = asset('uploads/products/' . $fileName);
+            $backArtwork = '/uploads/products/' . $fileName;
         }
 
-        // Parse mockup placement & text configuration
+        // 2. Parse mockup placement & text configuration
         $specs = is_array($product->specifications) ? $product->specifications : [];
         $mockupConfig = $specs['mockup_config'] ?? [];
         if ($request->filled('mockup_config')) {
@@ -755,29 +724,76 @@ class DashboardController extends Controller
         }
         if ($frontArtwork) $mockupConfig['front_artwork'] = $frontArtwork;
         if ($backArtwork) $mockupConfig['back_artwork'] = $backArtwork;
-        if ($backImage) $mockupConfig['back_mockup_url'] = $backImage;
+
+        // 3. Front Mockup / Featured Image
+        $rawFeatured = $validated['featured_image'] ?? $product->featured_image;
+        $featuredImage = Product::normalizeImageUrl($rawFeatured);
+        if ($request->hasFile('featured_image_file')) {
+            $file = $request->file('featured_image_file');
+            $fileName = 'front_' . time() . '_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
+            $file->move($uploadDir, $fileName);
+            $featuredImage = '/uploads/products/' . $fileName;
+        } elseif ($request->filled('featured_image') && str_starts_with($request->input('featured_image'), 'data:image')) {
+            preg_match('/data:image\/(.*?);base64,(.*)/', $request->input('featured_image'), $matches);
+            if (!empty($matches[2])) {
+                $ext = $matches[1] === 'jpeg' ? 'jpg' : ($matches[1] ?? 'png');
+                $fileName = 'front_mock_' . time() . '_' . Str::random(8) . '.' . $ext;
+                file_put_contents($uploadDir . '/' . $fileName, base64_decode($matches[2]));
+                $featuredImage = '/uploads/products/' . $fileName;
+            }
+        }
+        if (empty($featuredImage)) {
+            $featuredImage = ProductMockupGenerator::saveGeneratedMockup($validated['default_model_type'], 'front', $mockupConfig);
+        }
+
+        // 4. Back Mockup Image (Full Frame)
+        $rawBack = $validated['back_image'] ?? null;
+        $backImage = Product::normalizeImageUrl($rawBack);
+        if ($request->hasFile('back_image_file')) {
+            $file = $request->file('back_image_file');
+            $fileName = 'back_' . time() . '_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
+            $file->move($uploadDir, $fileName);
+            $backImage = '/uploads/products/' . $fileName;
+        } elseif ($rawBack && str_starts_with($rawBack, 'data:image')) {
+            preg_match('/data:image\/(.*?);base64,(.*)/', $rawBack, $matches);
+            if (!empty($matches[2])) {
+                $ext = $matches[1] === 'jpeg' ? 'jpg' : ($matches[1] ?? 'png');
+                $fileName = 'back_mock_' . time() . '_' . Str::random(8) . '.' . $ext;
+                file_put_contents($uploadDir . '/' . $fileName, base64_decode($matches[2]));
+                $backImage = '/uploads/products/' . $fileName;
+            }
+        }
+        if (empty($backImage) && (!empty($mockupConfig['back_artwork']) || !empty($mockupConfig['back_text']) || empty($mockupConfig['back_mockup_url']))) {
+            $backImage = ProductMockupGenerator::saveGeneratedMockup($validated['default_model_type'], 'back', $mockupConfig);
+        }
+        if ($backImage) {
+            $mockupConfig['back_mockup_url'] = $backImage;
+        }
 
         // Build gallery images:
         $gallery = [];
         if (!empty($backImage)) {
             $gallery[] = $backImage;
         } elseif (!empty($mockupConfig['back_mockup_url'])) {
-            $gallery[] = $mockupConfig['back_mockup_url'];
+            $gallery[] = Product::normalizeImageUrl($mockupConfig['back_mockup_url']);
         }
         if (!empty($frontArtwork)) {
             $gallery[] = $frontArtwork;
         } elseif (!empty($mockupConfig['front_artwork'])) {
-            $gallery[] = $mockupConfig['front_artwork'];
+            $gallery[] = Product::normalizeImageUrl($mockupConfig['front_artwork']);
         }
         if (!empty($backArtwork)) {
             $gallery[] = $backArtwork;
         } elseif (!empty($mockupConfig['back_artwork'])) {
-            $gallery[] = $mockupConfig['back_artwork'];
+            $gallery[] = Product::normalizeImageUrl($mockupConfig['back_artwork']);
         }
 
-        // If gallery is still empty but product had gallery images, retain
+        // If gallery is still empty but product had non-Unsplash gallery images, retain normalized
         if (empty($gallery) && !empty($product->gallery_images)) {
-            $gallery = $product->gallery_images;
+            $gallery = array_values(array_filter(array_map(
+                fn ($img) => Product::normalizeImageUrl($img),
+                $product->gallery_images
+            )));
         }
 
         $specs['mockup_config'] = $mockupConfig;

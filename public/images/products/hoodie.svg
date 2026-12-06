@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="680" viewBox="0 0 620 680" fill="none">
+    <defs>
+        <radialGradient id="studioStageGlow" cx="50%" cy="45%" r="55%">
+            <stop offset="0%" stop-color="#7C3AED" stop-opacity="0.18"/>
+            <stop offset="100%" stop-color="#0F172A" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="fabricSheen" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.12"/>
+            <stop offset="55%" stop-color="#000000" stop-opacity="0"/>
+            <stop offset="100%" stop-color="#000000" stop-opacity="0.28"/>
+        </linearGradient>
+    </defs>
+    <rect width="620" height="680" rx="32" fill="url(#studioStageGlow)"/>
+    <path fill="#111827" d="M190,82 C225,115 395,115 430,82 L588,155 C565,270 540,380 515,400 L460,375 L460,635 C460,645 450,650 435,650 L185,650 C170,650 160,645 160,635 L160,375 L105,400 C80,380 55,270 32,155 Z" stroke="#334155" stroke-width="2.5" />
+                <path fill="url(#fabricSheen)" d="M190,82 C225,115 395,115 430,82 L588,155 C565,270 540,380 515,400 L460,375 L460,635 C460,645 450,650 435,650 L185,650 C170,650 160,645 160,635 L160,375 L105,400 C80,380 55,270 32,155 Z" />
+                <path d="M190,82 C200,10 420,10 430,82 C390,52 230,52 190,82 Z" fill="rgba(0,0,0,0.35)" stroke="#475569" stroke-width="2" />
+                <path d="M205,78 C215,22 405,22 415,78 C380,62 240,62 205,78 Z" fill="#111827" />
+                <rect x="160" y="615" width="300" height="35" fill="rgba(0,0,0,0.28)" stroke="#475569" stroke-width="1.5" /><line x1="282" y1="104" x2="272" y2="240" stroke="#E2E8F0" stroke-width="4.5" stroke-linecap="round" /><line x1="338" y1="104" x2="348" y2="240" stroke="#E2E8F0" stroke-width="4.5" stroke-linecap="round" /><path d="M210,470 L410,470 L445,605 L175,605 Z" fill="rgba(0,0,0,0.22)" stroke="#475569" stroke-width="2" />
+    <image href="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20200%20200%27%20width%3D%27200%27%20height%3D%27200%27%3E%3Cpath%20d%3D%27M100%2018%20L170%2044%20V102%20C170%20144%20138%20172%20100%20186%20C62%20172%2030%20144%2030%20102%20V44%20Z%27%20fill%3D%27%234C1D95%27%20stroke%3D%27%2338BDF8%27%20stroke-width%3D%278%27%2F%3E%3Cpath%20d%3D%27M100%2032%20L154%2052%20V98%20C154%20132%20128%20154%20100%20166%20Z%27%20fill%3D%27%2338BDF8%27%20opacity%3D%270.22%27%2F%3E%3Ctext%20x%3D%27100%27%20y%3D%27114%27%20font-family%3D%22%27Space%20Grotesk%27%2C%20Impact%2C%20sans-serif%22%20font-size%3D%2744%27%20font-weight%3D%27900%27%20fill%3D%27%23FFFFFF%27%20text-anchor%3D%27middle%27%20letter-spacing%3D%272%27%3ECD%3C%2Ftext%3E%3C%2Fsvg%3E" x="241.75" y="259.25" width="136.5" height="136.5" preserveAspectRatio="xMidYMid meet" />
+    <text x="310" y="265.5" font-family="'Space Grotesk', 'Space Grotesk', sans-serif" font-size="24.3" font-weight="900" fill="#E2E8F0" text-anchor="middle" letter-spacing="2">CAMPUSDROP</text>
+</svg>

@@ -6,14 +6,14 @@
     $specs = is_array($product->specifications) ? $product->specifications : [];
     $mConfig = $specs['mockup_config'] ?? [];
 
-    $frontMockup = $product->featured_image ?: 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=800&q=80';
+    $frontMockup = $product->featured_image_url;
 
     // Back mockup full frame
     $backMockup = null;
     if (!empty($product->gallery_images[0])) {
-        $backMockup = $product->gallery_images[0];
+        $backMockup = \App\Models\Product::normalizeImageUrl($product->gallery_images[0], $product->default_model_type);
     } elseif (!empty($mConfig['back_mockup_url'])) {
-        $backMockup = $mConfig['back_mockup_url'];
+        $backMockup = \App\Models\Product::normalizeImageUrl($mConfig['back_mockup_url'], $product->default_model_type);
     } else {
         $backMockup = $frontMockup;
     }
@@ -21,9 +21,9 @@
     // Front Standalone Artwork
     $frontArt = null;
     if (!empty($mConfig['front_artwork'])) {
-        $frontArt = $mConfig['front_artwork'];
+        $frontArt = \App\Models\Product::normalizeImageUrl($mConfig['front_artwork']) ?? $frontMockup;
     } elseif (!empty($product->gallery_images[1])) {
-        $frontArt = $product->gallery_images[1];
+        $frontArt = \App\Models\Product::normalizeImageUrl($product->gallery_images[1]) ?? $frontMockup;
     } else {
         $frontArt = $frontMockup;
     }
@@ -31,9 +31,9 @@
     // Back Standalone Artwork (optional 4th image)
     $backArt = null;
     if (!empty($mConfig['back_artwork']) && $mConfig['back_artwork'] !== $frontArt) {
-        $backArt = $mConfig['back_artwork'];
+        $backArt = \App\Models\Product::normalizeImageUrl($mConfig['back_artwork']);
     } elseif (!empty($product->gallery_images[2])) {
-        $backArt = $product->gallery_images[2];
+        $backArt = \App\Models\Product::normalizeImageUrl($product->gallery_images[2]);
     }
 
     $galleryItems = [
@@ -253,11 +253,17 @@
                 </div>
 
                 <!-- Specifications Accordion -->
-                @if($product->specifications)
+                @php
+                    $displaySpecs = collect(is_array($product->specifications) ? $product->specifications : [])
+                        ->reject(fn ($val, $key) => $key === 'mockup_config' || empty($val))
+                        ->map(fn ($val) => is_array($val) ? implode(', ', array_filter($val, 'is_scalar')) : (string) $val)
+                        ->filter();
+                @endphp
+                @if($displaySpecs->isNotEmpty())
                 <div class="p-4 rounded-2xl glass-panel border border-slate-200 dark:border-slate-800 space-y-2 text-xs">
                     <span class="font-bold text-slate-900 dark:text-white block uppercase tracking-wider text-[11px]">Technical Specifications</span>
                     <div class="grid grid-cols-2 gap-2 text-slate-500 dark:text-slate-400 pt-1">
-                        @foreach($product->specifications as $key => $val)
+                        @foreach($displaySpecs as $key => $val)
                         <div>
                             <span class="text-slate-400 dark:text-slate-500 block text-[10px]">{{ $key }}</span>
                             <span class="text-slate-800 dark:text-slate-200 font-medium">{{ $val }}</span>

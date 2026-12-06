@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="680" viewBox="0 0 620 680" fill="none">
+    <defs>
+        <radialGradient id="studioStageGlow" cx="50%" cy="45%" r="55%">
+            <stop offset="0%" stop-color="#7C3AED" stop-opacity="0.18"/>
+            <stop offset="100%" stop-color="#0F172A" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="fabricSheen" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.12"/>
+            <stop offset="55%" stop-color="#000000" stop-opacity="0"/>
+            <stop offset="100%" stop-color="#000000" stop-opacity="0.28"/>
+        </linearGradient>
+    </defs>
+    <rect width="620" height="680" rx="32" fill="url(#studioStageGlow)"/>
+    <path fill="#1E293B" d="M195,65 C225,108 395,108 425,65 L572,142 C545,190 520,240 495,270 L442,235 L442,640 C442,648 435,650 420,650 L200,650 C185,650 178,648 178,640 L178,235 L125,270 C100,240 75,190 48,142 Z" stroke="#334155" stroke-width="2.5" />
+                <path fill="url(#fabricSheen)" d="M195,65 C225,108 395,108 425,65 L572,142 C545,190 520,240 495,270 L442,235 L442,640 C442,648 435,650 420,650 L200,650 C185,650 178,648 178,640 L178,235 L125,270 C100,240 75,190 48,142 Z" /><path d="M195,65 C225,115 395,115 425,65 C395,95 225,95 195,65 Z" fill="rgba(0,0,0,0.3)" stroke="#06B6D4" stroke-width="2" /><line x1="178" y1="628" x2="442" y2="628" stroke="rgba(0,0,0,0.22)" stroke-width="2" />
+    <image href="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20200%20200%27%20width%3D%27200%27%20height%3D%27200%27%3E%3Cpolygon%20points%3D%27100%2C16%20172%2C58%20172%2C142%20100%2C184%2028%2C142%2028%2C58%27%20fill%3D%27%230F172A%27%20stroke%3D%27%2306B6D4%27%20stroke-width%3D%278%27%2F%3E%3Cpolygon%20points%3D%27100%2C32%20158%2C66%20158%2C134%20100%2C168%2042%2C134%2042%2C66%27%20fill%3D%27none%27%20stroke%3D%27%23FFFFFF%27%20stroke-width%3D%272.5%27%20stroke-dasharray%3D%278%205%27%2F%3E%3Ctext%20x%3D%27100%27%20y%3D%27114%27%20font-family%3D%22%27Space%20Grotesk%27%2C%20Impact%2C%20sans-serif%22%20font-size%3D%2740%27%20font-weight%3D%27900%27%20fill%3D%27%23FFFFFF%27%20text-anchor%3D%27middle%27%3E220%3C%2Ftext%3E%3C%2Fsvg%3E" x="227.5" y="269.25" width="165" height="187.5" preserveAspectRatio="xMidYMid meet" />
+    <text x="310" y="278.25" font-family="'Space Grotesk', 'Space Grotesk', sans-serif" font-size="27" font-weight="900" fill="#F8FAFC" text-anchor="middle" letter-spacing="2">QUANTUM 220</text>
+</svg>

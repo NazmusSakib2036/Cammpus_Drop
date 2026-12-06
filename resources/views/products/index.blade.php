@@ -45,8 +45,8 @@
             <div class="glass-card card-tilt rounded-3xl overflow-hidden p-5 flex flex-col justify-between border border-slate-200 dark:border-slate-800/80 group">
                 <div>
                     <!-- Image with customizable badge -->
-                    <div class="relative aspect-square rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-900 mb-4 border border-slate-200 dark:border-slate-800">
-                        <img src="{{ $product->featured_image_url ?? $product->featured_image }}" alt="{{ $product->name }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                    <div class="relative aspect-square rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-900 mb-4 border border-slate-200 dark:border-slate-800 flex items-center justify-center">
+                        <img src="{{ $product->featured_image_url }}" alt="{{ $product->name }}" class="w-full h-full object-contain p-3 group-hover:scale-105 transition duration-500" onerror="this.onerror=null; this.src='{{ $product->fallback_image_url }}';">
                         @if($product->is_customizable)
                             <div class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30 backdrop-blur-md">
                                 ⚡ 3D CUSTOMIZABLE
