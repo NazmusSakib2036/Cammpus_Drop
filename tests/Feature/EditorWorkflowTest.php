@@ -344,4 +344,100 @@ class EditorWorkflowTest extends TestCase
         $aiDownloadRes->assertHeader('content-type', 'application/postscript');
         $this->assertStringStartsWith('%PDF-1.4', $aiDownloadRes->getContent());
     }
+
+    public function test_sleeve_logo_editing_persistence_ai_binary_and_admin_preview(): void
+    {
+        $user = User::where('role', 'customer')->first();
+        $admin = User::where('role', 'admin')->first();
+        $jersey = Product::where('slug', 'apex-pro-cyber-jersey')->first() ?? Product::first();
+        $this->assertNotNull($user);
+        $this->assertNotNull($admin);
+        $this->assertNotNull($jersey);
+
+        // 1. Editor renders Left & Right Sleeve view controls & clickable sleeve cards
+        $editorRes = $this->actingAs($user)->get('/editor?template=jersey-06-obsidian-crimson-slash');
+        $editorRes->assertStatus(200);
+        $editorRes->assertSee('left_sleeve');
+        $editorRes->assertSee('right_sleeve');
+        $editorRes->assertSee('+ Add / Edit Logo');
+        $editorRes->assertSee('LEFT SLEEVE');
+        $editorRes->assertSee('RIGHT SLEEVE');
+
+        // 1x1 transparent PNG data URI for testing sleeve XObject & Admin SVG embedding
+        $tinyPng = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
+        // 2. Direct .AI Export embeds ImLSleeve and ImRSleeve when sleeve previews are supplied
+        $aiExportRes = $this->actingAs($user)->post('/editor/export-ai', [
+            'title' => 'Sponsor Sleeve Print Kit',
+            'garment_type' => 'jersey',
+            'garment_size' => 'L',
+            'product_color' => '#0F172A',
+            'product_color_secondary' => '#3B82F6',
+            'jersey_pattern' => 'diagonal_slash',
+            'jersey_accent_color' => '#06B6D4',
+            'collar_style' => 'vneck',
+            'collar_color' => '#0B132B',
+            'cuff_color' => '#06B6D4',
+            'left_sleeve_canvas' => ['objects' => [['type' => 'i-text', 'text' => 'ORG SPONSOR', 'fill' => '#FFFFFF']]],
+            'right_sleeve_canvas' => ['objects' => [['type' => 'i-text', 'text' => 'PARTNER CO', 'fill' => '#FFFFFF']]],
+            'preview_left_sleeve' => $tinyPng,
+            'preview_right_sleeve' => $tinyPng,
+        ]);
+        $aiExportRes->assertStatus(200);
+        $aiContent = $aiExportRes->getContent();
+        $this->assertStringStartsWith('%PDF-1.4', $aiContent);
+        $this->assertStringContainsString('/ImLSleeve', $aiContent);
+        $this->assertStringContainsString('/ImRSleeve', $aiContent);
+
+        // 3. Save customization with left & right sleeve canvas + previews -> order -> verify Admin SVG & .AI
+        $saveRes = $this->actingAs($user)->postJson('/editor/save', [
+            'product_id' => $jersey->id,
+            'garment_type' => 'jersey',
+            'title' => 'Dual Sleeve Sponsor Jersey',
+            'product_color' => '#0F172A',
+            'color_mode' => 'gradient',
+            'product_color_secondary' => '#1D4ED8',
+            'garment_size' => 'L',
+            'current_view' => 'left_sleeve',
+            'left_sleeve_canvas' => ['objects' => [['type' => 'i-text', 'text' => 'CLUB CREST', 'fill' => '#FFFFFF']]],
+            'right_sleeve_canvas' => ['objects' => [['type' => 'i-text', 'text' => 'SPONSOR X', 'fill' => '#F59E0B']]],
+            'preview_left_sleeve' => $tinyPng,
+            'preview_right_sleeve' => $tinyPng,
+        ]);
+        $saveRes->assertStatus(200);
+        $custId = $saveRes->json('customization_id');
+
+        $cust = Customization::find($custId);
+        $this->assertNotNull($cust);
+        $this->assertSame('CLUB CREST', $cust->config_json['left_sleeve_canvas']['objects'][0]['text'] ?? null);
+        $this->assertSame('SPONSOR X', $cust->config_json['right_sleeve_canvas']['objects'][0]['text'] ?? null);
+        $this->assertNotEmpty($cust->config_json['preview_left_sleeve'] ?? null);
+        $this->assertNotEmpty($cust->config_json['preview_right_sleeve'] ?? null);
+
+        $orderRes = $this->actingAs($user)->post('/orders', [
+            'product_id' => $jersey->id,
+            'customization_id' => $custId,
+            'size' => 'L',
+            'color' => '#0F172A',
+            'quantity' => 10,
+            'payment_method' => 'cod',
+            'delivery_zone' => 'campus',
+            'full_name' => 'Sleeve Tester',
+            'phone' => '01722222222',
+            'hall_or_hostel' => 'North Hall',
+            'city' => 'Dhaka',
+        ]);
+        $orderRes->assertRedirect();
+
+        $order = \App\Models\Order::latest('id')->first();
+        $item = $order->items()->first();
+        $this->assertNotNull($item);
+
+        $aiPreviewRes = $this->actingAs($admin)->get(route('admin.orders.items.ai-preview', ['order' => $order->id, 'item' => $item->id]));
+        $aiPreviewRes->assertStatus(200);
+        $previewSvg = $aiPreviewRes->getContent();
+        $this->assertStringContainsString('03. LEFT SLEEVE PANEL', $previewSvg);
+        $this->assertStringContainsString('04. RIGHT SLEEVE PANEL', $previewSvg);
+        $this->assertStringContainsString('data:image/png;base64,', $previewSvg);
+    }
 }

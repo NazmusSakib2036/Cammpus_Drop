@@ -2783,6 +2783,8 @@ function editorApp() {
             });
 
             const [frontJson, backJson] = await Promise.all([buildSideJson('front'), buildSideJson('back')]);
+            this.sheetLeftSleevePreview = '';
+            this.sheetRightSleevePreview = '';
             this.editor.loadDesignJSON({
                 product_color: this.productColor,
                 garment_size: this.garmentSize,
