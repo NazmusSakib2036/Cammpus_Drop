@@ -37,8 +37,12 @@ class AiPrintFileGenerator
             'sleeve_text' => $cfg['sleeve_text'] ?? '',
             'front_canvas' => $cfg['front_canvas'] ?? [],
             'back_canvas' => $cfg['back_canvas'] ?? [],
+            'left_sleeve_canvas' => $cfg['left_sleeve_canvas'] ?? [],
+            'right_sleeve_canvas' => $cfg['right_sleeve_canvas'] ?? [],
             'preview_front' => $cust->preview_front,
             'preview_back' => $cust->preview_back,
+            'preview_left_sleeve' => $cfg['preview_left_sleeve'] ?? null,
+            'preview_right_sleeve' => $cfg['preview_right_sleeve'] ?? null,
         ];
     }
 
@@ -83,8 +87,12 @@ class AiPrintFileGenerator
             'sleeve_text' => $data['sleeve_text'] ?? '',
             'front_canvas' => $data['front_canvas'] ?? [],
             'back_canvas' => $data['back_canvas'] ?? [],
+            'left_sleeve_canvas' => $data['left_sleeve_canvas'] ?? [],
+            'right_sleeve_canvas' => $data['right_sleeve_canvas'] ?? [],
             'preview_front' => $data['preview_front'] ?? $cust?->preview_front,
             'preview_back' => $data['preview_back'] ?? $cust?->preview_back,
+            'preview_left_sleeve' => $data['preview_left_sleeve'] ?? null,
+            'preview_right_sleeve' => $data['preview_right_sleeve'] ?? null,
         ];
     }
 
@@ -266,6 +274,34 @@ class AiPrintFileGenerator
             }
         }
 
+        // Left Sleeve Uploaded / Organization Artwork (Panel 03)
+        $leftSleeveImgData = self::resolveImageBytes($spec['preview_left_sleeve'] ?? null);
+        if ($leftSleeveImgData) {
+            $parsed = self::buildPdfImageObjects($leftSleeveImgData, $objIdx);
+            if ($parsed) {
+                $objIdx = $parsed['nextId'];
+                foreach ($parsed['objects'] as $id => $body) {
+                    $extraObjs[$id] = $body;
+                }
+                $xObjects['ImLSleeve'] = $parsed['imageId'];
+                $stream[] = "q 160 0 0 92 120 {$fy(732)} cm /ImLSleeve Do Q";
+            }
+        }
+
+        // Right Sleeve Uploaded / Sponsor Artwork (Panel 04)
+        $rightSleeveImgData = self::resolveImageBytes($spec['preview_right_sleeve'] ?? null);
+        if ($rightSleeveImgData) {
+            $parsed = self::buildPdfImageObjects($rightSleeveImgData, $objIdx);
+            if ($parsed) {
+                $objIdx = $parsed['nextId'];
+                foreach ($parsed['objects'] as $id => $body) {
+                    $extraObjs[$id] = $body;
+                }
+                $xObjects['ImRSleeve'] = $parsed['imageId'];
+                $stream[] = "q 160 0 0 92 475 {$fy(732)} cm /ImRSleeve Do Q";
+            }
+        }
+
         self::appendCanvasVectorTexts($stream, $hPt, $spec['front_canvas'] ?? [], 765, 395, 'FRONT VECTOR TEXTS');
         self::appendCanvasVectorTexts($stream, $hPt, $spec['back_canvas'] ?? [], 965, 395, 'BACK VECTOR TEXTS');
 
@@ -341,6 +377,8 @@ class AiPrintFileGenerator
 
         $frontHref = self::toDataUri($spec['preview_front'] ?? null);
         $backHref = self::toDataUri($spec['preview_back'] ?? null);
+        $leftSleeveHref = self::toDataUri($spec['preview_left_sleeve'] ?? null, 55, 42, 170, 90);
+        $rightSleeveHref = self::toDataUri($spec['preview_right_sleeve'] ?? null, 55, 42, 170, 90);
         $patMarkup = self::buildPatternSvgMarkup($pattern, $acc);
 
         $collarCut = $collarStyle === 'crew'
@@ -395,6 +433,7 @@ class AiPrintFileGenerator
       <rect x="20" y="132" width="240" height="22" fill="{$cuff}" />
     </g>
     <path d="M15,120 C50,18 230,18 265,120 L250,152 L30,152 Z" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="5 3" />
+    {$leftSleeveHref}
     <text x="140" y="96" fill="#FFFFFF" font-size="14" font-weight="900" text-anchor="middle">{$sleeveText}</text>
   </g>
 
@@ -405,6 +444,7 @@ class AiPrintFileGenerator
       <rect x="20" y="132" width="240" height="22" fill="{$cuff}" />
     </g>
     <path d="M15,120 C50,18 230,18 265,120 L250,152 L30,152 Z" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="5 3" />
+    {$rightSleeveHref}
     <text x="140" y="96" fill="#FFFFFF" font-size="14" font-weight="900" text-anchor="middle">{$sleeveText}</text>
   </g>
 
@@ -768,7 +808,7 @@ SVG;
         return null;
     }
 
-    private static function toDataUri(?string $source): string
+    private static function toDataUri(?string $source, int $x = 45, int $y = 65, int $w = 210, int $h = 260): string
     {
         if (empty($source)) {
             return '';
@@ -780,7 +820,7 @@ SVG;
             return '';
         }
         $safe = htmlspecialchars($norm, ENT_QUOTES, 'UTF-8');
-        return "<image href=\"{$safe}\" x=\"45\" y=\"65\" width=\"210\" height=\"260\" preserveAspectRatio=\"xMidYMid meet\" />";
+        return "<image href=\"{$safe}\" x=\"{$x}\" y=\"{$y}\" width=\"{$w}\" height=\"{$h}\" preserveAspectRatio=\"xMidYMid meet\" />";
     }
 
     private static function buildPdfImageObjects(string $bytes, int $startId): ?array

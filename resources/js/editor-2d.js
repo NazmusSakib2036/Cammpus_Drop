@@ -195,7 +195,7 @@ export class CampusDropEditor {
         this.productColor = this.options.productColor;
         this.garmentSize = this.options.garmentSize;
 
-        // Front & Back Canvas State Cache
+        // Front, Back & Left/Right Sleeve Canvas State Cache
         this.viewsData = {
             front: {
                 json: null,
@@ -210,7 +210,21 @@ export class CampusDropEditor {
                 historyIndex: -1,
                 width: this.options.width || 300,
                 height: this.options.height || 400,
-            }
+            },
+            left_sleeve: {
+                json: null,
+                history: [],
+                historyIndex: -1,
+                width: 380,
+                height: 210,
+            },
+            right_sleeve: {
+                json: null,
+                history: [],
+                historyIndex: -1,
+                width: 380,
+                height: 210,
+            },
         };
 
         this.aspectRatioLocked = true;
@@ -1282,12 +1296,14 @@ export class CampusDropEditor {
 
         return {
             generator: 'CampusDrop 2D Design Studio',
-            version: '2.0.0',
+            version: '2.1.0',
             exported_at: new Date().toISOString(),
             product_color: this.productColor,
             garment_size: this.garmentSize,
             front_canvas: this.viewsData.front.json || this.canvas.toJSON(),
             back_canvas: this.viewsData.back.json || null,
+            left_sleeve_canvas: this.viewsData.left_sleeve.json || null,
+            right_sleeve_canvas: this.viewsData.right_sleeve.json || null,
         };
     }
 
@@ -1303,8 +1319,10 @@ export class CampusDropEditor {
 
         this.viewsData.front.json = fullConfig.front_canvas || null;
         this.viewsData.back.json = fullConfig.back_canvas || null;
+        this.viewsData.left_sleeve.json = fullConfig.left_sleeve_canvas || null;
+        this.viewsData.right_sleeve.json = fullConfig.right_sleeve_canvas || null;
 
-        const targetJson = this.activeView === 'back' ? (this.viewsData.back.json || { objects: [] }) : (this.viewsData.front.json || { objects: [] });
+        const targetJson = (this.viewsData[this.activeView]?.json) || { objects: [] };
         this.isHistoryLocked = true;
         this.canvas.loadFromJSON(targetJson, () => {
             this.canvas.getObjects().forEach(o => this.setControlCorners(o));

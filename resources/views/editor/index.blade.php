@@ -242,24 +242,38 @@
                 </div>
             </div>
 
-            <!-- Front / Back / All Sections Switcher Capsule -->
+            <!-- Front / Back / Sleeves / All Sections Switcher Capsule -->
             <div class="flex items-center gap-0.5 bg-slate-100 dark:bg-slate-900/90 p-1 rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-inner shrink-0">
                 <button type="button" 
                         @click="switchView('front')" 
                         :class="activeView === 'front' ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-black shadow-md shadow-violet-600/30' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'" 
-                        class="px-2.5 py-1 rounded-xl text-xs transition-all">
+                        class="px-2 py-1 rounded-xl text-xs transition-all">
                     Front
                 </button>
                 <button type="button" 
                         @click="switchView('back')" 
                         :class="activeView === 'back' ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-black shadow-md shadow-violet-600/30' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'" 
-                        class="px-2.5 py-1 rounded-xl text-xs transition-all">
+                        class="px-2 py-1 rounded-xl text-xs transition-all">
                     Back
+                </button>
+                <button type="button" 
+                        @click="switchView('left_sleeve')" 
+                        :class="activeView === 'left_sleeve' ? 'bg-gradient-to-r from-cyan-600 to-teal-500 text-white font-black shadow-md shadow-cyan-500/30' : 'text-cyan-700 dark:text-cyan-400 hover:text-slate-900 dark:hover:text-white'" 
+                        class="px-2 py-1 rounded-xl text-xs font-bold transition-all"
+                        title="Add Organization / Sponsor Logo on Left Hand Sleeve">
+                    L Sleeve
+                </button>
+                <button type="button" 
+                        @click="switchView('right_sleeve')" 
+                        :class="activeView === 'right_sleeve' ? 'bg-gradient-to-r from-cyan-600 to-teal-500 text-white font-black shadow-md shadow-cyan-500/30' : 'text-cyan-700 dark:text-cyan-400 hover:text-slate-900 dark:hover:text-white'" 
+                        class="px-2 py-1 rounded-xl text-xs font-bold transition-all"
+                        title="Add Organization / Sponsor Logo on Right Hand Sleeve">
+                    R Sleeve
                 </button>
                 <button type="button" 
                         @click="switchView('all_sections')" 
                         :class="activeView === 'all_sections' ? 'bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white font-black shadow-md shadow-amber-500/30' : 'text-amber-600 dark:text-amber-400 hover:text-slate-900 dark:hover:text-white'" 
-                        class="px-2.5 py-1 rounded-xl text-xs font-bold transition-all flex items-center gap-1"
+                        class="px-2 py-1 rounded-xl text-xs font-bold transition-all flex items-center gap-1"
                         title="View Front, Back, Left/Right Sleeves, Collar & Assembled Mockups together">
                     <span>⊞</span>
                     <span>All Sections</span>
@@ -447,11 +461,13 @@
         <div class="studio-header-tools flex flex-wrap items-center justify-between lg:justify-end w-full lg:w-auto gap-1.5 sm:gap-2 shrink-0">
             
             <div class="flex items-center gap-1.5">
-                <!-- Mobile Front/Back/All switcher (< lg) -->
+                <!-- Mobile Front/Back/Sleeves/All switcher (< lg) -->
                 <div class="lg:hidden flex items-center bg-slate-100 dark:bg-slate-900 p-0.5 rounded-xl border border-slate-200 dark:border-white/10 shrink-0">
-                    <button type="button" @click="switchView('front')" :class="activeView === 'front' ? 'bg-violet-600 text-white font-bold' : 'text-slate-600 dark:text-slate-400'" class="px-2 py-1 rounded-lg text-[11px] transition">F</button>
-                    <button type="button" @click="switchView('back')" :class="activeView === 'back' ? 'bg-violet-600 text-white font-bold' : 'text-slate-600 dark:text-slate-400'" class="px-2 py-1 rounded-lg text-[11px] transition">B</button>
-                    <button type="button" @click="switchView('all_sections')" :class="activeView === 'all_sections' ? 'bg-amber-500 text-white font-bold' : 'text-amber-600 dark:text-amber-400'" class="px-2 py-1 rounded-lg text-[11px] transition">All</button>
+                    <button type="button" @click="switchView('front')" :class="activeView === 'front' ? 'bg-violet-600 text-white font-bold' : 'text-slate-600 dark:text-slate-400'" class="px-1.5 py-1 rounded-lg text-[10px] transition">F</button>
+                    <button type="button" @click="switchView('back')" :class="activeView === 'back' ? 'bg-violet-600 text-white font-bold' : 'text-slate-600 dark:text-slate-400'" class="px-1.5 py-1 rounded-lg text-[10px] transition">B</button>
+                    <button type="button" @click="switchView('left_sleeve')" :class="activeView === 'left_sleeve' ? 'bg-cyan-600 text-white font-bold' : 'text-cyan-600 dark:text-cyan-400'" class="px-1.5 py-1 rounded-lg text-[10px] transition">LS</button>
+                    <button type="button" @click="switchView('right_sleeve')" :class="activeView === 'right_sleeve' ? 'bg-cyan-600 text-white font-bold' : 'text-cyan-600 dark:text-cyan-400'" class="px-1.5 py-1 rounded-lg text-[10px] transition">RS</button>
+                    <button type="button" @click="switchView('all_sections')" :class="activeView === 'all_sections' ? 'bg-amber-500 text-white font-bold' : 'text-amber-600 dark:text-amber-400'" class="px-1.5 py-1 rounded-lg text-[10px] transition">All</button>
                 </div>
 
                 <!-- History Controls (Undo / Redo / Reset) -->
@@ -883,8 +899,10 @@
                         </div>
 
                         <div class="flex flex-wrap items-center gap-2">
-                            <button type="button" @click="switchView('front')" class="px-3 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold shadow transition">Edit Front</button>
-                            <button type="button" @click="switchView('back')" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow transition">Edit Back</button>
+                            <button type="button" @click="switchView('front')" class="px-2.5 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold shadow transition">Edit Front</button>
+                            <button type="button" @click="switchView('back')" class="px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow transition">Edit Back</button>
+                            <button type="button" @click="switchView('left_sleeve')" class="px-2.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold shadow transition">Edit L Sleeve</button>
+                            <button type="button" @click="switchView('right_sleeve')" class="px-2.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold shadow transition">Edit R Sleeve</button>
                             <button type="button" @click="exportAllSectionsPNG()" class="px-3 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold shadow transition">⬇ Sheet PNG</button>
                             <button type="button" @click="exportAI()" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white text-xs font-black shadow transition">⬇ .AI Print File</button>
                         </div>
@@ -975,32 +993,44 @@
                                 </div>
                             </div>
 
-                            <!-- Bottom Row: Left Sleeve, Right Sleeve & Collar Ribbing Strip -->
+                            <!-- Bottom Row: Left Sleeve, Right Sleeve (Interactive Click-to-Edit) & Collar Ribbing Strip -->
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-                                    <div class="text-[10px] font-black uppercase tracking-wider text-cyan-600 dark:text-cyan-400 mb-2">03. Left Sleeve (14.5&quot;&times;9.5&quot;)</div>
-                                    <svg class="w-full h-32" viewBox="0 0 280 140" xmlns="http://www.w3.org/2000/svg">
-                                        <defs><clipPath id="slClipL"><path d="M18,110 C55,14 225,14 262,110 L248,134 L32,134 Z"/></clipPath></defs>
-                                        <g clip-path="url(#slClipL)">
-                                            <rect x="0" y="0" width="280" height="140" fill="url(#sheetPanelGrad)"/>
-                                            <rect x="0" y="114" width="280" height="22" :fill="cuffColor"/>
-                                            <g x-show="sleeveStripe"><line x1="90" y1="15" x2="190" y2="15" :stroke="jerseyAccentColor" stroke-width="6" stroke-linecap="round"/></g>
-                                        </g>
-                                        <path d="M18,110 C55,14 225,14 262,110 L248,134 L32,134 Z" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-dasharray="5 3"/>
-                                        <text x="140" y="84" fill="#FFFFFF" font-size="14" font-weight="900" text-anchor="middle" x-text="sleeveText"></text>
-                                    </svg>
+                                <div @click="switchView('left_sleeve')" class="cursor-pointer group p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 hover:border-cyan-500 transition relative">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="text-[10px] font-black uppercase tracking-wider text-cyan-600 dark:text-cyan-400">03. Left Sleeve (14.5&quot;&times;9.5&quot;)</span>
+                                        <span class="text-[9px] px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-500 font-bold group-hover:bg-cyan-600 group-hover:text-white transition">+ Add / Edit Logo</span>
+                                    </div>
+                                    <div class="relative h-32 flex items-center justify-center">
+                                        <svg class="w-full h-32" viewBox="0 0 280 140" xmlns="http://www.w3.org/2000/svg">
+                                            <defs><clipPath id="slClipL"><path d="M18,110 C55,14 225,14 262,110 L248,134 L32,134 Z"/></clipPath></defs>
+                                            <g clip-path="url(#slClipL)">
+                                                <rect x="0" y="0" width="280" height="140" fill="url(#sheetPanelGrad)"/>
+                                                <rect x="0" y="114" width="280" height="22" :fill="cuffColor"/>
+                                                <g x-show="sleeveStripe"><line x1="90" y1="15" x2="190" y2="15" :stroke="jerseyAccentColor" stroke-width="6" stroke-linecap="round"/></g>
+                                            </g>
+                                            <path d="M18,110 C55,14 225,14 262,110 L248,134 L32,134 Z" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-dasharray="5 3"/>
+                                            <text x="140" y="84" fill="#FFFFFF" font-size="14" font-weight="900" text-anchor="middle" x-text="sleeveText"></text>
+                                        </svg>
+                                        <img x-show="sheetLeftSleevePreview" :src="sheetLeftSleevePreview" alt="Left Sleeve Logo" class="absolute inset-0 w-[62%] h-[68%] m-auto object-contain pointer-events-none">
+                                    </div>
                                 </div>
-                                <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-                                    <div class="text-[10px] font-black uppercase tracking-wider text-cyan-600 dark:text-cyan-400 mb-2">04. Right Sleeve (14.5&quot;&times;9.5&quot;)</div>
-                                    <svg class="w-full h-32" viewBox="0 0 280 140" xmlns="http://www.w3.org/2000/svg">
-                                        <g clip-path="url(#slClipL)">
-                                            <rect x="0" y="0" width="280" height="140" fill="url(#sheetPanelGrad)"/>
-                                            <rect x="0" y="114" width="280" height="22" :fill="cuffColor"/>
-                                            <g x-show="sleeveStripe"><line x1="90" y1="15" x2="190" y2="15" :stroke="jerseyAccentColor" stroke-width="6" stroke-linecap="round"/></g>
-                                        </g>
-                                        <path d="M18,110 C55,14 225,14 262,110 L248,134 L32,134 Z" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-dasharray="5 3"/>
-                                        <text x="140" y="84" fill="#FFFFFF" font-size="14" font-weight="900" text-anchor="middle" x-text="sleeveText"></text>
-                                    </svg>
+                                <div @click="switchView('right_sleeve')" class="cursor-pointer group p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 hover:border-cyan-500 transition relative">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="text-[10px] font-black uppercase tracking-wider text-cyan-600 dark:text-cyan-400">04. Right Sleeve (14.5&quot;&times;9.5&quot;)</span>
+                                        <span class="text-[9px] px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-500 font-bold group-hover:bg-cyan-600 group-hover:text-white transition">+ Add / Edit Logo</span>
+                                    </div>
+                                    <div class="relative h-32 flex items-center justify-center">
+                                        <svg class="w-full h-32" viewBox="0 0 280 140" xmlns="http://www.w3.org/2000/svg">
+                                            <g clip-path="url(#slClipL)">
+                                                <rect x="0" y="0" width="280" height="140" fill="url(#sheetPanelGrad)"/>
+                                                <rect x="0" y="114" width="280" height="22" :fill="cuffColor"/>
+                                                <g x-show="sleeveStripe"><line x1="90" y1="15" x2="190" y2="15" :stroke="jerseyAccentColor" stroke-width="6" stroke-linecap="round"/></g>
+                                            </g>
+                                            <path d="M18,110 C55,14 225,14 262,110 L248,134 L32,134 Z" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-dasharray="5 3"/>
+                                            <text x="140" y="84" fill="#FFFFFF" font-size="14" font-weight="900" text-anchor="middle" x-text="sleeveText"></text>
+                                        </svg>
+                                        <img x-show="sheetRightSleevePreview" :src="sheetRightSleevePreview" alt="Right Sleeve Logo" class="absolute inset-0 w-[62%] h-[68%] m-auto object-contain pointer-events-none">
+                                    </div>
                                 </div>
                             </div>
 
@@ -1065,8 +1095,35 @@
                     
                     <div class="mockup-container shadow-[0_25px_60px_-15px_rgba(0,0,0,0.25)] dark:shadow-[0_25px_70px_-10px_rgba(0,0,0,0.8)] rounded-3xl relative" :class="'garment-' + garmentType">
                         
+                        <!-- 0. DEDICATED SLEEVE / HAND EDITING SILHOUETTE (Left Sleeve / Right Sleeve) -->
+                        <template x-if="activeView === 'left_sleeve' || activeView === 'right_sleeve'">
+                            <svg class="w-full h-full drop-shadow-2xl" viewBox="0 0 620 680" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <linearGradient id="sleeveEditGrad" :x1="gradCoords.x1" :y1="gradCoords.y1" :x2="gradCoords.x2" :y2="gradCoords.y2">
+                                        <stop offset="0%" :stop-color="productColor" />
+                                        <stop offset="100%" :stop-color="colorMode === 'gradient' ? productColorSecondary : productColor" />
+                                    </linearGradient>
+                                    <clipPath id="sleeveEditClip">
+                                        <path d="M40,420 C115,105 505,105 580,420 L542,505 L78,505 Z" />
+                                    </clipPath>
+                                </defs>
+                                <g clip-path="url(#sleeveEditClip)">
+                                    <rect x="0" y="100" width="620" height="420" fill="url(#sleeveEditGrad)" />
+                                    @include('editor.partials.pattern-layers')
+                                    <rect x="40" y="458" width="540" height="48" :fill="cuffColor" />
+                                    <g x-show="sleeveStripe">
+                                        <line x1="210" y1="168" x2="410" y2="168" :stroke="jerseyAccentColor" stroke-width="10" stroke-linecap="round" opacity="0.9" />
+                                    </g>
+                                </g>
+                                <path d="M40,420 C115,105 505,105 580,420 L542,505 L78,505 Z" fill="none" stroke="#94A3B8" stroke-width="3" stroke-dasharray="8 5" />
+                                <text x="310" y="96" font-family="'Space Grotesk', sans-serif" font-size="14" font-weight="900" fill="#38BDF8" text-anchor="middle" letter-spacing="3"
+                                      x-text="activeView === 'left_sleeve' ? 'LEFT SLEEVE PANEL • SPONSOR &amp; ORG LOGO ZONE' : 'RIGHT SLEEVE PANEL • SPONSOR &amp; ORG LOGO ZONE'"></text>
+                                <text x="310" y="488" font-family="'Space Grotesk', sans-serif" font-size="13" font-weight="900" fill="#FFFFFF" opacity="0.92" text-anchor="middle" x-text="sleeveText"></text>
+                            </svg>
+                        </template>
+
                         <!-- 1. APEX PRO ESPORTS JERSEY SILHOUETTE -->
-                        <template x-if="garmentType === 'jersey'">
+                        <template x-if="activeView !== 'left_sleeve' && activeView !== 'right_sleeve' && garmentType === 'jersey'">
                             <svg class="w-full h-full drop-shadow-2xl" viewBox="0 0 620 680" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <defs>
                                     <linearGradient id="jerseyBodyGrad" :x1="gradCoords.x1" :y1="gradCoords.y1" :x2="gradCoords.x2" :y2="gradCoords.y2">
@@ -1161,7 +1218,7 @@
                         </template>
 
                         <!-- 2. CAMPUS CANVAS MINIMALIST TOTE (BAG) SILHOUETTE -->
-                        <template x-if="garmentType === 'bag'">
+                        <template x-if="activeView !== 'left_sleeve' && activeView !== 'right_sleeve' && garmentType === 'bag'">
                             <svg class="w-full h-full drop-shadow-2xl" viewBox="0 0 620 680" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <defs>
                                     <linearGradient id="bagBodyGrad" :x1="gradCoords.x1" :y1="gradCoords.y1" :x2="gradCoords.x2" :y2="gradCoords.y2">
@@ -1204,7 +1261,7 @@
                         </template>
 
                         <!-- 3. AERODROP HEAVYWEIGHT HOODIE SILHOUETTE -->
-                        <template x-if="garmentType === 'hoodie'">
+                        <template x-if="activeView !== 'left_sleeve' && activeView !== 'right_sleeve' && garmentType === 'hoodie'">
                             <svg class="w-full h-full drop-shadow-2xl" viewBox="0 0 620 680" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <defs>
                                     <linearGradient id="hoodieBodyGrad" :x1="gradCoords.x1" :y1="gradCoords.y1" :x2="gradCoords.x2" :y2="gradCoords.y2">
@@ -1263,7 +1320,7 @@
                         </template>
 
                         <!-- 4. QUANTUM BOXY-FIT T-SHIRT SILHOUETTE -->
-                        <template x-if="garmentType === 'tshirt'">
+                        <template x-if="activeView !== 'left_sleeve' && activeView !== 'right_sleeve' && garmentType === 'tshirt'">
                             <svg class="w-full h-full drop-shadow-2xl" viewBox="0 0 620 680" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <defs>
                                     <linearGradient id="tshirtBodyGrad" :x1="gradCoords.x1" :y1="gradCoords.y1" :x2="gradCoords.x2" :y2="gradCoords.y2">
@@ -1303,7 +1360,7 @@
                         </template>
 
                         <!-- 5. HERITAGE 6-PANEL SNAPBACK (CAP) SILHOUETTE -->
-                        <template x-if="garmentType === 'cap'">
+                        <template x-if="activeView !== 'left_sleeve' && activeView !== 'right_sleeve' && garmentType === 'cap'">
                             <svg class="w-full h-full drop-shadow-2xl" viewBox="0 0 620 680" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <defs>
                                     <linearGradient id="capBodyGrad" :x1="gradCoords.x1" :y1="gradCoords.y1" :x2="gradCoords.x2" :y2="gradCoords.y2">
@@ -1980,6 +2037,8 @@ function editorApp() {
         sleeveText: @json($customization->config_json['sleeve_text'] ?? ''),
         sheetFrontPreview: '',
         sheetBackPreview: '',
+        sheetLeftSleevePreview: '',
+        sheetRightSleevePreview: '',
         sheetFrontMockup: '',
         sheetBackMockup: '',
         activeTemplateId: @json($customization->config_json['template_id'] ?? ($preloadedTemplate['id'] ?? null)),
@@ -2199,7 +2258,15 @@ function editorApp() {
             const gType = this.garmentType || 'tshirt';
             const view = this.activeView || 'front';
             const confs = this.layoutConfigs[gType] || this.layoutConfigs.tshirt;
-            const cfg = confs[view] || confs.front || this.layoutConfigs.tshirt.front;
+            const cfg = (view === 'left_sleeve' || view === 'right_sleeve')
+                ? {
+                    width: 340,
+                    height: 190,
+                    top: 235,
+                    left: 140,
+                    label: (view === 'left_sleeve' ? 'Left Hand Sleeve' : 'Right Hand Sleeve') + ' • Sponsor / Org Logo (5" × 3.2")',
+                }
+                : (confs[view] || confs.front || this.layoutConfigs.tshirt.front);
 
             this.activeBoundaryLabel = cfg.label;
 
@@ -2473,12 +2540,18 @@ function editorApp() {
                 const confs = this.layoutConfigs[this.garmentType] || this.layoutConfigs.tshirt;
                 const fCfg = confs.front || this.layoutConfigs.tshirt.front;
                 const bCfg = confs.back || fCfg;
-                const frontArt = await this.editor.getViewArtworkAsync('front', 'png', 1.5, fCfg.width, fCfg.height);
-                const backArt = await this.editor.getViewArtworkAsync('back', 'png', 1.5, bCfg.width, bCfg.height);
+                const [frontArt, backArt, leftSleeveArt, rightSleeveArt] = await Promise.all([
+                    this.editor.getViewArtworkAsync('front', 'png', 1.5, fCfg.width, fCfg.height),
+                    this.editor.getViewArtworkAsync('back', 'png', 1.5, bCfg.width, bCfg.height),
+                    this.editor.getViewArtworkAsync('left_sleeve', 'png', 1.5, 340, 190),
+                    this.editor.getViewArtworkAsync('right_sleeve', 'png', 1.5, 340, 190),
+                ]);
                 this.sheetFrontPreview = frontArt || '';
                 this.sheetBackPreview = backArt || '';
-                const frontMock = await this.renderSingleMockupCanvas('front', frontArt);
-                const backMock = await this.renderSingleMockupCanvas('back', backArt);
+                this.sheetLeftSleevePreview = leftSleeveArt || '';
+                this.sheetRightSleevePreview = rightSleeveArt || '';
+                const frontMock = await this.renderSingleMockupCanvas('front', frontArt, leftSleeveArt, rightSleeveArt);
+                const backMock = await this.renderSingleMockupCanvas('back', backArt, leftSleeveArt, rightSleeveArt);
                 this.sheetFrontMockup = frontMock.toDataURL('image/png');
                 this.sheetBackMockup = backMock.toDataURL('image/png');
             } catch (e) {
@@ -3120,10 +3193,14 @@ function editorApp() {
             const fullConfig = this.editor.exportDesignJSON();
             let previewFront = null;
             let previewBack = null;
+            let previewLeftSleeve = null;
+            let previewRightSleeve = null;
 
             if (typeof this.editor.getViewArtworkAsync === 'function') {
                 previewFront = await this.editor.getViewArtworkAsync('front', 'png', 1.5);
                 previewBack = await this.editor.getViewArtworkAsync('back', 'png', 1.5);
+                previewLeftSleeve = await this.editor.getViewArtworkAsync('left_sleeve', 'png', 1.5, 340, 190);
+                previewRightSleeve = await this.editor.getViewArtworkAsync('right_sleeve', 'png', 1.5, 340, 190);
             } else {
                 previewFront = this.editor.exportPrintArtwork('png', 1.5);
             }
@@ -3160,8 +3237,12 @@ function editorApp() {
                         template_id: this.activeTemplateId,
                         front_canvas: fullConfig.front_canvas,
                         back_canvas: fullConfig.back_canvas,
+                        left_sleeve_canvas: fullConfig.left_sleeve_canvas || { version: '6.0.0', objects: [] },
+                        right_sleeve_canvas: fullConfig.right_sleeve_canvas || { version: '6.0.0', objects: [] },
                         preview_front: previewFront,
                         preview_back: previewBack,
+                        preview_left_sleeve: previewLeftSleeve,
+                        preview_right_sleeve: previewRightSleeve,
                     })
                 });
 
@@ -3253,6 +3334,17 @@ function editorApp() {
                 if (pat === 'varsity_split') return `<rect x="310" y="60" width="280" height="595" fill="${accent}" opacity="0.55" />`;
                 return '';
             };
+
+            if (view === 'left_sleeve' || view === 'right_sleeve') {
+                const slPath = `M40,420 C115,105 505,105 580,420 L542,505 L78,505 Z`;
+                const slCuff = this.cuffColor || accent;
+                return `<svg xmlns="http://www.w3.org/2000/svg" width="620" height="680" viewBox="0 0 620 680" fill="none">
+                    <defs>${gradDefs}<clipPath id="expSleeveClip"><path d="${slPath}"/></clipPath></defs>
+                    <path fill="${bodyFill}" d="${slPath}" stroke="#475569" stroke-width="2.5"/>
+                    <g clip-path="url(#expSleeveClip)">${patternOverlay()}</g>
+                    <path d="M52,442 L568,442 L542,505 L78,505 Z" fill="${slCuff}" opacity="0.92" clip-path="url(#expSleeveClip)"/>
+                </svg>`;
+            }
 
             switch (type) {
                 case 'jersey': {
@@ -3383,7 +3475,7 @@ function editorApp() {
             if (stroke) ctx.stroke();
         },
 
-        async renderSingleMockupCanvas(view, artworkDataUrl) {
+        async renderSingleMockupCanvas(view, artworkDataUrl, leftSleeveUrl = null, rightSleeveUrl = null) {
             const canvas = document.createElement('canvas');
             canvas.width = 620;
             canvas.height = 680;
@@ -3396,15 +3488,48 @@ function editorApp() {
             if (artworkDataUrl) {
                 const artImg = await this.loadImage(artworkDataUrl);
                 if (artImg) {
-                    const confs = this.layoutConfigs[this.garmentType] || this.layoutConfigs.tshirt;
-                    const cfg = confs[view] || confs.front || this.layoutConfigs.tshirt.front;
-                    ctx.drawImage(artImg, cfg.left, cfg.top, cfg.width, cfg.height);
+                    if (view === 'left_sleeve' || view === 'right_sleeve') {
+                        ctx.drawImage(artImg, 140, 235, 340, 190);
+                    } else {
+                        const confs = this.layoutConfigs[this.garmentType] || this.layoutConfigs.tshirt;
+                        const cfg = confs[view] || confs.front || this.layoutConfigs.tshirt.front;
+                        ctx.drawImage(artImg, cfg.left, cfg.top, cfg.width, cfg.height);
+                    }
+                }
+            }
+
+            if ((view === 'front' || view === 'back') && (this.garmentType === 'jersey' || this.garmentType === 'tshirt' || this.garmentType === 'hoodie')) {
+                const lUrl = leftSleeveUrl ?? this.sheetLeftSleevePreview;
+                const rUrl = rightSleeveUrl ?? this.sheetRightSleevePreview;
+                const [lImg, rImg] = await Promise.all([
+                    lUrl ? this.loadImage(lUrl) : Promise.resolve(null),
+                    rUrl ? this.loadImage(rUrl) : Promise.resolve(null),
+                ]);
+                const drawRotatedSleeve = (img, cx, cy, deg, w, h) => {
+                    if (!img) return;
+                    ctx.save();
+                    ctx.translate(cx, cy);
+                    ctx.rotate((deg * Math.PI) / 180);
+                    ctx.drawImage(img, -w / 2, -h / 2, w, h);
+                    ctx.restore();
+                };
+                const isHoodie = this.garmentType === 'hoodie';
+                const lx = isHoodie ? 98 : 112;
+                const rx = isHoodie ? 522 : 508;
+                const sy = isHoodie ? 255 : 185;
+                const deg = isHoodie ? 15 : 26;
+                if (view === 'front') {
+                    drawRotatedSleeve(lImg, lx, sy, -deg, 76, 44);
+                    drawRotatedSleeve(rImg, rx, sy, deg, 76, 44);
+                } else {
+                    drawRotatedSleeve(rImg, lx, sy, -deg, 76, 44);
+                    drawRotatedSleeve(lImg, rx, sy, deg, 76, 44);
                 }
             }
             return canvas;
         },
 
-        async renderCombinedStudioMockup(frontArtUrl, backArtUrl) {
+        async renderCombinedStudioMockup(frontArtUrl, backArtUrl, leftSleeveUrl = null, rightSleeveUrl = null) {
             const canvas = document.createElement('canvas');
             canvas.width = 1440;
             canvas.height = 820;
@@ -3438,10 +3563,10 @@ function editorApp() {
             ctx.stroke();
             ctx.setLineDash([]);
 
-            const frontCanvas = await this.renderSingleMockupCanvas('front', frontArtUrl);
+            const frontCanvas = await this.renderSingleMockupCanvas('front', frontArtUrl, leftSleeveUrl, rightSleeveUrl);
             ctx.drawImage(frontCanvas, 70, 95, 580, 636);
 
-            const backCanvas = await this.renderSingleMockupCanvas('back', backArtUrl);
+            const backCanvas = await this.renderSingleMockupCanvas('back', backArtUrl, leftSleeveUrl, rightSleeveUrl);
             ctx.drawImage(backCanvas, 790, 95, 580, 636);
 
             ctx.fillStyle = '#A78BFA';
@@ -3565,9 +3690,13 @@ function editorApp() {
                 const frontCfg = confs.front || this.layoutConfigs.tshirt.front;
                 const backCfg = confs.back || confs.front || this.layoutConfigs.tshirt.back;
 
-                const frontArt = await this.editor.getViewArtworkAsync('front', 'png', 2, frontCfg.width, frontCfg.height);
-                const backArt = await this.editor.getViewArtworkAsync('back', 'png', 2, backCfg.width, backCfg.height);
-                const composite = await this.renderCombinedStudioMockup(frontArt, backArt);
+                const [frontArt, backArt, leftSleeveArt, rightSleeveArt] = await Promise.all([
+                    this.editor.getViewArtworkAsync('front', 'png', 2, frontCfg.width, frontCfg.height),
+                    this.editor.getViewArtworkAsync('back', 'png', 2, backCfg.width, backCfg.height),
+                    this.editor.getViewArtworkAsync('left_sleeve', 'png', 2, 340, 190),
+                    this.editor.getViewArtworkAsync('right_sleeve', 'png', 2, 340, 190),
+                ]);
+                const composite = await this.renderCombinedStudioMockup(frontArt, backArt, leftSleeveArt, rightSleeveArt);
 
                 const filename = (this.designTitle.replace(/\s+/g, '_') || 'campusdrop') + '_' + this.garmentType.toUpperCase() + '_FRONT_BACK_MOCKUP.jpg';
                 this.downloadCanvasAsFile(composite, filename, 'image/jpeg', 0.95);
@@ -3585,14 +3714,21 @@ function editorApp() {
 
         async exportMockupPNG(view = null) {
             if (!this.editor) return;
-            const targetView = view || this.activeView;
+            let targetView = view || this.activeView;
+            if (targetView === 'all_sections') targetView = 'front';
 
             try {
                 const confs = this.layoutConfigs[this.garmentType] || this.layoutConfigs.tshirt;
-                const cfg = confs[targetView] || confs.front || this.layoutConfigs.tshirt.front;
+                const cfg = (targetView === 'left_sleeve' || targetView === 'right_sleeve')
+                    ? { width: 340, height: 190 }
+                    : (confs[targetView] || confs.front || this.layoutConfigs.tshirt.front);
 
-                const artworkUrl = await this.editor.getViewArtworkAsync(targetView, 'png', 2, cfg.width, cfg.height);
-                const canvas = await this.renderSingleMockupCanvas(targetView, artworkUrl);
+                const [artworkUrl, leftSleeveArt, rightSleeveArt] = await Promise.all([
+                    this.editor.getViewArtworkAsync(targetView, 'png', 2, cfg.width, cfg.height),
+                    this.editor.getViewArtworkAsync('left_sleeve', 'png', 1.5, 340, 190),
+                    this.editor.getViewArtworkAsync('right_sleeve', 'png', 1.5, 340, 190),
+                ]);
+                const canvas = await this.renderSingleMockupCanvas(targetView, artworkUrl, leftSleeveArt, rightSleeveArt);
 
                 const filename = (this.designTitle.replace(/\s+/g, '_') || 'campusdrop') + '_' + this.garmentType.toUpperCase() + '_' + targetView.toUpperCase() + '_MOCKUP.png';
                 this.downloadCanvasAsFile(canvas, filename, 'image/png');
@@ -3630,11 +3766,15 @@ function editorApp() {
                 const frontCfg = confs.front || this.layoutConfigs.tshirt.front;
                 const backCfg = confs.back || confs.front || this.layoutConfigs.tshirt.back;
 
-                const frontArt = await this.editor.getViewArtworkAsync('front', 'png', 2, frontCfg.width, frontCfg.height);
-                const backArt = await this.editor.getViewArtworkAsync('back', 'png', 2, backCfg.width, backCfg.height);
+                const [frontArt, backArt, leftSleeveArt, rightSleeveArt] = await Promise.all([
+                    this.editor.getViewArtworkAsync('front', 'png', 2, frontCfg.width, frontCfg.height),
+                    this.editor.getViewArtworkAsync('back', 'png', 2, backCfg.width, backCfg.height),
+                    this.editor.getViewArtworkAsync('left_sleeve', 'png', 1.5, 340, 190),
+                    this.editor.getViewArtworkAsync('right_sleeve', 'png', 1.5, 340, 190),
+                ]);
 
-                const frontCanvas = await this.renderSingleMockupCanvas('front', frontArt);
-                const backCanvas = await this.renderSingleMockupCanvas('back', backArt);
+                const frontCanvas = await this.renderSingleMockupCanvas('front', frontArt, leftSleeveArt, rightSleeveArt);
+                const backCanvas = await this.renderSingleMockupCanvas('back', backArt, leftSleeveArt, rightSleeveArt);
 
                 const frontDataUrl = frontCanvas.toDataURL('image/jpeg', 0.95);
                 const backDataUrl = backCanvas.toDataURL('image/jpeg', 0.95);
@@ -3766,8 +3906,12 @@ function editorApp() {
                 const fCfg = confs.front || this.layoutConfigs.tshirt.front;
                 const bCfg = confs.back || fCfg;
 
-                const frontArt = await this.editor.getViewArtworkAsync('front', 'png', 2, fCfg.width, fCfg.height);
-                const backArt = await this.editor.getViewArtworkAsync('back', 'png', 2, bCfg.width, bCfg.height);
+                const [frontArt, backArt, leftSleeveArt, rightSleeveArt] = await Promise.all([
+                    this.editor.getViewArtworkAsync('front', 'png', 2, fCfg.width, fCfg.height),
+                    this.editor.getViewArtworkAsync('back', 'png', 2, bCfg.width, bCfg.height),
+                    this.editor.getViewArtworkAsync('left_sleeve', 'png', 2, 340, 190),
+                    this.editor.getViewArtworkAsync('right_sleeve', 'png', 2, 340, 190),
+                ]);
 
                 const res = await fetch("{{ route('editor.export-ai') }}", {
                     method: 'POST',
@@ -3793,8 +3937,12 @@ function editorApp() {
                         sleeve_text: this.sleeveText,
                         front_canvas: fullConfig.front_canvas,
                         back_canvas: fullConfig.back_canvas,
+                        left_sleeve_canvas: fullConfig.left_sleeve_canvas || { version: '6.0.0', objects: [] },
+                        right_sleeve_canvas: fullConfig.right_sleeve_canvas || { version: '6.0.0', objects: [] },
                         preview_front: frontArt,
                         preview_back: backArt,
+                        preview_left_sleeve: leftSleeveArt,
+                        preview_right_sleeve: rightSleeveArt,
                     })
                 });
 
@@ -3933,8 +4081,8 @@ function editorApp() {
                     this.loadSvgImage(this.getFlatSectionSvgString('back_panel')),
                     this.loadSvgImage(this.getFlatSectionSvgString('left_sleeve')),
                     this.loadSvgImage(this.getFlatSectionSvgString('right_sleeve')),
-                    this.renderSingleMockupCanvas('front', this.sheetFrontPreview),
-                    this.renderSingleMockupCanvas('back', this.sheetBackPreview),
+                    this.renderSingleMockupCanvas('front', this.sheetFrontPreview, this.sheetLeftSleevePreview, this.sheetRightSleevePreview),
+                    this.renderSingleMockupCanvas('back', this.sheetBackPreview, this.sheetLeftSleevePreview, this.sheetRightSleevePreview),
                 ]);
 
                 // 01 Front Bodice Curved Cut Piece + Live Artwork
@@ -3961,21 +4109,29 @@ function editorApp() {
                     if (bi) ctx.drawImage(bi, 566, 180, 270, 325);
                 }
 
-                // 03 Left Sleeve Curved Bell Panel
+                // 03 Left Sleeve Curved Bell Panel + Live Sleeve Logo/Badge
                 ctx.fillStyle = '#111827';
                 this.drawCanvasRoundRect(ctx, 32, 578, 430, 210, 16, true, false);
                 ctx.fillStyle = '#38BDF8';
                 ctx.font = 'bold 12px sans-serif';
                 ctx.fillText('03. LEFT SLEEVE (14.5" x 9.5")', 52, 602);
                 ctx.drawImage(leftSlImg, 77, 610, 340, 168);
+                if (this.sheetLeftSleevePreview) {
+                    const lsi = await this.loadImage(this.sheetLeftSleevePreview);
+                    if (lsi) ctx.drawImage(lsi, 147, 650, 200, 110);
+                }
 
-                // 04 Right Sleeve Curved Bell Panel
+                // 04 Right Sleeve Curved Bell Panel + Live Sleeve Logo/Badge
                 ctx.fillStyle = '#111827';
                 this.drawCanvasRoundRect(ctx, 486, 578, 430, 210, 16, true, false);
                 ctx.fillStyle = '#38BDF8';
                 ctx.font = 'bold 12px sans-serif';
                 ctx.fillText('04. RIGHT SLEEVE (14.5" x 9.5")', 506, 602);
                 ctx.drawImage(rightSlImg, 531, 610, 340, 168);
+                if (this.sheetRightSleevePreview) {
+                    const rsi = await this.loadImage(this.sheetRightSleevePreview);
+                    if (rsi) ctx.drawImage(rsi, 601, 650, 200, 110);
+                }
 
                 // 05 Collar Neckband Strip
                 ctx.fillStyle = '#111827';
@@ -4176,10 +4332,14 @@ function editorApp() {
                 const fullConfig = this.editor.exportDesignJSON();
                 let previewFront = null;
                 let previewBack = null;
+                let previewLeftSleeve = null;
+                let previewRightSleeve = null;
 
                 if (typeof this.editor.getViewArtworkAsync === 'function') {
                     previewFront = await this.editor.getViewArtworkAsync('front', 'png', 1.5);
                     previewBack = await this.editor.getViewArtworkAsync('back', 'png', 1.5);
+                    previewLeftSleeve = await this.editor.getViewArtworkAsync('left_sleeve', 'png', 1.5, 340, 190);
+                    previewRightSleeve = await this.editor.getViewArtworkAsync('right_sleeve', 'png', 1.5, 340, 190);
                 } else {
                     previewFront = this.editor.exportPrintArtwork('png', 1.5);
                 }
@@ -4214,8 +4374,12 @@ function editorApp() {
                         template_id: this.activeTemplateId,
                         front_canvas: fullConfig.front_canvas,
                         back_canvas: fullConfig.back_canvas,
+                        left_sleeve_canvas: fullConfig.left_sleeve_canvas || { version: '6.0.0', objects: [] },
+                        right_sleeve_canvas: fullConfig.right_sleeve_canvas || { version: '6.0.0', objects: [] },
                         preview_front: previewFront,
                         preview_back: previewBack,
+                        preview_left_sleeve: previewLeftSleeve,
+                        preview_right_sleeve: previewRightSleeve,
                     })
                 });
 

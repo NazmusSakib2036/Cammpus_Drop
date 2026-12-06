@@ -137,16 +137,12 @@ class EditorController extends Controller
             ], 401);
         }
 
-        if (is_string($request->input('front_canvas'))) {
-            $decoded = json_decode($request->input('front_canvas'), true);
-            if (is_array($decoded)) {
-                $request->merge(['front_canvas' => $decoded]);
-            }
-        }
-        if (is_string($request->input('back_canvas'))) {
-            $decoded = json_decode($request->input('back_canvas'), true);
-            if (is_array($decoded)) {
-                $request->merge(['back_canvas' => $decoded]);
+        foreach (['front_canvas', 'back_canvas', 'left_sleeve_canvas', 'right_sleeve_canvas'] as $canvasKey) {
+            if (is_string($request->input($canvasKey))) {
+                $decoded = json_decode($request->input($canvasKey), true);
+                if (is_array($decoded)) {
+                    $request->merge([$canvasKey => $decoded]);
+                }
             }
         }
 
@@ -156,11 +152,15 @@ class EditorController extends Controller
             'title' => 'required|string|max:255',
             'product_color' => 'required|string|max:20',
             'garment_size' => 'required|string|max:10',
-            'current_view' => 'required|string|in:front,back',
+            'current_view' => 'required|string|in:front,back,left_sleeve,right_sleeve',
             'front_canvas' => 'required|array',
             'back_canvas' => 'nullable|array',
+            'left_sleeve_canvas' => 'nullable|array',
+            'right_sleeve_canvas' => 'nullable|array',
             'preview_front' => 'nullable|string',
             'preview_back' => 'nullable|string',
+            'preview_left_sleeve' => 'nullable|string',
+            'preview_right_sleeve' => 'nullable|string',
         ]);
 
         DB::beginTransaction();
@@ -188,10 +188,16 @@ class EditorController extends Controller
                 'template_id' => $request->input('template_id'),
                 'front_canvas' => $validated['front_canvas'],
                 'back_canvas' => $validated['back_canvas'] ?? [],
+                'left_sleeve_canvas' => $validated['left_sleeve_canvas'] ?? [],
+                'right_sleeve_canvas' => $validated['right_sleeve_canvas'] ?? [],
             ];
 
             $previewFront = $this->storeBase64Image($validated['preview_front'] ?? null, 'front');
             $previewBack = $this->storeBase64Image($validated['preview_back'] ?? null, 'back');
+            $previewLeftSleeve = $this->storeBase64Image($validated['preview_left_sleeve'] ?? null, 'lsleeve');
+            $previewRightSleeve = $this->storeBase64Image($validated['preview_right_sleeve'] ?? null, 'rsleeve');
+            if ($previewLeftSleeve) $configPayload['preview_left_sleeve'] = $previewLeftSleeve;
+            if ($previewRightSleeve) $configPayload['preview_right_sleeve'] = $previewRightSleeve;
 
             $configPayload['ai_print_file'] = AiPrintFileGenerator::saveAiFileForSpec([
                 'title' => $validated['title'],
@@ -211,8 +217,12 @@ class EditorController extends Controller
                 'sleeve_text' => $configPayload['sleeve_text'],
                 'front_canvas' => $configPayload['front_canvas'],
                 'back_canvas' => $configPayload['back_canvas'],
+                'left_sleeve_canvas' => $configPayload['left_sleeve_canvas'],
+                'right_sleeve_canvas' => $configPayload['right_sleeve_canvas'],
                 'preview_front' => $previewFront,
                 'preview_back' => $previewBack,
+                'preview_left_sleeve' => $previewLeftSleeve,
+                'preview_right_sleeve' => $previewRightSleeve,
             ], 'studio');
 
             $saveAsNew = $request->boolean('save_as_new', false);
@@ -511,6 +521,14 @@ class EditorController extends Controller
         if (is_string($backCanvas)) {
             $backCanvas = json_decode($backCanvas, true) ?: [];
         }
+        $leftSleeveCanvas = $request->input('left_sleeve_canvas', []);
+        if (is_string($leftSleeveCanvas)) {
+            $leftSleeveCanvas = json_decode($leftSleeveCanvas, true) ?: [];
+        }
+        $rightSleeveCanvas = $request->input('right_sleeve_canvas', []);
+        if (is_string($rightSleeveCanvas)) {
+            $rightSleeveCanvas = json_decode($rightSleeveCanvas, true) ?: [];
+        }
 
         $title = $request->input('title', 'CampusDrop Custom Merch');
         $spec = [
@@ -531,8 +549,12 @@ class EditorController extends Controller
             'sleeve_text' => $request->input('sleeve_text', ''),
             'front_canvas' => $frontCanvas,
             'back_canvas' => $backCanvas,
+            'left_sleeve_canvas' => $leftSleeveCanvas,
+            'right_sleeve_canvas' => $rightSleeveCanvas,
             'preview_front' => $request->input('preview_front'),
             'preview_back' => $request->input('preview_back'),
+            'preview_left_sleeve' => $request->input('preview_left_sleeve'),
+            'preview_right_sleeve' => $request->input('preview_right_sleeve'),
         ];
 
         $binary = AiPrintFileGenerator::generatePdfAiBinary($spec);
