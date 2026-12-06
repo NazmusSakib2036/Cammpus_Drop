@@ -443,4 +443,53 @@ class EditorWorkflowTest extends TestCase
         $this->assertStringContainsString('/uploads/customizations/lsleeve_', $previewSvg);
         $this->assertStringContainsString('/uploads/customizations/rsleeve_', $previewSvg);
     }
+
+    public function test_all_formats_match_tiled_patterns_gradient_angles_and_assembled_sleeves(): void
+    {
+        $user = User::where('role', 'customer')->first();
+        $this->assertNotNull($user);
+
+        // 1. Editor HTML All-Sections uses shared tiled pattern defs matching PNG/AI
+        $editorRes = $this->actingAs($user)->get('/editor?template=tshirt-01-nebula-astronomy');
+        $editorRes->assertStatus(200);
+        $editorRes->assertSee('sheetWebPat');
+        $editorRes->assertSee('sheetShardsPat');
+        $editorRes->assertSee('sheetCamoPat');
+        $editorRes->assertSee('sheetCircuitPat');
+
+        $tinyPng = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
+        // 2. Test .AI across garment types (tshirt, hoodie, bag, cap, jersey) with polygonal_web + diagonal gradient
+        foreach (['tshirt', 'hoodie', 'bag', 'cap', 'jersey'] as $garmentType) {
+            $aiRes = $this->actingAs($user)->post('/editor/export-ai', [
+                'title' => "Parity {$garmentType}",
+                'garment_type' => $garmentType,
+                'garment_size' => 'L',
+                'color_mode' => 'gradient',
+                'product_color' => '#0F172A',
+                'product_color_secondary' => '#4C1D95',
+                'gradient_angle' => 'diagonal',
+                'jersey_pattern' => 'polygonal_web',
+                'jersey_accent_color' => '#38BDF8',
+                'collar_style' => 'crew',
+                'collar_color' => '#0B132B',
+                'cuff_color' => '#38BDF8',
+                'preview_front' => $tinyPng,
+                'preview_back' => $tinyPng,
+                'preview_left_sleeve' => $tinyPng,
+                'preview_right_sleeve' => $tinyPng,
+            ]);
+            $aiRes->assertStatus(200);
+            $aiContent = $aiRes->getContent();
+            $this->assertStringContainsString('/ExtGState', $aiContent);
+            $this->assertStringContainsString('/GSpat gs', $aiContent);
+            $this->assertStringContainsString('0.70711 -0.70711 0.70711 0.70711', $aiContent);
+            $this->assertGreaterThanOrEqual(2, substr_count($aiContent, '/ImFront Do'));
+            if (in_array($garmentType, ['tshirt', 'hoodie', 'jersey'], true)) {
+                // Panel 03/04 + Assembled Front + Assembled Back = 3 placements per sleeve XObject
+                $this->assertGreaterThanOrEqual(3, substr_count($aiContent, '/ImLSleeve Do'));
+                $this->assertGreaterThanOrEqual(3, substr_count($aiContent, '/ImRSleeve Do'));
+            }
+        }
+    }
 }

@@ -926,31 +926,37 @@
                                                     <stop offset="0%" :stop-color="productColor"/>
                                                     <stop offset="100%" :stop-color="colorMode === 'gradient' ? productColorSecondary : productColor"/>
                                                 </linearGradient>
+                                                <radialGradient id="sheetPanelRadial" cx="50%" cy="44%" r="60%">
+                                                    <stop offset="0%" :stop-color="productColor"/>
+                                                    <stop offset="100%" :stop-color="colorMode === 'gradient' ? productColorSecondary : productColor"/>
+                                                </radialGradient>
                                                 <clipPath id="sheetFrontClip">
-                                                    <path d="M95,4 L150,56 L205,4 L285,28 L285,358 L15,358 L15,28 Z"/>
+                                                    <path :d="collarStyle === 'crew' ? 'M95,4 C115,40 185,40 205,4 L285,28 L285,358 L15,358 L15,28 Z' : 'M95,4 L150,56 L205,4 L285,28 L285,358 L15,358 L15,28 Z'"/>
                                                 </clipPath>
                                                 <pattern id="sheetHexPat" width="20" height="34" patternUnits="userSpaceOnUse">
-                                                    <path d="M10,0 L20,6 L20,18 L10,24 L0,18 L0,6 Z" fill="none" :stroke="jerseyAccentColor" stroke-width="1.2" opacity="0.45"/>
+                                                    <path d="M10,0 L20,6 L20,18 L10,24 L0,18 L0,6 Z" fill="none" :stroke="jerseyAccentColor" stroke-width="1.3" opacity="0.45"/>
+                                                </pattern>
+                                                <pattern id="sheetShardsPat" width="60" height="60" patternUnits="userSpaceOnUse">
+                                                    <polygon points="0,0 30,15 15,45" :fill="jerseyAccentColor" opacity="0.20"/>
+                                                    <polygon points="30,15 60,0 60,34" fill="#000000" opacity="0.16"/>
+                                                </pattern>
+                                                <pattern id="sheetWebPat" width="70" height="70" patternUnits="userSpaceOnUse">
+                                                    <path d="M0,15 L28,4 L55,22 L70,12 M12,0 L30,36 L8,66" fill="none" :stroke="jerseyAccentColor" stroke-width="1.4" opacity="0.45"/>
+                                                </pattern>
+                                                <pattern id="sheetCamoPat" width="85" height="85" patternUnits="userSpaceOnUse">
+                                                    <path d="M8,16 C24,4 40,20 34,38 C24,48 4,40 8,16 Z" :fill="jerseyAccentColor" opacity="0.30"/>
+                                                    <path d="M50,8 C70,12 78,36 62,48 C48,52 44,28 50,8 Z" fill="#000000" opacity="0.28"/>
+                                                </pattern>
+                                                <pattern id="sheetCircuitPat" width="75" height="75" patternUnits="userSpaceOnUse">
+                                                    <path d="M0,18 H24 L36,30 H62 M15,60 H42 L56,46 H75" fill="none" :stroke="jerseyAccentColor" stroke-width="1.6" opacity="0.48"/>
                                                 </pattern>
                                             </defs>
                                             <g clip-path="url(#sheetFrontClip)">
-                                                <rect x="0" y="0" width="300" height="365" fill="url(#sheetPanelGrad)"/>
-                                                <g x-show="jerseyPattern === 'diagonal_slash'"><line x1="15" y1="310" x2="285" y2="95" :stroke="jerseyAccentColor" stroke-width="16" opacity="0.85"/><line x1="35" y1="348" x2="285" y2="155" :stroke="jerseyAccentColor" stroke-width="7" opacity="0.65"/></g>
-                                                <g x-show="jerseyPattern === 'cyber_stripes'"><path d="M25,40 L225,360" :stroke="jerseyAccentColor" stroke-width="24" opacity="0.45"/><path d="M68,25 L268,345" :stroke="jerseyAccentColor" stroke-width="10" opacity="0.65"/></g>
-                                                <g x-show="jerseyPattern === 'geometric_shards'"><polygon points="0,0 140,90 40,220" :fill="jerseyAccentColor" opacity="0.18"/><polygon points="140,90 300,10 270,180" fill="#000000" opacity="0.16"/><polygon points="40,220 220,160 300,365 0,365" :fill="jerseyAccentColor" opacity="0.14"/></g>
-                                                <g x-show="jerseyPattern === 'side_panels'"><rect x="15" y="0" width="24" height="365" :fill="jerseyAccentColor" opacity="0.85"/><rect x="261" y="0" width="24" height="365" :fill="jerseyAccentColor" opacity="0.85"/></g>
-                                                <g x-show="jerseyPattern === 'polygonal_web'"><path d="M15,80 L110,45 L210,120 L285,75 M110,45 L140,210 L20,330 M140,210 L270,285" fill="none" :stroke="jerseyAccentColor" stroke-width="1.8" opacity="0.45"/></g>
-                                                <g x-show="jerseyPattern === 'camo_splash'"><path d="M25,110 C80,65 130,115 110,175 C70,210 20,180 25,110 Z" :fill="jerseyAccentColor" opacity="0.3"/><path d="M180,60 C240,80 265,150 220,210 C170,225 160,120 180,60 Z" fill="#000000" opacity="0.28"/></g>
-                                                <g x-show="jerseyPattern === 'halftone_v'"><polygon points="30,70 150,190 270,70 270,115 150,235 30,115" :fill="jerseyAccentColor" opacity="0.28"/></g>
-                                                <g x-show="jerseyPattern === 'hex_mesh'"><rect x="15" y="0" width="270" height="365" fill="url(#sheetHexPat)"/></g>
-                                                <g x-show="jerseyPattern === 'varsity_split'"><rect x="150" y="0" width="150" height="365" :fill="jerseyAccentColor" opacity="0.5"/></g>
-                                                <g x-show="jerseyPattern === 'chevron_rise'" fill="none" :stroke="jerseyAccentColor" stroke-width="9" opacity="0.8"><polyline points="55,215 150,155 245,215"/><polyline points="45,280 150,220 255,280"/></g>
-                                                <g x-show="jerseyPattern === 'retro_hoops'"><rect x="15" y="135" width="270" height="24" :fill="jerseyAccentColor" opacity="0.82"/></g>
-                                                <g x-show="jerseyPattern === 'minimal_crest'" fill="none"><rect x="42" y="60" width="216" height="260" rx="16" :stroke="jerseyAccentColor" stroke-width="2" stroke-dasharray="8 5" opacity="0.48"/></g>
-                                                <g x-show="jerseyPattern === 'circuit'"><rect x="15" y="0" width="270" height="365" fill="url(#cdCircuitPat)"/></g>
+                                                <rect x="0" y="0" width="300" height="365" :fill="(colorMode === 'gradient' && gradientAngle === 'radial') ? 'url(#sheetPanelRadial)' : 'url(#sheetPanelGrad)'"/>
+                                                @include('editor.partials.sheet-pattern-layers')
                                             </g>
-                                            <path d="M95,4 L150,56 L205,4 L285,28 L285,358 L15,358 L15,28 Z" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="5 3"/>
-                                            <path d="M95,4 L150,56 L205,4" fill="none" :stroke="collarColor" stroke-width="5" stroke-linecap="round"/>
+                                            <path :d="collarStyle === 'crew' ? 'M95,4 C115,40 185,40 205,4 L285,28 L285,358 L15,358 L15,28 Z' : 'M95,4 L150,56 L205,4 L285,28 L285,358 L15,358 L15,28 Z'" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="5 3"/>
+                                            <path :d="collarStyle === 'crew' ? 'M95,4 C120,28 180,28 205,4' : 'M95,4 L150,56 L205,4'" fill="none" :stroke="collarColor" stroke-width="5" stroke-linecap="round"/>
                                         </svg>
                                         <img x-show="sheetFrontPreview" :src="sheetFrontPreview" alt="Front Artwork Overlay" class="absolute inset-0 w-[68%] h-[76%] m-auto object-contain pointer-events-none">
                                     </div>
@@ -970,20 +976,8 @@
                                                 </clipPath>
                                             </defs>
                                             <g clip-path="url(#sheetBackClip)">
-                                                <rect x="0" y="0" width="300" height="365" fill="url(#sheetPanelGrad)"/>
-                                                <g x-show="jerseyPattern === 'diagonal_slash'"><line x1="15" y1="310" x2="285" y2="95" :stroke="jerseyAccentColor" stroke-width="16" opacity="0.85"/><line x1="35" y1="348" x2="285" y2="155" :stroke="jerseyAccentColor" stroke-width="7" opacity="0.65"/></g>
-                                                <g x-show="jerseyPattern === 'cyber_stripes'"><path d="M25,40 L225,360" :stroke="jerseyAccentColor" stroke-width="24" opacity="0.45"/><path d="M68,25 L268,345" :stroke="jerseyAccentColor" stroke-width="10" opacity="0.65"/></g>
-                                                <g x-show="jerseyPattern === 'geometric_shards'"><polygon points="0,0 140,90 40,220" :fill="jerseyAccentColor" opacity="0.18"/><polygon points="140,90 300,10 270,180" fill="#000000" opacity="0.16"/><polygon points="40,220 220,160 300,365 0,365" :fill="jerseyAccentColor" opacity="0.14"/></g>
-                                                <g x-show="jerseyPattern === 'side_panels'"><rect x="15" y="0" width="24" height="365" :fill="jerseyAccentColor" opacity="0.85"/><rect x="261" y="0" width="24" height="365" :fill="jerseyAccentColor" opacity="0.85"/></g>
-                                                <g x-show="jerseyPattern === 'polygonal_web'"><path d="M15,80 L110,45 L210,120 L285,75 M110,45 L140,210 L20,330 M140,210 L270,285" fill="none" :stroke="jerseyAccentColor" stroke-width="1.8" opacity="0.45"/></g>
-                                                <g x-show="jerseyPattern === 'camo_splash'"><path d="M25,110 C80,65 130,115 110,175 C70,210 20,180 25,110 Z" :fill="jerseyAccentColor" opacity="0.3"/><path d="M180,60 C240,80 265,150 220,210 C170,225 160,120 180,60 Z" fill="#000000" opacity="0.28"/></g>
-                                                <g x-show="jerseyPattern === 'halftone_v'"><polygon points="30,70 150,190 270,70 270,115 150,235 30,115" :fill="jerseyAccentColor" opacity="0.28"/></g>
-                                                <g x-show="jerseyPattern === 'hex_mesh'"><rect x="15" y="0" width="270" height="365" fill="url(#sheetHexPat)"/></g>
-                                                <g x-show="jerseyPattern === 'varsity_split'"><rect x="150" y="0" width="150" height="365" :fill="jerseyAccentColor" opacity="0.5"/></g>
-                                                <g x-show="jerseyPattern === 'chevron_rise'" fill="none" :stroke="jerseyAccentColor" stroke-width="9" opacity="0.8"><polyline points="55,215 150,155 245,215"/><polyline points="45,280 150,220 255,280"/></g>
-                                                <g x-show="jerseyPattern === 'retro_hoops'"><rect x="15" y="135" width="270" height="24" :fill="jerseyAccentColor" opacity="0.82"/></g>
-                                                <g x-show="jerseyPattern === 'minimal_crest'" fill="none"><rect x="42" y="60" width="216" height="260" rx="16" :stroke="jerseyAccentColor" stroke-width="2" stroke-dasharray="8 5" opacity="0.48"/></g>
-                                                <g x-show="jerseyPattern === 'circuit'"><rect x="15" y="0" width="270" height="365" fill="url(#cdCircuitPat)"/></g>
+                                                <rect x="0" y="0" width="300" height="365" :fill="(colorMode === 'gradient' && gradientAngle === 'radial') ? 'url(#sheetPanelRadial)' : 'url(#sheetPanelGrad)'"/>
+                                                @include('editor.partials.sheet-pattern-layers')
                                             </g>
                                             <path d="M95,4 C120,24 180,24 205,4 L285,28 L285,358 L15,358 L15,28 Z" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="5 3"/>
                                             <path d="M95,4 C120,24 180,24 205,4" fill="none" :stroke="collarColor" stroke-width="5" stroke-linecap="round"/>
@@ -1004,7 +998,8 @@
                                         <svg class="w-full h-32" viewBox="0 0 280 140" xmlns="http://www.w3.org/2000/svg">
                                             <defs><clipPath id="slClipL"><path d="M18,110 C55,14 225,14 262,110 L248,134 L32,134 Z"/></clipPath></defs>
                                             <g clip-path="url(#slClipL)">
-                                                <rect x="0" y="0" width="280" height="140" fill="url(#sheetPanelGrad)"/>
+                                                <rect x="0" y="0" width="280" height="140" :fill="(colorMode === 'gradient' && gradientAngle === 'radial') ? 'url(#sheetPanelRadial)' : 'url(#sheetPanelGrad)'"/>
+                                                <g transform="scale(0.93, 0.38)">@include('editor.partials.sheet-pattern-layers')</g>
                                                 <rect x="0" y="114" width="280" height="22" :fill="cuffColor"/>
                                                 <g x-show="sleeveStripe"><line x1="90" y1="15" x2="190" y2="15" :stroke="jerseyAccentColor" stroke-width="6" stroke-linecap="round"/></g>
                                             </g>
@@ -1022,7 +1017,8 @@
                                     <div class="relative h-32 flex items-center justify-center">
                                         <svg class="w-full h-32" viewBox="0 0 280 140" xmlns="http://www.w3.org/2000/svg">
                                             <g clip-path="url(#slClipL)">
-                                                <rect x="0" y="0" width="280" height="140" fill="url(#sheetPanelGrad)"/>
+                                                <rect x="0" y="0" width="280" height="140" :fill="(colorMode === 'gradient' && gradientAngle === 'radial') ? 'url(#sheetPanelRadial)' : 'url(#sheetPanelGrad)'"/>
+                                                <g transform="scale(0.93, 0.38)">@include('editor.partials.sheet-pattern-layers')</g>
                                                 <rect x="0" y="114" width="280" height="22" :fill="cuffColor"/>
                                                 <g x-show="sleeveStripe"><line x1="90" y1="15" x2="190" y2="15" :stroke="jerseyAccentColor" stroke-width="6" stroke-linecap="round"/></g>
                                             </g>
@@ -1186,6 +1182,8 @@
                                 <line x1="578" y1="140" x2="505" y2="265" :stroke="cuffColor" stroke-width="9" stroke-linecap="round" />
                                 <text x="96" y="185" transform="rotate(-24 96 185)" font-family="'Space Grotesk', sans-serif" font-size="11" font-weight="900" fill="#FFFFFF" opacity="0.9" text-anchor="middle" x-text="sleeveText"></text>
                                 <text x="524" y="185" transform="rotate(24 524 185)" font-family="'Space Grotesk', sans-serif" font-size="11" font-weight="900" fill="#FFFFFF" opacity="0.9" text-anchor="middle" x-text="sleeveText"></text>
+                                <image x="74" y="163" width="76" height="44" preserveAspectRatio="xMidYMid meet" transform="rotate(-26 112 185)" :href="activeView === 'back' ? sheetRightSleevePreview : sheetLeftSleevePreview" x-show="(activeView === 'back' ? sheetRightSleevePreview : sheetLeftSleevePreview)" />
+                                <image x="470" y="163" width="76" height="44" preserveAspectRatio="xMidYMid meet" transform="rotate(26 508 185)" :href="activeView === 'back' ? sheetLeftSleevePreview : sheetRightSleevePreview" x-show="(activeView === 'back' ? sheetLeftSleevePreview : sheetRightSleevePreview)" />
 
                                 <g x-show="activeView === 'front'">
                                     <g x-show="collarStyle === 'vneck'">
@@ -1296,6 +1294,8 @@
                                 <line x1="460" y1="210" x2="460" y2="375" stroke="rgba(0,0,0,0.25)" stroke-width="2" />
                                 <rect x="500" y="380" width="30" height="28" rx="3" transform="rotate(-30 500 380)" fill="rgba(0,0,0,0.3)" stroke="#475569" stroke-width="1.5" />
                                 <rect x="90" y="395" width="30" height="28" rx="3" transform="rotate(30 90 395)" fill="rgba(0,0,0,0.3)" stroke="#475569" stroke-width="1.5" />
+                                <image x="60" y="233" width="76" height="44" preserveAspectRatio="xMidYMid meet" transform="rotate(-15 98 255)" :href="activeView === 'back' ? sheetRightSleevePreview : sheetLeftSleevePreview" x-show="(activeView === 'back' ? sheetRightSleevePreview : sheetLeftSleevePreview)" />
+                                <image x="484" y="233" width="76" height="44" preserveAspectRatio="xMidYMid meet" transform="rotate(15 522 255)" :href="activeView === 'back' ? sheetLeftSleevePreview : sheetRightSleevePreview" x-show="(activeView === 'back' ? sheetLeftSleevePreview : sheetRightSleevePreview)" />
 
                                 <g x-show="activeView === 'front'">
                                     <circle cx="282" cy="100" r="4" fill="#0F172A" stroke="#94A3B8" stroke-width="1.5" />
@@ -1356,6 +1356,8 @@
                                 <line x1="442" y1="235" x2="460" y2="125" stroke="rgba(255,255,255,0.12)" stroke-width="2" />
                                 <line x1="178" y1="628" x2="442" y2="628" stroke="rgba(0,0,0,0.22)" stroke-width="2" />
                                 <line x1="178" y1="634" x2="442" y2="634" stroke="rgba(255,255,255,0.1)" stroke-width="1.5" />
+                                <image x="74" y="163" width="76" height="44" preserveAspectRatio="xMidYMid meet" transform="rotate(-26 112 185)" :href="activeView === 'back' ? sheetRightSleevePreview : sheetLeftSleevePreview" x-show="(activeView === 'back' ? sheetRightSleevePreview : sheetLeftSleevePreview)" />
+                                <image x="470" y="163" width="76" height="44" preserveAspectRatio="xMidYMid meet" transform="rotate(26 508 185)" :href="activeView === 'back' ? sheetLeftSleevePreview : sheetRightSleevePreview" x-show="(activeView === 'back' ? sheetLeftSleevePreview : sheetRightSleevePreview)" />
                             </svg>
                         </template>
 
@@ -2415,6 +2417,7 @@ function editorApp() {
                 @endif
 
                 this.recalculateCost();
+                setTimeout(() => this.refreshAllSectionsBoard(), 350);
             };
 
             this.$nextTick(() => {
@@ -2559,7 +2562,15 @@ function editorApp() {
             }
         },
 
-        switchView(v) {
+        async switchView(v) {
+            const prev = this.activeView;
+            if (this.editor && (prev === 'left_sleeve' || prev === 'right_sleeve') && prev !== v) {
+                try {
+                    const art = await this.editor.getViewArtworkAsync(prev, 'png', 1.5, 340, 190);
+                    if (prev === 'left_sleeve') this.sheetLeftSleevePreview = art || '';
+                    if (prev === 'right_sleeve') this.sheetRightSleevePreview = art || '';
+                } catch (e) {}
+            }
             this.activeView = v;
             if (v === 'all_sections') {
                 this.refreshAllSectionsBoard();
@@ -4041,6 +4052,7 @@ function editorApp() {
                 <defs>${defs}<clipPath id="slClip"><path d="${sPath}"/></clipPath></defs>
                 <g clip-path="url(#slClip)">
                     <rect x="0" y="0" width="280" height="140" fill="url(#fpGrad)"/>
+                    <g transform="scale(0.93, 0.38)">${patSvg()}</g>
                     <rect x="0" y="114" width="280" height="22" fill="${cuffCol}"/>
                     ${stripe}
                 </g>
