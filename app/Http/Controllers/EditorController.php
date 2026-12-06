@@ -7,10 +7,13 @@ use App\Models\Design;
 use App\Models\Product;
 use App\Models\ProductMaterial;
 use App\Models\Setting;
+use App\Services\AiPrintFileGenerator;
+use App\Services\ColorConverter;
 use App\Services\TemplateCatalog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class EditorController extends Controller
 {
@@ -164,9 +167,12 @@ class EditorController extends Controller
         try {
             $configPayload = [
                 'editor_type' => '2d',
+                'garment_type' => $request->input('garment_type'),
                 'product_color' => $validated['product_color'],
+                'cmyk_primary' => ColorConverter::formatCmyk($validated['product_color']),
                 'color_mode' => $request->input('color_mode', 'solid'),
                 'product_color_secondary' => $request->input('product_color_secondary', '#1E3A8A'),
+                'cmyk_secondary' => ColorConverter::formatCmyk($request->input('product_color_secondary', '#1E3A8A')),
                 'gradient_angle' => $request->input('gradient_angle', 'vertical'),
                 'garment_size' => $validated['garment_size'],
                 'current_view' => $validated['current_view'],
@@ -174,6 +180,11 @@ class EditorController extends Controller
                 'fabric_name' => $request->input('fabric_name'),
                 'jersey_pattern' => $request->input('jersey_pattern', 'solid'),
                 'jersey_accent_color' => $request->input('jersey_accent_color', '#06B6D4'),
+                'collar_style' => $request->input('collar_style', 'vneck'),
+                'collar_color' => $request->input('collar_color', '#0B132B'),
+                'cuff_color' => $request->input('cuff_color', $request->input('jersey_accent_color', '#06B6D4')),
+                'sleeve_stripe' => $request->boolean('sleeve_stripe', true),
+                'sleeve_text' => $request->input('sleeve_text', ''),
                 'template_id' => $request->input('template_id'),
                 'front_canvas' => $validated['front_canvas'],
                 'back_canvas' => $validated['back_canvas'] ?? [],
@@ -181,6 +192,28 @@ class EditorController extends Controller
 
             $previewFront = $this->storeBase64Image($validated['preview_front'] ?? null, 'front');
             $previewBack = $this->storeBase64Image($validated['preview_back'] ?? null, 'back');
+
+            $configPayload['ai_print_file'] = AiPrintFileGenerator::saveAiFileForSpec([
+                'title' => $validated['title'],
+                'garment_type' => $configPayload['garment_type'] ?: 'jersey',
+                'garment_size' => $validated['garment_size'],
+                'fabric_name' => $configPayload['fabric_name'] ?: 'Pro Performance Fabric',
+                'color_mode' => $configPayload['color_mode'],
+                'product_color' => $configPayload['product_color'],
+                'product_color_secondary' => $configPayload['product_color_secondary'],
+                'gradient_angle' => $configPayload['gradient_angle'],
+                'jersey_pattern' => $configPayload['jersey_pattern'],
+                'jersey_accent_color' => $configPayload['jersey_accent_color'],
+                'collar_style' => $configPayload['collar_style'],
+                'collar_color' => $configPayload['collar_color'],
+                'cuff_color' => $configPayload['cuff_color'],
+                'sleeve_stripe' => $configPayload['sleeve_stripe'],
+                'sleeve_text' => $configPayload['sleeve_text'],
+                'front_canvas' => $configPayload['front_canvas'],
+                'back_canvas' => $configPayload['back_canvas'],
+                'preview_front' => $previewFront,
+                'preview_back' => $previewBack,
+            ], 'studio');
 
             $saveAsNew = $request->boolean('save_as_new', false);
 
@@ -462,6 +495,53 @@ class EditorController extends Controller
             ],
             'warnings' => $warnings,
             'recommendations' => $recommendations,
+        ]);
+    }
+
+    /**
+     * Stream an Adobe Illustrator-compatible CMYK Vector (.ai) cut-and-sew print file.
+     */
+    public function exportAi(Request $request)
+    {
+        $frontCanvas = $request->input('front_canvas', []);
+        if (is_string($frontCanvas)) {
+            $frontCanvas = json_decode($frontCanvas, true) ?: [];
+        }
+        $backCanvas = $request->input('back_canvas', []);
+        if (is_string($backCanvas)) {
+            $backCanvas = json_decode($backCanvas, true) ?: [];
+        }
+
+        $title = $request->input('title', 'CampusDrop Custom Merch');
+        $spec = [
+            'title' => $title,
+            'garment_type' => $request->input('garment_type', 'jersey'),
+            'garment_size' => $request->input('garment_size', 'L'),
+            'fabric_name' => $request->input('fabric_name', 'Pro Performance Fabric'),
+            'color_mode' => $request->input('color_mode', 'gradient'),
+            'product_color' => $request->input('product_color', '#0F172A'),
+            'product_color_secondary' => $request->input('product_color_secondary', '#1D4ED8'),
+            'gradient_angle' => $request->input('gradient_angle', 'diagonal'),
+            'jersey_pattern' => $request->input('jersey_pattern', 'solid'),
+            'jersey_accent_color' => $request->input('jersey_accent_color', '#06B6D4'),
+            'collar_style' => $request->input('collar_style', 'vneck'),
+            'collar_color' => $request->input('collar_color', '#0B132B'),
+            'cuff_color' => $request->input('cuff_color', '#06B6D4'),
+            'sleeve_stripe' => $request->boolean('sleeve_stripe', true),
+            'sleeve_text' => $request->input('sleeve_text', ''),
+            'front_canvas' => $frontCanvas,
+            'back_canvas' => $backCanvas,
+            'preview_front' => $request->input('preview_front'),
+            'preview_back' => $request->input('preview_back'),
+        ];
+
+        $binary = AiPrintFileGenerator::generatePdfAiBinary($spec);
+        $fileName = (Str::slug($title) ?: 'campusdrop_design') . '_' . strtoupper((string) $spec['garment_type']) . '_CMYK_PRINT.ai';
+
+        return response($binary, 200, [
+            'Content-Type' => 'application/postscript',
+            'Content-Disposition' => 'attachment; filename="' . $fileName . '"',
+            'Cache-Control' => 'no-store, no-cache',
         ]);
     }
 

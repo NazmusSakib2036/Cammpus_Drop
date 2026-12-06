@@ -39,6 +39,7 @@ Route::post('/api/products/estimate-price', [ProductController::class, 'estimate
 Route::middleware('auth')->group(function () {
     Route::get('/editor', [EditorController::class, 'index'])->name('editor.index');
     Route::post('/editor/save', [EditorController::class, 'save'])->name('editor.save');
+    Route::post('/editor/export-ai', [EditorController::class, 'exportAi'])->name('editor.export-ai');
     Route::get('/editor/load/{id}', [EditorController::class, 'load'])->name('editor.load');
     Route::get('/editor/my-designs', [EditorController::class, 'myDesigns'])->name('editor.my-designs');
     Route::delete('/editor/delete/{id}', [EditorController::class, 'destroy'])->name('editor.destroy');
@@ -146,6 +147,8 @@ Route::middleware('auth')->group(function () {
         // Orders & Production Dispatch Management
         Route::get('/orders', [DashboardController::class, 'adminOrders'])->name('orders');
         Route::get('/orders/{order}', [DashboardController::class, 'adminOrderDetail'])->name('orders.show');
+        Route::get('/orders/{order}/items/{item}/ai-download', [DashboardController::class, 'downloadOrderItemAi'])->name('orders.items.ai-download');
+        Route::get('/orders/{order}/items/{item}/ai-preview', [DashboardController::class, 'previewOrderItemAi'])->name('orders.items.ai-preview');
         Route::post('/orders/{order}/status', [DashboardController::class, 'updateOrderStatus'])->name('orders.update-status');
         Route::post('/orders/{order}/assign-supplier', [DashboardController::class, 'assignOrderSupplier'])->name('orders.assign-supplier');
         Route::delete('/orders/{order}', [DashboardController::class, 'destroyOrder'])->name('orders.destroy');

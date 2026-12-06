@@ -342,6 +342,8 @@
                                 </div>
                                 <h3 class="font-bold text-slate-900 dark:text-white text-sm group-hover:text-violet-600 dark:group-hover:text-violet-400 transition line-clamp-1" x-text="tpl.name"></h3>
                                 <p class="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1" x-text="tpl.subtitle"></p>
+                                <div class="text-[9px] font-mono text-cyan-600 dark:text-cyan-400 font-bold truncate pt-0.5"
+                                     x-text="window.cdHexToCmyk ? window.cdHexToCmyk(tpl.color_primary).formatted : tpl.color_primary"></div>
                             </div>
                         </div>
 

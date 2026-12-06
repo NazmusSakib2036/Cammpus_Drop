@@ -203,7 +203,7 @@
         <div class="space-y-3 pb-4 border-b border-slate-800">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-white">Fabric Color & Finish</span>
-                <span class="text-xs font-mono text-slate-400" x-text="currentColor">#0F172A</span>
+                <span class="text-[11px] font-mono text-cyan-300" x-text="(window.cdHexToCmyk ? window.cdHexToCmyk(currentColor).formatted : currentColor) + ' • ' + currentColor">CMYK(64, 45, 0, 84) • #0F172A</span>
             </div>
 
             <!-- Color Swatches -->
@@ -297,10 +297,10 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-[11px] text-slate-500 mb-1">Text Color</label>
+                        <label class="block text-[11px] text-slate-500 mb-1">Text Color (CMYK)</label>
                         <div class="flex items-center gap-2">
-                            <input type="color" x-model="textColor" @input="updateTextColor()" class="w-8 h-8 rounded-lg bg-slate-950 border border-slate-700 cursor-pointer">
-                            <span class="text-xs font-mono text-slate-400 uppercase" x-text="textColor">#FFFFFF</span>
+                            <input type="color" x-model="textColor" @input="updateTextColor()" class="w-8 h-8 rounded-lg bg-slate-950 border border-slate-700 cursor-pointer shrink-0">
+                            <span class="text-[10px] font-mono text-cyan-300 truncate" x-text="window.cdHexToCmyk ? window.cdHexToCmyk(textColor).short : textColor">C0 M0 Y0 K0</span>
                         </div>
                     </div>
                 </div>

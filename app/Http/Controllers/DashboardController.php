@@ -24,6 +24,7 @@ use App\Models\SupplierPayout;
 use App\Models\SupportTicket;
 use App\Models\University;
 use App\Models\User;
+use App\Services\AiPrintFileGenerator;
 use App\Services\ProductMockupGenerator;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -345,6 +346,45 @@ class DashboardController extends Controller
         ]);
 
         return back()->with('success', "Order #{$order->order_number} assigned to {$supplier->company_name} successfully.");
+    }
+
+    /**
+     * Admin: Download Adobe Illustrator (.ai) CMYK Vector Print File for an Order Item.
+     */
+    public function downloadOrderItemAi(Order $order, OrderItem $item)
+    {
+        if ($item->order_id !== $order->id) {
+            abort(404);
+        }
+
+        $spec = AiPrintFileGenerator::specFromOrderItem($item);
+        $binary = AiPrintFileGenerator::generatePdfAiBinary($spec);
+        $safeTitle = Str::slug($item->display_title ?: 'campusdrop_order') ?: 'campusdrop_order';
+        $fileName = $order->order_number . '_' . $safeTitle . '_CMYK_PRINT.ai';
+
+        return response($binary, 200, [
+            'Content-Type' => 'application/postscript',
+            'Content-Disposition' => 'attachment; filename="' . $fileName . '"',
+            'Cache-Control' => 'no-store, no-cache',
+        ]);
+    }
+
+    /**
+     * Admin: Direct Preview SVG Pattern Sheet (.AI Multi-Section Layout) for an Order Item.
+     */
+    public function previewOrderItemAi(Order $order, OrderItem $item)
+    {
+        if ($item->order_id !== $order->id) {
+            abort(404);
+        }
+
+        $spec = AiPrintFileGenerator::specFromOrderItem($item);
+        $svg = AiPrintFileGenerator::buildAllSectionsSvg($spec);
+
+        return response($svg, 200, [
+            'Content-Type' => 'image/svg+xml; charset=utf-8',
+            'Cache-Control' => 'no-store, no-cache',
+        ]);
     }
 
     /**

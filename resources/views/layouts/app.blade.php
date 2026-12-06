@@ -48,6 +48,43 @@
                 detail: { theme: isDark ? 'light' : 'dark', isDark: !isDark }
             }));
         };
+
+        window.cdHexToCmyk = function(hex) {
+            if (!hex || typeof hex !== 'string') return { c: 0, m: 0, y: 0, k: 100, formatted: 'CMYK(0, 0, 0, 100)', short: 'C0 M0 Y0 K100', hex: '#000000' };
+            let h = hex.trim().replace('#', '');
+            if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+            if (!/^[0-9a-fA-F]{6}$/.test(h)) return { c: 64, m: 45, y: 0, k: 84, formatted: 'CMYK(64, 45, 0, 84)', short: 'C64 M45 Y0 K84', hex: '#0F172A' };
+            const r = parseInt(h.slice(0, 2), 16) / 255;
+            const g = parseInt(h.slice(2, 4), 16) / 255;
+            const b = parseInt(h.slice(4, 6), 16) / 255;
+            const kVal = 1 - Math.max(r, g, b);
+            if (kVal >= 0.9999) {
+                return { c: 0, m: 0, y: 0, k: 100, formatted: 'CMYK(0, 0, 0, 100)', short: 'C0 M0 Y0 K100', hex: '#' + h.toUpperCase() };
+            }
+            const d = 1 - kVal;
+            const c = Math.round(((1 - r - kVal) / d) * 100);
+            const m = Math.round(((1 - g - kVal) / d) * 100);
+            const y = Math.round(((1 - b - kVal) / d) * 100);
+            const k = Math.round(kVal * 100);
+            return {
+                c, m, y, k,
+                hex: '#' + h.toUpperCase(),
+                formatted: `CMYK(${c}, ${m}, ${y}, ${k})`,
+                short: `C${c} M${m} Y${y} K${k}`,
+            };
+        };
+
+        window.cdCmykToHex = function(c, m, y, k) {
+            const nc = Math.max(0, Math.min(100, Number(c) || 0)) / 100;
+            const nm = Math.max(0, Math.min(100, Number(m) || 0)) / 100;
+            const ny = Math.max(0, Math.min(100, Number(y) || 0)) / 100;
+            const nk = Math.max(0, Math.min(100, Number(k) || 0)) / 100;
+            const r = Math.round(255 * (1 - nc) * (1 - nk));
+            const g = Math.round(255 * (1 - nm) * (1 - nk));
+            const b = Math.round(255 * (1 - ny) * (1 - nk));
+            const toHex = (n) => n.toString(16).padStart(2, '0').toUpperCase();
+            return '#' + toHex(r) + toHex(g) + toHex(b);
+        };
     </script>
 
     <!-- Google Fonts -->

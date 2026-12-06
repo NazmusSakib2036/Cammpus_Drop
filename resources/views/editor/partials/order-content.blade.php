@@ -25,8 +25,12 @@
                 <strong class="text-slate-900 dark:text-white" x-text="selectedFabricName || 'Standard Heavyweight'"></strong>
             </div>
             <div class="flex justify-between text-slate-600 dark:text-slate-400">
+                <span>Body CMYK Code:</span>
+                <strong class="text-cyan-600 dark:text-cyan-400 font-mono text-[11px]" x-text="cmykLabel(productColor).formatted"></strong>
+            </div>
+            <div class="flex justify-between text-slate-600 dark:text-slate-400">
                 <span>Print Zones:</span>
-                <strong class="text-violet-600 dark:text-violet-400 font-bold">Front & Back Ready</strong>
+                <strong class="text-violet-600 dark:text-violet-400 font-bold">All Panels + .AI Ready</strong>
             </div>
         </div>
 

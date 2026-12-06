@@ -233,4 +233,110 @@ class EditorWorkflowTest extends TestCase
             $this->assertStringNotContainsString('images.unsplash.com', $resolved);
         }
     }
+
+    public function test_editor_renders_native_svg_patterns_cmyk_all_sections_and_exports_ai_for_admin_orders(): void
+    {
+        $user = User::where('role', 'customer')->first();
+        $admin = User::where('role', 'admin')->first();
+        $jersey = Product::where('slug', 'apex-pro-cyber-jersey')->first() ?? Product::first();
+        $this->assertNotNull($user);
+        $this->assertNotNull($admin);
+        $this->assertNotNull($jersey);
+
+        // 1. 2D Studio has All Sections mode, CMYK controls, .AI export button, and native SVG patterns
+        $editorRes = $this->actingAs($user)->get('/editor?template=jersey-06-obsidian-crimson-slash');
+        $editorRes->assertStatus(200);
+        $editorRes->assertSee('All Sections');
+        $editorRes->assertSee('Primary Body CMYK Code');
+        $editorRes->assertSee('Adobe Illustrator Print');
+        $editorRes->assertSee('<g x-show="jerseyPattern === \'diagonal_slash\'"', false);
+        $editorRes->assertDontSee('<template x-if="jerseyPattern === \'diagonal_slash\'"', false);
+
+        // 2. Direct .AI Export endpoint returns Adobe Illustrator PDF-compatible CMYK binary
+        $aiExportRes = $this->actingAs($user)->post('/editor/export-ai', [
+            'title' => 'AI CMYK Test Kit',
+            'garment_type' => 'jersey',
+            'garment_size' => 'L',
+            'product_color' => '#0D9488',
+            'product_color_secondary' => '#0F172A',
+            'jersey_pattern' => 'diagonal_slash',
+            'jersey_accent_color' => '#FB7185',
+            'collar_style' => 'vneck',
+            'collar_color' => '#0B132B',
+            'cuff_color' => '#FB7185',
+            'sleeve_stripe' => true,
+            'sleeve_text' => 'CSE 26',
+            'front_canvas' => ['objects' => [['type' => 'i-text', 'text' => 'FC VIPERS', 'fill' => '#FFFFFF']]],
+            'back_canvas' => ['objects' => [['type' => 'i-text', 'text' => 'SAKIB 10', 'fill' => '#FFFFFF']]],
+        ]);
+        $aiExportRes->assertStatus(200);
+        $aiExportRes->assertHeader('content-type', 'application/postscript');
+        $this->assertStringStartsWith('%PDF-1.4', $aiExportRes->getContent());
+        $this->assertStringContainsString('FRONT BODICE PANEL', $aiExportRes->getContent());
+        $this->assertStringContainsString('CMYK(', $aiExportRes->getContent());
+
+        // 3. Save design & place order -> Admin can view All-Section SVG sheet and download .AI file
+        $saveRes = $this->actingAs($user)->postJson('/editor/save', [
+            'product_id' => $jersey->id,
+            'garment_type' => 'jersey',
+            'title' => 'Admin AI Inspection Jersey',
+            'product_color' => '#0D9488',
+            'color_mode' => 'gradient',
+            'product_color_secondary' => '#134E4A',
+            'garment_size' => 'L',
+            'current_view' => 'front',
+            'jersey_pattern' => 'diagonal_slash',
+            'jersey_accent_color' => '#38BDF8',
+            'collar_style' => 'vneck',
+            'collar_color' => '#0B132B',
+            'cuff_color' => '#38BDF8',
+            'sleeve_stripe' => true,
+            'sleeve_text' => 'VIPERS',
+            'front_canvas' => ['objects' => [['type' => 'i-text', 'text' => 'VIPERS', 'fill' => '#FFFFFF']]],
+            'back_canvas' => ['objects' => [['type' => 'i-text', 'text' => '10', 'fill' => '#FFFFFF']]],
+        ]);
+        $saveRes->assertStatus(200);
+        $custId = $saveRes->json('customization_id');
+
+        $cust = Customization::find($custId);
+        $this->assertNotEmpty($cust->config_json['ai_print_file'] ?? null);
+        $this->assertFileExists(public_path(ltrim($cust->config_json['ai_print_file'], '/')));
+
+        $orderRes = $this->actingAs($user)->post('/orders', [
+            'product_id' => $jersey->id,
+            'customization_id' => $custId,
+            'size' => 'L',
+            'color' => '#0D9488',
+            'quantity' => 15,
+            'payment_method' => 'cod',
+            'delivery_zone' => 'campus',
+            'full_name' => 'Test Buyer',
+            'phone' => '01711111111',
+            'hall_or_hostel' => 'Campus Hall',
+            'city' => 'Dhaka',
+        ]);
+        $orderRes->assertRedirect();
+
+        $order = \App\Models\Order::latest('id')->first();
+        $this->assertNotNull($order);
+        $item = $order->items()->first();
+        $this->assertNotNull($item);
+        $this->assertNotEmpty($item->ai_file_url);
+
+        $adminOrderRes = $this->actingAs($admin)->get(route('admin.orders.show', $order->id));
+        $adminOrderRes->assertStatus(200);
+        $adminOrderRes->assertSee('CMYK(');
+        $adminOrderRes->assertSee('Direct View (.AI Sheet)');
+        $adminOrderRes->assertSee('Download .AI Print File');
+
+        $aiPreviewRes = $this->actingAs($admin)->get(route('admin.orders.items.ai-preview', ['order' => $order->id, 'item' => $item->id]));
+        $aiPreviewRes->assertStatus(200);
+        $this->assertStringContainsString('<svg', $aiPreviewRes->getContent());
+        $this->assertStringContainsString('01. FRONT PANEL', $aiPreviewRes->getContent());
+
+        $aiDownloadRes = $this->actingAs($admin)->get(route('admin.orders.items.ai-download', ['order' => $order->id, 'item' => $item->id]));
+        $aiDownloadRes->assertStatus(200);
+        $aiDownloadRes->assertHeader('content-type', 'application/postscript');
+        $this->assertStringStartsWith('%PDF-1.4', $aiDownloadRes->getContent());
+    }
 }

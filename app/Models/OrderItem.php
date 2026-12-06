@@ -107,6 +107,25 @@ class OrderItem extends Model
         return $this->customization_data['fabric_name'] ?? null;
     }
 
+    public function getColorCmykAttribute(): string
+    {
+        return \App\Services\ColorConverter::formatCmyk($this->customization_data['product_color'] ?? $this->color);
+    }
+
+    public function getColorHexAttribute(): string
+    {
+        return \App\Services\ColorConverter::resolveHex($this->customization_data['product_color'] ?? $this->color);
+    }
+
+    public function getAiFileUrlAttribute(): ?string
+    {
+        $path = $this->customization_data['ai_print_file'] ?? null;
+        if (!empty($path)) {
+            return $this->formatImageUrl($path);
+        }
+        return null;
+    }
+
     private function formatImageUrl(?string $url): ?string
     {
         if (empty($url)) {

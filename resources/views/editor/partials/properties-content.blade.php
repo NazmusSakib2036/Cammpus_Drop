@@ -46,17 +46,42 @@
                     </div>
                 </div>
 
-                <!-- Formatting Buttons & Text Color -->
-                <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-950 p-1 rounded-lg border border-slate-200 dark:border-slate-800 shadow-inner">
-                        <button type="button" @click="toggleBold()" :class="selectedProps.fontWeight === 'bold' ? 'bg-violet-600 text-white font-black' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'" class="w-7 h-7 rounded text-xs transition">B</button>
-                        <button type="button" @click="toggleItalic()" :class="selectedProps.fontStyle === 'italic' ? 'bg-violet-600 text-white italic' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'" class="w-7 h-7 rounded text-xs transition">I</button>
-                        <button type="button" @click="toggleUnderline()" :class="selectedProps.underline ? 'bg-violet-600 text-white underline' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'" class="w-7 h-7 rounded text-xs transition">U</button>
+                <!-- Formatting Buttons & Text Color (CMYK + HEX) -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-950 p-1 rounded-lg border border-slate-200 dark:border-slate-800 shadow-inner">
+                            <button type="button" @click="toggleBold()" :class="selectedProps.fontWeight === 'bold' ? 'bg-violet-600 text-white font-black' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'" class="w-7 h-7 rounded text-xs transition">B</button>
+                            <button type="button" @click="toggleItalic()" :class="selectedProps.fontStyle === 'italic' ? 'bg-violet-600 text-white italic' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'" class="w-7 h-7 rounded text-xs transition">I</button>
+                            <button type="button" @click="toggleUnderline()" :class="selectedProps.underline ? 'bg-violet-600 text-white underline' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'" class="w-7 h-7 rounded text-xs transition">U</button>
+                        </div>
+
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <input type="color" x-model="selectedProps.fill" @input="updateTextProperty('fill', selectedProps.fill)" class="w-7 h-7 rounded-lg bg-transparent border border-slate-300 dark:border-slate-700 cursor-pointer shrink-0">
+                            <div class="min-w-0">
+                                <div class="text-[10px] font-mono font-bold text-cyan-600 dark:text-cyan-400 truncate" x-text="cmykLabel(selectedProps.fill).short"></div>
+                                <div class="text-[9px] font-mono text-slate-400 uppercase" x-text="selectedProps.fill"></div>
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="flex items-center gap-2">
-                        <input type="color" x-model="selectedProps.fill" @input="updateTextProperty('fill', selectedProps.fill)" class="w-8 h-8 rounded-lg bg-transparent border border-slate-300 dark:border-slate-700 cursor-pointer">
-                        <span class="text-xs font-mono font-bold text-slate-600 dark:text-slate-400 uppercase" x-text="selectedProps.fill"></span>
+                    <!-- Direct CMYK Inputs for Text -->
+                    <div class="grid grid-cols-4 gap-1 p-1.5 rounded-xl bg-slate-100/80 dark:bg-slate-950 border border-slate-200 dark:border-slate-800" x-data="{ get cm(){ return cmykLabel(selectedProps?.fill || '#FFFFFF'); } }">
+                        <label class="text-center">
+                            <span class="block text-[8px] font-black text-cyan-600 dark:text-cyan-400">C%</span>
+                            <input type="number" min="0" max="100" :value="cm.c" @change="updateTextProperty('fill', window.cdCmykToHex($event.target.value, cm.m, cm.y, cm.k)); selectedProps.fill = window.cdCmykToHex($event.target.value, cm.m, cm.y, cm.k)" class="w-full text-center text-[10px] font-mono font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded py-0.5 text-slate-900 dark:text-white">
+                        </label>
+                        <label class="text-center">
+                            <span class="block text-[8px] font-black text-pink-600 dark:text-pink-400">M%</span>
+                            <input type="number" min="0" max="100" :value="cm.m" @change="updateTextProperty('fill', window.cdCmykToHex(cm.c, $event.target.value, cm.y, cm.k)); selectedProps.fill = window.cdCmykToHex(cm.c, $event.target.value, cm.y, cm.k)" class="w-full text-center text-[10px] font-mono font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded py-0.5 text-slate-900 dark:text-white">
+                        </label>
+                        <label class="text-center">
+                            <span class="block text-[8px] font-black text-amber-500">Y%</span>
+                            <input type="number" min="0" max="100" :value="cm.y" @change="updateTextProperty('fill', window.cdCmykToHex(cm.c, cm.m, $event.target.value, cm.k)); selectedProps.fill = window.cdCmykToHex(cm.c, cm.m, $event.target.value, cm.k)" class="w-full text-center text-[10px] font-mono font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded py-0.5 text-slate-900 dark:text-white">
+                        </label>
+                        <label class="text-center">
+                            <span class="block text-[8px] font-black text-slate-500 dark:text-slate-400">K%</span>
+                            <input type="number" min="0" max="100" :value="cm.k" @change="updateTextProperty('fill', window.cdCmykToHex(cm.c, cm.m, cm.y, $event.target.value)); selectedProps.fill = window.cdCmykToHex(cm.c, cm.m, cm.y, $event.target.value)" class="w-full text-center text-[10px] font-mono font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded py-0.5 text-slate-900 dark:text-white">
+                        </label>
                     </div>
                 </div>
             </div>
@@ -67,10 +92,13 @@
             <div class="space-y-3 pb-3 border-b border-slate-200 dark:border-slate-800">
                 <div class="grid grid-cols-2 gap-2">
                     <div>
-                        <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">Fill Color</label>
-                        <div class="flex items-center gap-2">
-                            <input type="color" x-model="selectedProps.fill" @input="updateShapeProperty('fill', selectedProps.fill)" class="w-8 h-8 rounded-lg bg-transparent border border-slate-300 dark:border-slate-700 cursor-pointer">
-                            <span class="text-xs font-mono font-bold text-slate-600 dark:text-slate-400 uppercase" x-text="selectedProps.fill"></span>
+                        <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">Fill Color (CMYK)</label>
+                        <div class="flex items-center gap-1.5">
+                            <input type="color" x-model="selectedProps.fill" @input="updateShapeProperty('fill', selectedProps.fill)" class="w-7 h-7 rounded-lg bg-transparent border border-slate-300 dark:border-slate-700 cursor-pointer shrink-0">
+                            <div class="min-w-0">
+                                <div class="text-[9px] font-mono font-bold text-cyan-600 dark:text-cyan-400 truncate" x-text="cmykLabel(selectedProps.fill).short"></div>
+                                <div class="text-[9px] font-mono text-slate-400 uppercase" x-text="selectedProps.fill"></div>
+                            </div>
                         </div>
                     </div>
                     <div>

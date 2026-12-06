@@ -242,7 +242,7 @@
                 </div>
             </div>
 
-            <!-- Front / Back Switcher Capsule -->
+            <!-- Front / Back / All Sections Switcher Capsule -->
             <div class="flex items-center gap-0.5 bg-slate-100 dark:bg-slate-900/90 p-1 rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-inner shrink-0">
                 <button type="button" 
                         @click="switchView('front')" 
@@ -255,6 +255,14 @@
                         :class="activeView === 'back' ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-black shadow-md shadow-violet-600/30' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'" 
                         class="px-2.5 py-1 rounded-xl text-xs transition-all">
                     Back
+                </button>
+                <button type="button" 
+                        @click="switchView('all_sections')" 
+                        :class="activeView === 'all_sections' ? 'bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white font-black shadow-md shadow-amber-500/30' : 'text-amber-600 dark:text-amber-400 hover:text-slate-900 dark:hover:text-white'" 
+                        class="px-2.5 py-1 rounded-xl text-xs font-bold transition-all flex items-center gap-1"
+                        title="View Front, Back, Left/Right Sleeves, Collar & Assembled Mockups together">
+                    <span>⊞</span>
+                    <span>All Sections</span>
                 </button>
             </div>
 
@@ -280,16 +288,16 @@
                     <svg class="w-2.5 h-2.5 text-slate-400 transition-transform" :class="colorPopoverOpen ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
                 </button>
 
-                <!-- Floating Gradient, Color & Pattern Studio Popover -->
+                <!-- Floating Gradient, CMYK Color, Pattern & Trim Studio Popover -->
                 <div x-show="colorPopoverOpen" 
                      @click.outside="colorPopoverOpen = false" 
                      x-transition 
-                     class="absolute left-0 top-full mt-2.5 w-80 rounded-3xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl border border-slate-200 dark:border-white/10 shadow-2xl p-3.5 z-50 text-xs space-y-3">
+                     class="absolute left-0 top-full mt-2.5 w-[22rem] max-h-[82vh] overflow-y-auto studio-scroll rounded-3xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl border border-slate-200 dark:border-white/10 shadow-2xl p-3.5 z-50 text-xs space-y-3">
                     
                     <!-- Mode Switcher: Gradient vs Solid -->
                     <div class="flex items-center justify-between gap-2 bg-slate-100 dark:bg-slate-950 p-1 rounded-2xl border border-slate-200 dark:border-slate-800">
                         <button type="button" @click="colorMode = 'gradient'; recalculateCost()" :class="colorMode === 'gradient' ? 'bg-gradient-to-r from-violet-600 to-cyan-500 text-white font-black shadow' : 'text-slate-600 dark:text-slate-400'" class="flex-1 py-1.5 rounded-xl text-[11px] transition">🌈 Gradient Body</button>
-                        <button type="button" @click="colorMode = 'solid'; recalculateCost()" :class="colorMode === 'solid' ? 'bg-violet-600 text-white font-black shadow' : 'text-slate-600 dark:text-slate-400'" class="flex-1 py-1.5 rounded-xl text-[11px] transition">● Solid Color</button>
+                        <button type="button" @click="colorMode = 'solid'; recalculateCost()" :class="colorMode === 'solid' ? 'bg-violet-600 text-white font-black shadow' : 'text-slate-600 dark:text-slate-400'" class="flex-1 py-1.5 rounded-xl text-[11px] transition">● Solid CMYK</button>
                     </div>
 
                     <!-- Curated Gradient Swatches -->
@@ -305,27 +313,29 @@
                         </div>
                         <div class="grid grid-cols-7 gap-1.5">
                             <template x-for="g in gradientPresets" :key="g.id">
-                                <button type="button" @click="applyGradientPreset(g)" :title="g.name"
+                                <button type="button" @click="applyGradientPreset(g)" :title="g.name + ' • ' + cmykLabel(g.c1).short"
                                         :class="productColor.toLowerCase() === g.c1.toLowerCase() && productColorSecondary.toLowerCase() === g.c2.toLowerCase() ? 'ring-2 ring-violet-500 scale-110' : 'opacity-85 hover:opacity-100 hover:scale-105'"
                                         class="w-7 h-7 rounded-xl border border-white/30 shadow-sm transition"
                                         :style="`background: linear-gradient(135deg, ${g.c1}, ${g.c2});`"></button>
                             </template>
                         </div>
 
-                        <!-- Custom Start & End Gradient Color Pickers -->
+                        <!-- Custom Start & End Gradient Color Pickers with CMYK Codes -->
                         <div class="grid grid-cols-2 gap-2 pt-1">
                             <label class="flex items-center gap-2 p-1.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 cursor-pointer">
-                                <input type="color" x-model="productColor" @input="setProductColor($event.target.value)" class="w-6 h-6 rounded-lg border-0 bg-transparent cursor-pointer">
-                                <div>
-                                    <div class="text-[9px] text-slate-400 font-bold">Start Color</div>
-                                    <div class="text-[10px] font-mono font-bold text-slate-800 dark:text-slate-200 uppercase" x-text="productColor"></div>
+                                <input type="color" x-model="productColor" @input="setProductColor($event.target.value)" class="w-6 h-6 rounded-lg border-0 bg-transparent cursor-pointer shrink-0">
+                                <div class="min-w-0">
+                                    <div class="text-[9px] text-slate-400 font-bold">Start CMYK</div>
+                                    <div class="text-[10px] font-mono font-bold text-cyan-600 dark:text-cyan-400 truncate" x-text="cmykLabel(productColor).short"></div>
+                                    <div class="text-[9px] font-mono text-slate-400 uppercase" x-text="productColor"></div>
                                 </div>
                             </label>
                             <label class="flex items-center gap-2 p-1.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 cursor-pointer">
-                                <input type="color" x-model="productColorSecondary" class="w-6 h-6 rounded-lg border-0 bg-transparent cursor-pointer">
-                                <div>
-                                    <div class="text-[9px] text-slate-400 font-bold">End Color</div>
-                                    <div class="text-[10px] font-mono font-bold text-slate-800 dark:text-slate-200 uppercase" x-text="productColorSecondary"></div>
+                                <input type="color" x-model="productColorSecondary" class="w-6 h-6 rounded-lg border-0 bg-transparent cursor-pointer shrink-0">
+                                <div class="min-w-0">
+                                    <div class="text-[9px] text-slate-400 font-bold">End CMYK</div>
+                                    <div class="text-[10px] font-mono font-bold text-cyan-600 dark:text-cyan-400 truncate" x-text="cmykLabel(productColorSecondary).short"></div>
+                                    <div class="text-[9px] font-mono text-slate-400 uppercase" x-text="productColorSecondary"></div>
                                 </div>
                             </label>
                         </div>
@@ -333,10 +343,13 @@
 
                     <!-- Solid Color Swatches -->
                     <div x-show="colorMode === 'solid'" class="space-y-2">
-                        <div class="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">Classic Solid Colors</div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">Solid CMYK Swatches</span>
+                            <span class="text-[10px] font-mono font-bold text-cyan-600 dark:text-cyan-400" x-text="cmykLabel(productColor).formatted"></span>
+                        </div>
                         <div class="flex flex-wrap items-center gap-2">
                             <template x-for="c in colorOptions" :key="c.hex">
-                                <button type="button" @click="setSolidColor(c.hex)" :title="c.name"
+                                <button type="button" @click="setSolidColor(c.hex)" :title="c.name + ' (' + cmykLabel(c.hex).formatted + ')'"
                                         :class="productColor.toLowerCase() === c.hex.toLowerCase() ? 'ring-2 ring-violet-500 scale-110' : 'opacity-85 hover:opacity-100'"
                                         class="w-7 h-7 rounded-full border border-slate-300 dark:border-slate-700 transition"
                                         :style="'background-color:' + c.hex"></button>
@@ -348,12 +361,38 @@
                         </div>
                     </div>
 
+                    <!-- Direct Primary CMYK Inputs (C, M, Y, K 0-100) -->
+                    <div class="p-2 rounded-2xl bg-slate-100/90 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-1.5" x-data="{ get bc(){ return cmykLabel(productColor); } }">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[9px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">Primary Body CMYK Code</span>
+                            <span class="text-[9px] font-mono font-bold text-cyan-600 dark:text-cyan-400" x-text="bc.formatted + ' • ' + bc.hex"></span>
+                        </div>
+                        <div class="grid grid-cols-4 gap-1.5">
+                            <label class="text-center">
+                                <span class="block text-[8px] font-black text-cyan-600 dark:text-cyan-400">C%</span>
+                                <input type="number" min="0" max="100" :value="bc.c" @change="applyPrimaryCmyk($event.target.value, bc.m, bc.y, bc.k)" class="w-full text-center text-[10px] font-mono font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg py-1 text-slate-900 dark:text-white">
+                            </label>
+                            <label class="text-center">
+                                <span class="block text-[8px] font-black text-pink-600 dark:text-pink-400">M%</span>
+                                <input type="number" min="0" max="100" :value="bc.m" @change="applyPrimaryCmyk(bc.c, $event.target.value, bc.y, bc.k)" class="w-full text-center text-[10px] font-mono font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg py-1 text-slate-900 dark:text-white">
+                            </label>
+                            <label class="text-center">
+                                <span class="block text-[8px] font-black text-amber-500">Y%</span>
+                                <input type="number" min="0" max="100" :value="bc.y" @change="applyPrimaryCmyk(bc.c, bc.m, $event.target.value, bc.k)" class="w-full text-center text-[10px] font-mono font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg py-1 text-slate-900 dark:text-white">
+                            </label>
+                            <label class="text-center">
+                                <span class="block text-[8px] font-black text-slate-500 dark:text-slate-400">K%</span>
+                                <input type="number" min="0" max="100" :value="bc.k" @change="applyPrimaryCmyk(bc.c, bc.m, bc.y, $event.target.value)" class="w-full text-center text-[10px] font-mono font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg py-1 text-slate-900 dark:text-white">
+                            </label>
+                        </div>
+                    </div>
+
                     <!-- Body Pattern & Accent Trim -->
                     <div class="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
                         <div class="flex items-center justify-between gap-2">
-                            <span class="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">Body Pattern & Trim</span>
+                            <span class="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">Body Pattern & Accent CMYK</span>
                             <label class="flex items-center gap-1.5 cursor-pointer" title="Accent Trim Color">
-                                <span class="text-[9px] text-slate-400 font-bold">Accent:</span>
+                                <span class="text-[9px] font-mono text-cyan-600 dark:text-cyan-400 font-bold" x-text="cmykLabel(jerseyAccentColor).short"></span>
                                 <input type="color" x-model="jerseyAccentColor" class="w-5 h-5 rounded-md border border-slate-300 dark:border-slate-700 bg-transparent cursor-pointer">
                             </label>
                         </div>
@@ -362,6 +401,33 @@
                                 <option :value="p.id" x-text="p.name"></option>
                             </template>
                         </select>
+                    </div>
+
+                    <!-- Collar & Sleeve Trim Controls (Pro Cut-and-Sew) -->
+                    <div class="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-black uppercase tracking-wider text-amber-600 dark:text-amber-400">Collar, Sleeve &amp; Cuff Trim</span>
+                            <label class="inline-flex items-center gap-1 text-[10px] font-bold text-slate-600 dark:text-slate-300 cursor-pointer">
+                                <input type="checkbox" x-model="sleeveStripe" class="rounded accent-violet-600">
+                                <span>Sleeve Trim</span>
+                            </label>
+                        </div>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <select x-model="collarStyle" class="px-2 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-[10px] font-bold text-slate-900 dark:text-white">
+                                <option value="vneck">V-Neck</option>
+                                <option value="crew">Crew Neck</option>
+                                <option value="mandarin">Mandarin</option>
+                            </select>
+                            <label class="flex items-center gap-1.5 px-2 py-1 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 cursor-pointer">
+                                <input type="color" x-model="collarColor" class="w-4 h-4 rounded border-0 bg-transparent cursor-pointer shrink-0">
+                                <span class="text-[9px] font-mono text-slate-600 dark:text-slate-300 truncate">Collar</span>
+                            </label>
+                            <label class="flex items-center gap-1.5 px-2 py-1 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 cursor-pointer">
+                                <input type="color" x-model="cuffColor" class="w-4 h-4 rounded border-0 bg-transparent cursor-pointer shrink-0">
+                                <span class="text-[9px] font-mono text-slate-600 dark:text-slate-300 truncate">Cuff</span>
+                            </label>
+                        </div>
+                        <input type="text" x-model="sleeveText" maxlength="12" placeholder="Sleeve Patch / Batch Text (e.g. CSE 26)" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-[11px] font-bold text-slate-900 dark:text-white">
                     </div>
                 </div>
             </div>
@@ -381,10 +447,11 @@
         <div class="studio-header-tools flex flex-wrap items-center justify-between lg:justify-end w-full lg:w-auto gap-1.5 sm:gap-2 shrink-0">
             
             <div class="flex items-center gap-1.5">
-                <!-- Mobile Front/Back switcher (< lg) -->
+                <!-- Mobile Front/Back/All switcher (< lg) -->
                 <div class="lg:hidden flex items-center bg-slate-100 dark:bg-slate-900 p-0.5 rounded-xl border border-slate-200 dark:border-white/10 shrink-0">
                     <button type="button" @click="switchView('front')" :class="activeView === 'front' ? 'bg-violet-600 text-white font-bold' : 'text-slate-600 dark:text-slate-400'" class="px-2 py-1 rounded-lg text-[11px] transition">F</button>
                     <button type="button" @click="switchView('back')" :class="activeView === 'back' ? 'bg-violet-600 text-white font-bold' : 'text-slate-600 dark:text-slate-400'" class="px-2 py-1 rounded-lg text-[11px] transition">B</button>
+                    <button type="button" @click="switchView('all_sections')" :class="activeView === 'all_sections' ? 'bg-amber-500 text-white font-bold' : 'text-amber-600 dark:text-amber-400'" class="px-2 py-1 rounded-lg text-[11px] transition">All</button>
                 </div>
 
                 <!-- History Controls (Undo / Redo / Reset) -->
@@ -528,6 +595,32 @@
                      x-transition:enter-end="opacity-100 scale-100 translate-y-0" 
                      class="absolute right-0 mt-2.5 w-72 rounded-3xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl border border-slate-200 dark:border-white/10 shadow-2xl p-2.5 z-50 text-xs divide-y divide-slate-100 dark:divide-slate-800">
                     <div class="pb-2 space-y-1.5">
+                        <!-- Adobe Illustrator Vector Print Pack (.AI CMYK) -->
+                        <button type="button" @click="exportAI(); exportOpen = false" class="w-full text-left p-2.5 rounded-2xl bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-rose-500/10 dark:from-amber-600/25 dark:via-orange-600/20 dark:to-rose-600/20 hover:from-amber-500/25 hover:to-orange-500/25 border border-amber-500/40 text-slate-900 dark:text-white flex items-center justify-between group transition-all">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-500 to-orange-600 flex items-center justify-center text-white font-black text-xs shadow-md">.AI</div>
+                                <div>
+                                    <div class="font-black text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
+                                        Adobe Illustrator Print
+                                        <span class="text-[8px] px-1.5 py-0.2 rounded-full bg-amber-600 text-white font-black uppercase">.AI CMYK</span>
+                                    </div>
+                                    <div class="text-[9px] text-slate-500 dark:text-slate-400">All cut panels + CMYK vectors</div>
+                                </div>
+                            </div>
+                        </button>
+
+                        <!-- All-Sections Pattern Sheet (PNG) -->
+                        <button type="button" @click="exportAllSectionsPNG(); exportOpen = false" class="w-full text-left p-2 rounded-2xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 text-slate-900 dark:text-white flex items-center justify-between transition-all">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-7 h-7 rounded-xl bg-gradient-to-tr from-cyan-500 to-teal-500 flex items-center justify-center text-white font-black text-[10px] shadow">⊞</div>
+                                <div>
+                                    <div class="font-bold text-cyan-700 dark:text-cyan-300 text-[11px]">All-Sections Cut Sheet</div>
+                                    <div class="text-[9px] text-slate-500 dark:text-slate-400">Front + Back + Sleeves + Collar</div>
+                                </div>
+                            </div>
+                            <span class="text-[9px] font-mono font-bold text-cyan-600 dark:text-cyan-400">PNG</span>
+                        </button>
+
                         <!-- Primary Combined Mockup (Front + Back JPG) -->
                         <button type="button" @click="exportCombinedMockup(); exportOpen = false" class="w-full text-left p-2.5 rounded-2xl bg-gradient-to-r from-violet-500/10 via-indigo-500/10 to-purple-500/10 dark:from-violet-600/25 dark:via-indigo-600/25 dark:to-purple-600/25 hover:from-violet-500/20 hover:to-purple-500/20 border border-violet-500/30 text-slate-900 dark:text-white flex items-center justify-between group transition-all">
                             <div class="flex items-center gap-2.5">
@@ -738,8 +831,196 @@
                 </button>
             </div>
 
+            <!-- ALL-SECTIONS PRODUCTION PATTERN BOARD (Front, Back, Left/Right Sleeves, Collar + Assembled Mockups) -->
+            <div x-show="activeView === 'all_sections'" x-cloak
+                 class="flex-1 overflow-y-auto studio-scroll p-3 sm:p-5 relative z-10">
+                <div class="max-w-6xl mx-auto space-y-4">
+                    <!-- Board Header & Quick Actions -->
+                    <div class="p-3.5 sm:p-4 rounded-2xl bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-white/10 shadow-xl flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="px-2 py-0.5 rounded-lg bg-amber-500/20 text-amber-600 dark:text-amber-300 border border-amber-500/30 text-[10px] font-black uppercase">Cut &amp; Sew Pattern Sheet</span>
+                                <h2 class="text-sm sm:text-base font-black text-slate-900 dark:text-white" x-text="designTitle || 'Custom Campus Apparel'"></h2>
+                            </div>
+                            <div class="text-[11px] font-mono text-cyan-600 dark:text-cyan-400 mt-0.5 flex flex-wrap items-center gap-2">
+                                <span x-text="'Primary: ' + cmykLabel(productColor).formatted"></span>
+                                <span x-show="colorMode === 'gradient'" x-text="'• Gradient End: ' + cmykLabel(productColorSecondary).short"></span>
+                                <span x-text="'• Accent: ' + cmykLabel(jerseyAccentColor).short"></span>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" @click="switchView('front')" class="px-3 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold shadow transition">Edit Front</button>
+                            <button type="button" @click="switchView('back')" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow transition">Edit Back</button>
+                            <button type="button" @click="exportAllSectionsPNG()" class="px-3 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold shadow transition">⬇ Sheet PNG</button>
+                            <button type="button" @click="exportAI()" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white text-xs font-black shadow transition">⬇ .AI Print File</button>
+                        </div>
+                    </div>
+
+                    <!-- Main Grid: Flat Cut Panels Left (8 cols) + Assembled Mockups & CMYK Table Right (4 cols) -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                        <!-- LEFT: Cut Panels -->
+                        <div class="lg:col-span-8 bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-white/10 rounded-3xl p-4 shadow-xl space-y-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <!-- 01. Front Bodice Panel -->
+                                <div @click="switchView('front')" class="cursor-pointer group p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 hover:border-violet-500 transition">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="text-[10px] font-black uppercase tracking-wider text-violet-600 dark:text-violet-400">01. Front Body Panel (21&quot;&times;29&quot;)</span>
+                                        <span class="text-[9px] px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-500 font-bold group-hover:bg-violet-600 group-hover:text-white transition">Click to Edit</span>
+                                    </div>
+                                    <div class="relative aspect-[3/4] max-h-80 mx-auto flex items-center justify-center">
+                                        <svg class="w-full h-full drop-shadow-lg" viewBox="0 0 300 365" xmlns="http://www.w3.org/2000/svg">
+                                            <defs>
+                                                <linearGradient id="sheetPanelGrad" :x1="gradCoords.x1" :y1="gradCoords.y1" :x2="gradCoords.x2" :y2="gradCoords.y2">
+                                                    <stop offset="0%" :stop-color="productColor"/>
+                                                    <stop offset="100%" :stop-color="colorMode === 'gradient' ? productColorSecondary : productColor"/>
+                                                </linearGradient>
+                                                <clipPath id="sheetFrontClip">
+                                                    <path d="M95,4 L150,56 L205,4 L285,28 L285,358 L15,358 L15,28 Z"/>
+                                                </clipPath>
+                                                <pattern id="sheetHexPat" width="20" height="34" patternUnits="userSpaceOnUse">
+                                                    <path d="M10,0 L20,6 L20,18 L10,24 L0,18 L0,6 Z" fill="none" :stroke="jerseyAccentColor" stroke-width="1.2" opacity="0.45"/>
+                                                </pattern>
+                                            </defs>
+                                            <g clip-path="url(#sheetFrontClip)">
+                                                <rect x="0" y="0" width="300" height="365" fill="url(#sheetPanelGrad)"/>
+                                                <g x-show="jerseyPattern === 'diagonal_slash'"><line x1="15" y1="310" x2="285" y2="95" :stroke="jerseyAccentColor" stroke-width="16" opacity="0.85"/><line x1="35" y1="348" x2="285" y2="155" :stroke="jerseyAccentColor" stroke-width="7" opacity="0.65"/></g>
+                                                <g x-show="jerseyPattern === 'cyber_stripes'"><path d="M25,40 L225,360" :stroke="jerseyAccentColor" stroke-width="24" opacity="0.45"/><path d="M68,25 L268,345" :stroke="jerseyAccentColor" stroke-width="10" opacity="0.65"/></g>
+                                                <g x-show="jerseyPattern === 'geometric_shards'"><polygon points="0,0 140,90 40,220" :fill="jerseyAccentColor" opacity="0.18"/><polygon points="140,90 300,10 270,180" fill="#000000" opacity="0.16"/><polygon points="40,220 220,160 300,365 0,365" :fill="jerseyAccentColor" opacity="0.14"/></g>
+                                                <g x-show="jerseyPattern === 'side_panels'"><rect x="15" y="0" width="24" height="365" :fill="jerseyAccentColor" opacity="0.85"/><rect x="261" y="0" width="24" height="365" :fill="jerseyAccentColor" opacity="0.85"/></g>
+                                                <g x-show="jerseyPattern === 'polygonal_web'"><path d="M15,80 L110,45 L210,120 L285,75 M110,45 L140,210 L20,330 M140,210 L270,285" fill="none" :stroke="jerseyAccentColor" stroke-width="1.8" opacity="0.45"/></g>
+                                                <g x-show="jerseyPattern === 'camo_splash'"><path d="M25,110 C80,65 130,115 110,175 C70,210 20,180 25,110 Z" :fill="jerseyAccentColor" opacity="0.3"/><path d="M180,60 C240,80 265,150 220,210 C170,225 160,120 180,60 Z" fill="#000000" opacity="0.28"/></g>
+                                                <g x-show="jerseyPattern === 'halftone_v'"><polygon points="30,70 150,190 270,70 270,115 150,235 30,115" :fill="jerseyAccentColor" opacity="0.28"/></g>
+                                                <g x-show="jerseyPattern === 'hex_mesh'"><rect x="15" y="0" width="270" height="365" fill="url(#sheetHexPat)"/></g>
+                                                <g x-show="jerseyPattern === 'varsity_split'"><rect x="150" y="0" width="150" height="365" :fill="jerseyAccentColor" opacity="0.5"/></g>
+                                                <g x-show="jerseyPattern === 'chevron_rise'" fill="none" :stroke="jerseyAccentColor" stroke-width="9" opacity="0.8"><polyline points="55,215 150,155 245,215"/><polyline points="45,280 150,220 255,280"/></g>
+                                                <g x-show="jerseyPattern === 'retro_hoops'"><rect x="15" y="135" width="270" height="24" :fill="jerseyAccentColor" opacity="0.82"/></g>
+                                            </g>
+                                            <path d="M95,4 L150,56 L205,4 L285,28 L285,358 L15,358 L15,28 Z" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="5 3"/>
+                                            <path d="M95,4 L150,56 L205,4" fill="none" :stroke="collarColor" stroke-width="5" stroke-linecap="round"/>
+                                        </svg>
+                                        <img x-show="sheetFrontPreview" :src="sheetFrontPreview" alt="Front Artwork Overlay" class="absolute inset-0 w-[68%] h-[76%] m-auto object-contain pointer-events-none">
+                                    </div>
+                                </div>
+
+                                <!-- 02. Back Bodice Panel -->
+                                <div @click="switchView('back')" class="cursor-pointer group p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 hover:border-emerald-500 transition">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="text-[10px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400">02. Back Body Panel (21&quot;&times;29&quot;)</span>
+                                        <span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500 font-bold group-hover:bg-emerald-600 group-hover:text-white transition">Click to Edit</span>
+                                    </div>
+                                    <div class="relative aspect-[3/4] max-h-80 mx-auto flex items-center justify-center">
+                                        <svg class="w-full h-full drop-shadow-lg" viewBox="0 0 300 365" xmlns="http://www.w3.org/2000/svg">
+                                            <defs>
+                                                <clipPath id="sheetBackClip">
+                                                    <path d="M95,4 C120,24 180,24 205,4 L285,28 L285,358 L15,358 L15,28 Z"/>
+                                                </clipPath>
+                                            </defs>
+                                            <g clip-path="url(#sheetBackClip)">
+                                                <rect x="0" y="0" width="300" height="365" fill="url(#sheetPanelGrad)"/>
+                                                <g x-show="jerseyPattern === 'diagonal_slash'"><line x1="15" y1="310" x2="285" y2="95" :stroke="jerseyAccentColor" stroke-width="16" opacity="0.85"/><line x1="35" y1="348" x2="285" y2="155" :stroke="jerseyAccentColor" stroke-width="7" opacity="0.65"/></g>
+                                                <g x-show="jerseyPattern === 'cyber_stripes'"><path d="M25,40 L225,360" :stroke="jerseyAccentColor" stroke-width="24" opacity="0.45"/><path d="M68,25 L268,345" :stroke="jerseyAccentColor" stroke-width="10" opacity="0.65"/></g>
+                                                <g x-show="jerseyPattern === 'geometric_shards'"><polygon points="0,0 140,90 40,220" :fill="jerseyAccentColor" opacity="0.18"/><polygon points="140,90 300,10 270,180" fill="#000000" opacity="0.16"/><polygon points="40,220 220,160 300,365 0,365" :fill="jerseyAccentColor" opacity="0.14"/></g>
+                                                <g x-show="jerseyPattern === 'side_panels'"><rect x="15" y="0" width="24" height="365" :fill="jerseyAccentColor" opacity="0.85"/><rect x="261" y="0" width="24" height="365" :fill="jerseyAccentColor" opacity="0.85"/></g>
+                                                <g x-show="jerseyPattern === 'polygonal_web'"><path d="M15,80 L110,45 L210,120 L285,75 M110,45 L140,210 L20,330 M140,210 L270,285" fill="none" :stroke="jerseyAccentColor" stroke-width="1.8" opacity="0.45"/></g>
+                                                <g x-show="jerseyPattern === 'camo_splash'"><path d="M25,110 C80,65 130,115 110,175 C70,210 20,180 25,110 Z" :fill="jerseyAccentColor" opacity="0.3"/><path d="M180,60 C240,80 265,150 220,210 C170,225 160,120 180,60 Z" fill="#000000" opacity="0.28"/></g>
+                                                <g x-show="jerseyPattern === 'halftone_v'"><polygon points="30,70 150,190 270,70 270,115 150,235 30,115" :fill="jerseyAccentColor" opacity="0.28"/></g>
+                                                <g x-show="jerseyPattern === 'hex_mesh'"><rect x="15" y="0" width="270" height="365" fill="url(#sheetHexPat)"/></g>
+                                                <g x-show="jerseyPattern === 'varsity_split'"><rect x="150" y="0" width="150" height="365" :fill="jerseyAccentColor" opacity="0.5"/></g>
+                                                <g x-show="jerseyPattern === 'chevron_rise'" fill="none" :stroke="jerseyAccentColor" stroke-width="9" opacity="0.8"><polyline points="55,215 150,155 245,215"/><polyline points="45,280 150,220 255,280"/></g>
+                                                <g x-show="jerseyPattern === 'retro_hoops'"><rect x="15" y="135" width="270" height="24" :fill="jerseyAccentColor" opacity="0.82"/></g>
+                                            </g>
+                                            <path d="M95,4 C120,24 180,24 205,4 L285,28 L285,358 L15,358 L15,28 Z" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="5 3"/>
+                                            <path d="M95,4 C120,24 180,24 205,4" fill="none" :stroke="collarColor" stroke-width="5" stroke-linecap="round"/>
+                                        </svg>
+                                        <img x-show="sheetBackPreview" :src="sheetBackPreview" alt="Back Artwork Overlay" class="absolute inset-0 w-[68%] h-[76%] m-auto object-contain pointer-events-none">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Bottom Row: Left Sleeve, Right Sleeve & Collar Ribbing Strip -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                                    <div class="text-[10px] font-black uppercase tracking-wider text-cyan-600 dark:text-cyan-400 mb-2">03. Left Sleeve (14.5&quot;&times;9.5&quot;)</div>
+                                    <svg class="w-full h-32" viewBox="0 0 280 140" xmlns="http://www.w3.org/2000/svg">
+                                        <defs><clipPath id="slClipL"><path d="M18,110 C55,14 225,14 262,110 L248,134 L32,134 Z"/></clipPath></defs>
+                                        <g clip-path="url(#slClipL)">
+                                            <rect x="0" y="0" width="280" height="140" fill="url(#sheetPanelGrad)"/>
+                                            <rect x="0" y="114" width="280" height="22" :fill="cuffColor"/>
+                                            <g x-show="sleeveStripe"><line x1="90" y1="15" x2="190" y2="15" :stroke="jerseyAccentColor" stroke-width="6" stroke-linecap="round"/></g>
+                                        </g>
+                                        <path d="M18,110 C55,14 225,14 262,110 L248,134 L32,134 Z" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-dasharray="5 3"/>
+                                        <text x="140" y="84" fill="#FFFFFF" font-size="14" font-weight="900" text-anchor="middle" x-text="sleeveText"></text>
+                                    </svg>
+                                </div>
+                                <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                                    <div class="text-[10px] font-black uppercase tracking-wider text-cyan-600 dark:text-cyan-400 mb-2">04. Right Sleeve (14.5&quot;&times;9.5&quot;)</div>
+                                    <svg class="w-full h-32" viewBox="0 0 280 140" xmlns="http://www.w3.org/2000/svg">
+                                        <g clip-path="url(#slClipL)">
+                                            <rect x="0" y="0" width="280" height="140" fill="url(#sheetPanelGrad)"/>
+                                            <rect x="0" y="114" width="280" height="22" :fill="cuffColor"/>
+                                            <g x-show="sleeveStripe"><line x1="90" y1="15" x2="190" y2="15" :stroke="jerseyAccentColor" stroke-width="6" stroke-linecap="round"/></g>
+                                        </g>
+                                        <path d="M18,110 C55,14 225,14 262,110 L248,134 L32,134 Z" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-dasharray="5 3"/>
+                                        <text x="140" y="84" fill="#FFFFFF" font-size="14" font-weight="900" text-anchor="middle" x-text="sleeveText"></text>
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <!-- 05. Collar Band Cut Strip -->
+                            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <span class="text-[10px] font-black uppercase tracking-wider text-amber-600 dark:text-amber-400">05. Collar / Neckband Ribbing Strip (20&quot;&times;1.5&quot;)</span>
+                                    <span class="text-[10px] font-mono text-slate-400" x-text="collarStyle.toUpperCase() + ' • ' + cmykLabel(collarColor).short"></span>
+                                </div>
+                                <div class="h-8 rounded-lg border border-dashed border-slate-400/60 overflow-hidden relative" :style="'background-color:' + collarColor">
+                                    <div class="absolute inset-x-0 bottom-1 h-1.5" :style="'background-color:' + jerseyAccentColor"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- RIGHT: Live Assembled Front/Back Mockups + CMYK Ink Breakdown -->
+                        <div class="lg:col-span-4 space-y-4">
+                            <div class="bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-white/10 rounded-3xl p-4 shadow-xl space-y-3">
+                                <div class="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">Live Assembled Mockups</div>
+                                <div class="grid grid-cols-2 lg:grid-cols-1 gap-3">
+                                    <div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-center">
+                                        <img x-show="sheetFrontMockup" :src="sheetFrontMockup" alt="Assembled Front" class="w-full max-h-48 object-contain mx-auto">
+                                        <div class="text-[10px] font-black text-violet-600 dark:text-violet-400 mt-1">ASSEMBLED FRONT</div>
+                                    </div>
+                                    <div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-center">
+                                        <img x-show="sheetBackMockup" :src="sheetBackMockup" alt="Assembled Back" class="w-full max-h-48 object-contain mx-auto">
+                                        <div class="text-[10px] font-black text-emerald-600 dark:text-emerald-400 mt-1">ASSEMBLED BACK</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- CMYK Color Swatch Matrix -->
+                            <div class="bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-white/10 rounded-3xl p-4 shadow-xl space-y-2.5">
+                                <div class="text-[10px] font-black uppercase tracking-wider text-cyan-600 dark:text-cyan-400">CMYK Production Separation Spec</div>
+                                <template x-for="sw in [
+                                    { label: 'Body Primary', hex: productColor },
+                                    { label: 'Body Gradient End', hex: colorMode === 'gradient' ? productColorSecondary : productColor },
+                                    { label: 'Pattern & Trim Accent', hex: jerseyAccentColor },
+                                    { label: 'Collar Neckband', hex: collarColor },
+                                    { label: 'Sleeve Cuff', hex: cuffColor }
+                                ]" :key="sw.label">
+                                    <div class="flex items-center gap-2.5 p-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                                        <span class="w-6 h-6 rounded-lg border border-white/30 shadow-xs shrink-0" :style="'background-color:' + sw.hex"></span>
+                                        <div class="min-w-0 flex-1">
+                                            <div class="text-[10px] font-bold text-slate-800 dark:text-slate-200 truncate" x-text="sw.label"></div>
+                                            <div class="text-[10px] font-mono text-cyan-600 dark:text-cyan-400 font-bold truncate" x-text="cmykLabel(sw.hex).formatted + ' • ' + sw.hex"></div>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <!-- Center Mockup Canvas Stage (Auto-Scaled Responsively) -->
-            <div class="flex-1 flex items-center justify-center p-2 sm:p-4 md:p-6 overflow-hidden relative">
+            <div x-show="activeView !== 'all_sections'" class="flex-1 flex items-center justify-center p-2 sm:p-4 md:p-6 overflow-hidden relative">
                 
                 <!-- Mockup Scaler Wrapper -->
                 <div class="transition-transform duration-200 ease-out origin-center"
@@ -796,92 +1077,92 @@
                                 <path fill="url(#jerseyShade)" d="M190,68 C225,95 270,118 310,122 C350,118 395,95 430,68 L578,140 C555,185 530,230 505,265 L445,230 L445,635 C445,645 435,650 420,650 L200,650 C185,650 175,645 175,635 L175,230 L115,265 C90,230 65,185 42,140 Z" />
 
                                 <g clip-path="url(#jerseyBodyClip)">
-                                    <template x-if="jerseyPattern === 'geometric_shards'">
-                                        <g>
-                                            <rect x="30" y="60" width="560" height="600" fill="url(#jerseyShardsPattern)" />
-                                            <path d="M190,74 L70,136 M195,84 L75,146 M430,74 L550,136 M425,84 L545,146" :stroke="jerseyAccentColor" stroke-width="5" stroke-linecap="round" opacity="0.9"/>
-                                        </g>
-                                    </template>
+                                    <g x-show="jerseyPattern === 'geometric_shards'">
+                                        <rect x="30" y="60" width="560" height="600" fill="url(#jerseyShardsPattern)" />
+                                        <path d="M190,74 L70,136 M195,84 L75,146 M430,74 L550,136 M425,84 L545,146" :stroke="jerseyAccentColor" stroke-width="5" stroke-linecap="round" opacity="0.9"/>
+                                    </g>
 
-                                    <template x-if="jerseyPattern === 'side_panels'">
-                                        <g>
-                                            <path d="M175,230 L212,265 L212,650 L175,650 Z" :fill="jerseyAccentColor" opacity="0.88" />
-                                            <path d="M445,230 L408,265 L408,650 L445,650 Z" :fill="jerseyAccentColor" opacity="0.88" />
-                                            <path d="M190,68 L220,95 L88,164 L52,140 Z" :fill="jerseyAccentColor" opacity="0.9" />
-                                            <path d="M430,68 L400,95 L532,164 L568,140 Z" :fill="jerseyAccentColor" opacity="0.9" />
-                                        </g>
-                                    </template>
+                                    <g x-show="jerseyPattern === 'side_panels'">
+                                        <path d="M175,230 L212,265 L212,650 L175,650 Z" :fill="jerseyAccentColor" opacity="0.88" />
+                                        <path d="M445,230 L408,265 L408,650 L445,650 Z" :fill="jerseyAccentColor" opacity="0.88" />
+                                        <path d="M190,68 L220,95 L88,164 L52,140 Z" :fill="jerseyAccentColor" opacity="0.9" />
+                                        <path d="M430,68 L400,95 L532,164 L568,140 Z" :fill="jerseyAccentColor" opacity="0.9" />
+                                    </g>
 
-                                    <template x-if="jerseyPattern === 'polygonal_web'">
+                                    <g x-show="jerseyPattern === 'polygonal_web'">
                                         <rect x="30" y="60" width="560" height="600" fill="url(#jerseyWebPattern)" />
-                                    </template>
+                                    </g>
 
-                                    <template x-if="jerseyPattern === 'camo_splash'">
-                                        <g>
-                                            <rect x="30" y="60" width="560" height="600" fill="url(#jerseyCamoPattern)" />
-                                            <path d="M190,76 L85,132 M430,76 L535,132" :stroke="jerseyAccentColor" stroke-width="8" stroke-linecap="round" opacity="0.85"/>
-                                        </g>
-                                    </template>
+                                    <g x-show="jerseyPattern === 'camo_splash'">
+                                        <rect x="30" y="60" width="560" height="600" fill="url(#jerseyCamoPattern)" />
+                                        <path d="M190,76 L85,132 M430,76 L535,132" :stroke="jerseyAccentColor" stroke-width="8" stroke-linecap="round" opacity="0.85"/>
+                                    </g>
 
-                                    <template x-if="jerseyPattern === 'diagonal_slash'">
-                                        <g fill="none" stroke-linecap="round">
-                                            <line x1="120" y1="470" x2="495" y2="185" :stroke="jerseyAccentColor" stroke-width="18" opacity="0.9" />
-                                            <line x1="140" y1="535" x2="490" y2="270" :stroke="jerseyAccentColor" stroke-width="7" opacity="0.7" />
-                                            <line x1="150" y1="390" x2="455" y2="160" stroke="#FFFFFF" stroke-width="2.5" opacity="0.25" />
-                                        </g>
-                                    </template>
+                                    <g x-show="jerseyPattern === 'diagonal_slash'" fill="none" stroke-linecap="round">
+                                        <line x1="120" y1="470" x2="495" y2="185" :stroke="jerseyAccentColor" stroke-width="18" opacity="0.9" />
+                                        <line x1="140" y1="535" x2="490" y2="270" :stroke="jerseyAccentColor" stroke-width="7" opacity="0.7" />
+                                        <line x1="150" y1="390" x2="455" y2="160" stroke="#FFFFFF" stroke-width="2.5" opacity="0.25" />
+                                    </g>
 
-                                    <template x-if="jerseyPattern === 'halftone_v'">
-                                        <g>
-                                            <polygon points="175,135 310,285 445,135 445,195 310,345 175,195" :fill="jerseyAccentColor" opacity="0.24" />
-                                            <polygon points="175,245 310,395 445,245 445,295 310,445 175,295" :fill="jerseyAccentColor" opacity="0.14" />
-                                            <path d="M185,90 L310,205 L435,90" fill="none" :stroke="jerseyAccentColor" stroke-width="9" stroke-linecap="round" opacity="0.85"/>
-                                        </g>
-                                    </template>
+                                    <g x-show="jerseyPattern === 'halftone_v'">
+                                        <polygon points="175,135 310,285 445,135 445,195 310,345 175,195" :fill="jerseyAccentColor" opacity="0.28" />
+                                        <polygon points="175,245 310,395 445,245 445,295 310,445 175,295" :fill="jerseyAccentColor" opacity="0.16" />
+                                        <path d="M185,90 L310,205 L435,90" fill="none" :stroke="jerseyAccentColor" stroke-width="9" stroke-linecap="round" opacity="0.85"/>
+                                    </g>
 
-                                    <template x-if="jerseyPattern === 'cyber_stripes'">
-                                        <g fill="none" stroke-linecap="round">
-                                            <path d="M100,160 L380,640" stroke="url(#speedStripeGrad)" stroke-width="42" opacity="0.85" />
-                                            <path d="M150,140 L430,620" stroke="url(#speedStripeGrad)" stroke-width="16" opacity="0.6" />
-                                            <path d="M60,200 L280,640" stroke="url(#speedStripeGrad)" stroke-width="10" opacity="0.4" />
-                                        </g>
-                                    </template>
+                                    <g x-show="jerseyPattern === 'cyber_stripes'" fill="none" stroke-linecap="round">
+                                        <path d="M100,160 L380,640" stroke="url(#speedStripeGrad)" stroke-width="42" opacity="0.85" />
+                                        <path d="M150,140 L430,620" stroke="url(#speedStripeGrad)" stroke-width="16" opacity="0.6" />
+                                        <path d="M60,200 L280,640" stroke="url(#speedStripeGrad)" stroke-width="10" opacity="0.4" />
+                                    </g>
 
-                                    <template x-if="jerseyPattern === 'hex_mesh'">
+                                    <g x-show="jerseyPattern === 'hex_mesh'">
                                         <rect x="30" y="60" width="560" height="600" fill="url(#jerseyHexPattern)" />
-                                    </template>
+                                    </g>
 
-                                    <template x-if="jerseyPattern === 'varsity_split'">
+                                    <g x-show="jerseyPattern === 'varsity_split'">
                                         <path :fill="jerseyAccentColor" opacity="0.75" d="M310,122 L430,68 L578,140 L505,265 L445,230 L445,650 L310,650 Z" />
-                                    </template>
+                                    </g>
 
-                                    <template x-if="jerseyPattern === 'chevron_rise'">
-                                        <g fill="none" :stroke="jerseyAccentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity="0.78">
-                                            <polyline points="220,350 310,295 400,350" />
-                                            <polyline points="205,435 310,375 415,435" />
-                                            <polyline points="195,520 310,455 425,520" />
-                                        </g>
-                                    </template>
+                                    <g x-show="jerseyPattern === 'chevron_rise'" fill="none" :stroke="jerseyAccentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity="0.78">
+                                        <polyline points="220,350 310,295 400,350" />
+                                        <polyline points="205,435 310,375 415,435" />
+                                        <polyline points="195,520 310,455 425,520" />
+                                    </g>
 
-                                    <template x-if="jerseyPattern === 'retro_hoops'">
-                                        <g>
-                                            <rect x="165" y="255" width="290" height="28" :fill="jerseyAccentColor" opacity="0.82" />
-                                            <rect x="165" y="294" width="290" height="10" :fill="jerseyAccentColor" opacity="0.45" />
-                                        </g>
-                                    </template>
+                                    <g x-show="jerseyPattern === 'retro_hoops'">
+                                        <rect x="165" y="255" width="290" height="28" :fill="jerseyAccentColor" opacity="0.82" />
+                                        <rect x="165" y="294" width="290" height="10" :fill="jerseyAccentColor" opacity="0.45" />
+                                    </g>
                                 </g>
 
                                 <path d="M190,68 C210,110 205,170 175,230" fill="none" stroke="#64748B" stroke-width="2" stroke-dasharray="4 3" />
                                 <path d="M430,68 C410,110 415,170 445,230" fill="none" stroke="#64748B" stroke-width="2" stroke-dasharray="4 3" />
                                 <path d="M175,230 C195,260 200,320 200,650 L175,650 Z" fill="rgba(0,0,0,0.32)" stroke="#475569" stroke-width="1.5" />
                                 <path d="M445,230 C425,260 420,320 420,650 L445,650 Z" fill="rgba(0,0,0,0.32)" stroke="#475569" stroke-width="1.5" />
-                                <line x1="42" y1="140" x2="115" y2="265" :stroke="jerseyAccentColor" stroke-width="6" stroke-linecap="round" />
-                                <line x1="578" y1="140" x2="505" y2="265" :stroke="jerseyAccentColor" stroke-width="6" stroke-linecap="round" />
+                                <g x-show="sleeveStripe">
+                                    <line x1="190" y1="74" x2="80" y2="128" :stroke="jerseyAccentColor" stroke-width="5" stroke-linecap="round" opacity="0.85" />
+                                    <line x1="430" y1="74" x2="540" y2="128" :stroke="jerseyAccentColor" stroke-width="5" stroke-linecap="round" opacity="0.85" />
+                                </g>
+                                <line x1="42" y1="140" x2="115" y2="265" :stroke="cuffColor" stroke-width="9" stroke-linecap="round" />
+                                <line x1="578" y1="140" x2="505" y2="265" :stroke="cuffColor" stroke-width="9" stroke-linecap="round" />
+                                <text x="96" y="185" transform="rotate(-24 96 185)" font-family="'Space Grotesk', sans-serif" font-size="11" font-weight="900" fill="#FFFFFF" opacity="0.9" text-anchor="middle" x-text="sleeveText"></text>
+                                <text x="524" y="185" transform="rotate(24 524 185)" font-family="'Space Grotesk', sans-serif" font-size="11" font-weight="900" fill="#FFFFFF" opacity="0.9" text-anchor="middle" x-text="sleeveText"></text>
 
                                 <g x-show="activeView === 'front'">
-                                    <path d="M260,112 L360,112 L310,172 Z" fill="#0B132B" stroke="#64748B" stroke-width="2.5" />
-                                    <path d="M264,112 L310,165 L356,112" :stroke="jerseyAccentColor" stroke-width="4.5" fill="none" stroke-linecap="round" />
-                                    <path d="M272,112 L310,154 L348,112" stroke="#FFFFFF" stroke-width="1.5" fill="none" opacity="0.6" />
+                                    <g x-show="collarStyle === 'vneck'">
+                                        <path d="M260,112 L360,112 L310,172 Z" :fill="collarColor" stroke="#64748B" stroke-width="2.5" />
+                                        <path d="M264,112 L310,165 L356,112" :stroke="jerseyAccentColor" stroke-width="4.5" fill="none" stroke-linecap="round" />
+                                        <path d="M272,112 L310,154 L348,112" stroke="#FFFFFF" stroke-width="1.5" fill="none" opacity="0.6" />
+                                    </g>
+                                    <g x-show="collarStyle === 'crew'">
+                                        <path d="M248,100 C275,152 345,152 372,100 C345,124 275,124 248,100 Z" :fill="collarColor" stroke="#64748B" stroke-width="2.5" />
+                                        <path d="M254,104 C280,145 340,145 366,104" :stroke="jerseyAccentColor" stroke-width="3.5" fill="none" stroke-linecap="round" />
+                                    </g>
+                                    <g x-show="collarStyle === 'mandarin'">
+                                        <path d="M252,92 L368,92 L356,128 L264,128 Z" :fill="collarColor" stroke="#64748B" stroke-width="2.5" />
+                                        <line x1="258" y1="108" x2="362" y2="108" :stroke="jerseyAccentColor" stroke-width="3" />
+                                    </g>
                                 </g>
                                 <g x-show="activeView === 'back'">
                                     <path d="M255,108 C280,128 340,128 365,108 C345,120 275,120 255,108 Z" fill="#0B132B" stroke="#64748B" stroke-width="2.5" />
@@ -923,18 +1204,19 @@
                                 <path :fill="getBodyFill('bag')" d="M120,200 L500,200 L475,640 C475,655 460,665 440,665 L180,665 C160,665 145,655 145,640 Z" stroke="#334155" stroke-width="3" />
                                 <path fill="url(#canvasShade)" d="M120,200 L500,200 L475,640 C475,655 460,665 440,665 L180,665 C160,665 145,655 145,640 Z" />
                                 <g clip-path="url(#bagBodyClip)">
-                                    <template x-if="jerseyPattern === 'diagonal_slash'">
+                                    <g x-show="jerseyPattern === 'diagonal_slash'">
                                         <line x1="110" y1="580" x2="510" y2="270" :stroke="jerseyAccentColor" stroke-width="18" opacity="0.65" />
-                                    </template>
-                                    <template x-if="jerseyPattern === 'retro_hoops'">
+                                    </g>
+                                    <g x-show="jerseyPattern === 'retro_hoops'">
                                         <rect x="120" y="255" width="380" height="22" :fill="jerseyAccentColor" opacity="0.65" />
-                                    </template>
-                                    <template x-if="jerseyPattern === 'chevron_rise'">
+                                    </g>
+                                    <g x-show="jerseyPattern === 'chevron_rise'">
                                         <polyline points="180,540 310,440 440,540" fill="none" :stroke="jerseyAccentColor" stroke-width="10" opacity="0.65" />
-                                    </template>
-                                    <template x-if="jerseyPattern === 'side_panels'">
-                                        <g><rect x="120" y="200" width="28" height="465" :fill="jerseyAccentColor" opacity="0.65"/><rect x="472" y="200" width="28" height="465" :fill="jerseyAccentColor" opacity="0.65"/></g>
-                                    </template>
+                                    </g>
+                                    <g x-show="jerseyPattern === 'side_panels'">
+                                        <rect x="120" y="200" width="28" height="465" :fill="jerseyAccentColor" opacity="0.65"/>
+                                        <rect x="472" y="200" width="28" height="465" :fill="jerseyAccentColor" opacity="0.65"/>
+                                    </g>
                                 </g>
                                 <rect x="120" y="200" width="380" height="28" fill="rgba(0,0,0,0.22)" stroke="#475569" stroke-width="1.5" />
                                 <line x1="120" y1="228" x2="500" y2="228" stroke="rgba(255,255,255,0.18)" stroke-width="2" />
@@ -980,24 +1262,23 @@
                                 <path :fill="getBodyFill('hoodie')" d="M190,82 C225,115 395,115 430,82 L588,155 C565,270 540,380 515,400 L460,375 L460,635 C460,645 450,650 435,650 L185,650 C170,650 160,645 160,635 L160,375 L105,400 C80,380 55,270 32,155 Z" stroke="#334155" stroke-width="2.5" />
                                 <path fill="url(#hoodieShade)" d="M190,82 C225,115 395,115 430,82 L588,155 C565,270 540,380 515,400 L460,375 L460,635 C460,645 450,650 435,650 L185,650 C170,650 160,645 160,635 L160,375 L105,400 C80,380 55,270 32,155 Z" />
                                 <g clip-path="url(#hoodieBodyClip)">
-                                    <template x-if="jerseyPattern === 'diagonal_slash'">
+                                    <g x-show="jerseyPattern === 'diagonal_slash'">
                                         <line x1="120" y1="470" x2="500" y2="185" :stroke="jerseyAccentColor" stroke-width="18" opacity="0.7" />
-                                    </template>
-                                    <template x-if="jerseyPattern === 'varsity_split'">
+                                    </g>
+                                    <g x-show="jerseyPattern === 'varsity_split'">
                                         <path :fill="jerseyAccentColor" opacity="0.4" d="M310,95 L430,82 L588,155 L515,400 L460,375 L460,650 L310,650 Z" />
-                                    </template>
-                                    <template x-if="jerseyPattern === 'chevron_rise'">
-                                        <g fill="none" :stroke="jerseyAccentColor" stroke-width="9" opacity="0.65">
-                                            <polyline points="210,330 310,275 410,330" />
-                                            <polyline points="200,405 310,345 420,405" />
-                                        </g>
-                                    </template>
-                                    <template x-if="jerseyPattern === 'retro_hoops'">
+                                    </g>
+                                    <g x-show="jerseyPattern === 'chevron_rise'" fill="none" :stroke="jerseyAccentColor" stroke-width="9" opacity="0.65">
+                                        <polyline points="210,330 310,275 410,330" />
+                                        <polyline points="200,405 310,345 420,405" />
+                                    </g>
+                                    <g x-show="jerseyPattern === 'retro_hoops'">
                                         <rect x="160" y="265" width="300" height="24" :fill="jerseyAccentColor" opacity="0.65" />
-                                    </template>
-                                    <template x-if="jerseyPattern === 'side_panels'">
-                                        <g><rect x="160" y="210" width="26" height="440" :fill="jerseyAccentColor" opacity="0.7"/><rect x="434" y="210" width="26" height="440" :fill="jerseyAccentColor" opacity="0.7"/></g>
-                                    </template>
+                                    </g>
+                                    <g x-show="jerseyPattern === 'side_panels'">
+                                        <rect x="160" y="210" width="26" height="440" :fill="jerseyAccentColor" opacity="0.7"/>
+                                        <rect x="434" y="210" width="26" height="440" :fill="jerseyAccentColor" opacity="0.7"/>
+                                    </g>
                                 </g>
                                 <path d="M190,82 C200,10 420,10 430,82 C390,52 230,52 190,82 Z" fill="rgba(0,0,0,0.35)" stroke="#475569" stroke-width="2" />
                                 <path d="M205,78 C215,22 405,22 415,78 C380,62 240,62 205,78 Z" :fill="getBodyFill('hoodie')" />
@@ -1051,27 +1332,24 @@
                                 <path :fill="getBodyFill('tshirt')" d="M195,65 C225,108 395,108 425,65 L572,142 C545,190 520,240 495,270 L442,235 L442,640 C442,648 435,650 420,650 L200,650 C185,650 178,648 178,640 L178,235 L125,270 C100,240 75,190 48,142 Z" stroke="#334155" stroke-width="2.5" />
                                 <path fill="url(#teeShade)" d="M195,65 C225,108 395,108 425,65 L572,142 C545,190 520,240 495,270 L442,235 L442,640 C442,648 435,650 420,650 L200,650 C185,650 178,648 178,640 L178,235 L125,270 C100,240 75,190 48,142 Z" />
                                 <g clip-path="url(#tshirtBodyClip)">
-                                    <template x-if="jerseyPattern === 'diagonal_slash'">
+                                    <g x-show="jerseyPattern === 'diagonal_slash'">
                                         <line x1="120" y1="470" x2="495" y2="185" :stroke="jerseyAccentColor" stroke-width="16" opacity="0.7" />
-                                    </template>
-                                    <template x-if="jerseyPattern === 'cyber_stripes'">
-                                        <g fill="none" stroke-linecap="round">
-                                            <path d="M100,160 L380,640" :stroke="jerseyAccentColor" stroke-width="32" opacity="0.35" />
-                                            <path d="M150,140 L430,620" :stroke="jerseyAccentColor" stroke-width="12" opacity="0.45" />
-                                        </g>
-                                    </template>
-                                    <template x-if="jerseyPattern === 'chevron_rise'">
-                                        <g fill="none" :stroke="jerseyAccentColor" stroke-width="9" opacity="0.65">
-                                            <polyline points="215,350 310,295 405,350" />
-                                            <polyline points="200,430 310,370 420,430" />
-                                        </g>
-                                    </template>
-                                    <template x-if="jerseyPattern === 'retro_hoops'">
+                                    </g>
+                                    <g x-show="jerseyPattern === 'cyber_stripes'" fill="none" stroke-linecap="round">
+                                        <path d="M100,160 L380,640" :stroke="jerseyAccentColor" stroke-width="32" opacity="0.35" />
+                                        <path d="M150,140 L430,620" :stroke="jerseyAccentColor" stroke-width="12" opacity="0.45" />
+                                    </g>
+                                    <g x-show="jerseyPattern === 'chevron_rise'" fill="none" :stroke="jerseyAccentColor" stroke-width="9" opacity="0.65">
+                                        <polyline points="215,350 310,295 405,350" />
+                                        <polyline points="200,430 310,370 420,430" />
+                                    </g>
+                                    <g x-show="jerseyPattern === 'retro_hoops'">
                                         <rect x="175" y="255" width="270" height="24" :fill="jerseyAccentColor" opacity="0.65" />
-                                    </template>
-                                    <template x-if="jerseyPattern === 'side_panels'">
-                                        <g><rect x="178" y="235" width="24" height="415" :fill="jerseyAccentColor" opacity="0.7"/><rect x="418" y="235" width="24" height="415" :fill="jerseyAccentColor" opacity="0.7"/></g>
-                                    </template>
+                                    </g>
+                                    <g x-show="jerseyPattern === 'side_panels'">
+                                        <rect x="178" y="235" width="24" height="415" :fill="jerseyAccentColor" opacity="0.7"/>
+                                        <rect x="418" y="235" width="24" height="415" :fill="jerseyAccentColor" opacity="0.7"/>
+                                    </g>
                                 </g>
                                 <g x-show="activeView === 'front'">
                                     <path d="M195,65 C225,115 395,115 425,65 C395,95 225,95 195,65 Z" fill="rgba(0,0,0,0.3)" stroke="#475569" stroke-width="2" />
@@ -1188,7 +1466,9 @@
                     <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0 animate-pulse"></span>
                     <span class="truncate">Product: <strong class="text-slate-900 dark:text-white">{{ $selectedProduct->name ?? 'Quantum Heavyweight Tee' }}</strong></span>
                     <span class="text-slate-300 dark:text-slate-700 hidden sm:inline">|</span>
-                    <span class="capitalize hidden sm:inline font-medium" x-text="activeView + ' view active'"></span>
+                    <span class="capitalize hidden sm:inline font-medium" x-text="(activeView === 'all_sections' ? 'All Sections Pattern Sheet' : activeView + ' view') + ' active'"></span>
+                    <span class="text-slate-300 dark:text-slate-700 hidden md:inline">|</span>
+                    <span class="hidden md:inline font-mono text-[10px] font-bold text-cyan-600 dark:text-cyan-400" x-text="cmykLabel(productColor).formatted"></span>
                 </div>
 
                 <div class="flex items-center gap-2">
@@ -1355,12 +1635,15 @@
 
                     <div>
                         <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Garment View</label>
-                        <div class="grid grid-cols-2 gap-2">
-                            <button type="button" @click="switchView('front')" :class="activeView === 'front' ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-black shadow-md' : 'bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300'" class="py-3 rounded-2xl border border-slate-200 dark:border-white/10 text-xs transition">
-                                Front View
+                        <div class="grid grid-cols-3 gap-2">
+                            <button type="button" @click="switchView('front')" :class="activeView === 'front' ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-black shadow-md' : 'bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300'" class="py-2.5 rounded-2xl border border-slate-200 dark:border-white/10 text-xs transition">
+                                Front
                             </button>
-                            <button type="button" @click="switchView('back')" :class="activeView === 'back' ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-black shadow-md' : 'bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300'" class="py-3 rounded-2xl border border-slate-200 dark:border-white/10 text-xs transition">
-                                Back View
+                            <button type="button" @click="switchView('back')" :class="activeView === 'back' ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-black shadow-md' : 'bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300'" class="py-2.5 rounded-2xl border border-slate-200 dark:border-white/10 text-xs transition">
+                                Back
+                            </button>
+                            <button type="button" @click="switchView('all_sections'); closeMobileSheet()" :class="activeView === 'all_sections' ? 'bg-gradient-to-r from-amber-500 to-orange-600 text-white font-black shadow-md' : 'bg-slate-100 dark:bg-slate-900 text-amber-600 dark:text-amber-400'" class="py-2.5 rounded-2xl border border-slate-200 dark:border-white/10 text-xs transition">
+                                All Panels
                             </button>
                         </div>
                     </div>
@@ -1748,6 +2031,15 @@ function editorApp() {
         selectedFabricName: '{{ $customization->config_json["fabric_name"] ?? "" }}',
         jerseyPattern: @json($customization->config_json['jersey_pattern'] ?? ($preloadedTemplate['pattern'] ?? 'solid')),
         jerseyAccentColor: @json($customization->config_json['jersey_accent_color'] ?? ($preloadedTemplate['accent_color'] ?? '#06B6D4')),
+        collarStyle: @json($customization->config_json['collar_style'] ?? 'vneck'),
+        collarColor: @json($customization->config_json['collar_color'] ?? '#0B132B'),
+        cuffColor: @json($customization->config_json['cuff_color'] ?? ($preloadedTemplate['accent_color'] ?? '#06B6D4')),
+        sleeveStripe: @json($customization->config_json['sleeve_stripe'] ?? true),
+        sleeveText: @json($customization->config_json['sleeve_text'] ?? ''),
+        sheetFrontPreview: '',
+        sheetBackPreview: '',
+        sheetFrontMockup: '',
+        sheetBackMockup: '',
         activeTemplateId: @json($customization->config_json['template_id'] ?? ($preloadedTemplate['id'] ?? null)),
         preloadedTemplate: @json($preloadedTemplate ?? null),
         templateCatalog: @json($templateCatalog ?? []),
@@ -2221,8 +2513,41 @@ function editorApp() {
             }
         },
 
+        cmykLabel(hex) {
+            return window.cdHexToCmyk ? window.cdHexToCmyk(hex) : { c: 0, m: 0, y: 0, k: 100, formatted: 'CMYK(0, 0, 0, 100)', short: 'C0 M0 Y0 K100', hex: hex || '#000000' };
+        },
+
+        applyPrimaryCmyk(c, m, y, k) {
+            if (!window.cdCmykToHex) return;
+            const hex = window.cdCmykToHex(c, m, y, k);
+            this.setProductColor(hex);
+        },
+
+        async refreshAllSectionsBoard() {
+            if (!this.editor) return;
+            try {
+                const confs = this.layoutConfigs[this.garmentType] || this.layoutConfigs.tshirt;
+                const fCfg = confs.front || this.layoutConfigs.tshirt.front;
+                const bCfg = confs.back || fCfg;
+                const frontArt = await this.editor.getViewArtworkAsync('front', 'png', 1.5, fCfg.width, fCfg.height);
+                const backArt = await this.editor.getViewArtworkAsync('back', 'png', 1.5, bCfg.width, bCfg.height);
+                this.sheetFrontPreview = frontArt || '';
+                this.sheetBackPreview = backArt || '';
+                const frontMock = await this.renderSingleMockupCanvas('front', frontArt);
+                const backMock = await this.renderSingleMockupCanvas('back', backArt);
+                this.sheetFrontMockup = frontMock.toDataURL('image/png');
+                this.sheetBackMockup = backMock.toDataURL('image/png');
+            } catch (e) {
+                console.warn('All sections preview refresh skipped:', e);
+            }
+        },
+
         switchView(v) {
             this.activeView = v;
+            if (v === 'all_sections') {
+                this.refreshAllSectionsBoard();
+                return;
+            }
             if (this.editor) this.editor.switchView(v);
             this.applyGarmentLayout();
             this.calcResponsiveScale();
@@ -2264,6 +2589,7 @@ function editorApp() {
             this.gradientAngle = tpl.gradient_angle || 'vertical';
             this.jerseyPattern = tpl.pattern || 'solid';
             this.jerseyAccentColor = tpl.accent_color || '#06B6D4';
+            this.cuffColor = tpl.accent_color || '#06B6D4';
             this.editor.productColor = this.productColor;
 
             const fabs = this.currentGarmentFabrics;
@@ -2786,6 +3112,21 @@ function editorApp() {
                 if (design.config.jersey_accent_color) {
                     this.jerseyAccentColor = design.config.jersey_accent_color;
                 }
+                if (design.config.collar_style) {
+                    this.collarStyle = design.config.collar_style;
+                }
+                if (design.config.collar_color) {
+                    this.collarColor = design.config.collar_color;
+                }
+                if (design.config.cuff_color) {
+                    this.cuffColor = design.config.cuff_color;
+                }
+                if (typeof design.config.sleeve_stripe !== 'undefined') {
+                    this.sleeveStripe = !!design.config.sleeve_stripe;
+                }
+                if (typeof design.config.sleeve_text !== 'undefined') {
+                    this.sleeveText = design.config.sleeve_text;
+                }
                 if (design.config.template_id) {
                     this.activeTemplateId = design.config.template_id;
                 }
@@ -2853,6 +3194,7 @@ function editorApp() {
                     },
                     body: JSON.stringify({
                         product_id: this.productId,
+                        garment_type: this.garmentType,
                         customization_id: saveAsNew ? '' : (this.customizationId || ''),
                         save_as_new: saveAsNew,
                         title: this.designTitle,
@@ -2861,11 +3203,16 @@ function editorApp() {
                         product_color_secondary: this.productColorSecondary,
                         gradient_angle: this.gradientAngle,
                         garment_size: this.garmentSize,
-                        current_view: this.activeView,
+                        current_view: this.activeView === 'all_sections' ? 'front' : this.activeView,
                         fabric_id: this.selectedFabricId,
                         fabric_name: this.selectedFabricName,
                         jersey_pattern: this.jerseyPattern,
                         jersey_accent_color: this.jerseyAccentColor,
+                        collar_style: this.collarStyle,
+                        collar_color: this.collarColor,
+                        cuff_color: this.cuffColor,
+                        sleeve_stripe: this.sleeveStripe,
+                        sleeve_text: this.sleeveText,
                         template_id: this.activeTemplateId,
                         front_canvas: fullConfig.front_canvas,
                         back_canvas: fullConfig.back_canvas,
@@ -2955,17 +3302,31 @@ function editorApp() {
             switch (type) {
                 case 'jersey': {
                     const bodyPath = `M190,68 C225,95 270,118 310,122 C350,118 395,95 430,68 L578,140 C555,185 530,230 505,265 L445,230 L445,635 C445,645 435,650 420,650 L200,650 C185,650 175,645 175,635 L175,230 L115,265 C90,230 65,185 42,140 Z`;
-                    const collar = view === 'back'
-                        ? `<path d="M255,108 C280,128 340,128 365,108 C345,120 275,120 255,108 Z" fill="#0B132B" stroke="#64748B" stroke-width="2.5" />`
-                        : `<path d="M260,112 L360,112 L310,172 Z" fill="#0B132B" stroke="#64748B" stroke-width="2.5" /><path d="M264,112 L310,165 L356,112" stroke="${accent}" stroke-width="4.5" fill="none" stroke-linecap="round" />`;
+                    const cStyle = this.collarStyle || 'vneck';
+                    const colCol = this.collarColor || '#0B132B';
+                    const cuffCol = this.cuffColor || accent;
+                    let collar = `<path d="M255,108 C280,128 340,128 365,108 C345,120 275,120 255,108 Z" fill="${colCol}" stroke="#64748B" stroke-width="2.5" />`;
+                    if (view !== 'back') {
+                        if (cStyle === 'crew') {
+                            collar = `<path d="M248,100 C275,152 345,152 372,100 C345,124 275,124 248,100 Z" fill="${colCol}" stroke="#64748B" stroke-width="2.5" /><path d="M254,104 C280,145 340,145 366,104" stroke="${accent}" stroke-width="3.5" fill="none" stroke-linecap="round" />`;
+                        } else if (cStyle === 'mandarin') {
+                            collar = `<path d="M252,92 L368,92 L356,128 L264,128 Z" fill="${colCol}" stroke="#64748B" stroke-width="2.5" /><line x1="258" y1="108" x2="362" y2="108" stroke="${accent}" stroke-width="3" />`;
+                        } else {
+                            collar = `<path d="M260,112 L360,112 L310,172 Z" fill="${colCol}" stroke="#64748B" stroke-width="2.5" /><path d="M264,112 L310,165 L356,112" stroke="${accent}" stroke-width="4.5" fill="none" stroke-linecap="round" />`;
+                        }
+                    }
+                    const sStripes = this.sleeveStripe ? `<line x1="190" y1="74" x2="80" y2="128" stroke="${accent}" stroke-width="5" stroke-linecap="round" opacity="0.85" /><line x1="430" y1="74" x2="540" y2="128" stroke="${accent}" stroke-width="5" stroke-linecap="round" opacity="0.85" />` : '';
+                    const sText = this.sleeveText ? `<text x="96" y="185" transform="rotate(-24 96 185)" font-family="'Space Grotesk', sans-serif" font-size="11" font-weight="900" fill="#FFFFFF" opacity="0.9" text-anchor="middle">${String(this.sleeveText).replace(/</g,'&lt;')}</text><text x="524" y="185" transform="rotate(24 524 185)" font-family="'Space Grotesk', sans-serif" font-size="11" font-weight="900" fill="#FFFFFF" opacity="0.9" text-anchor="middle">${String(this.sleeveText).replace(/</g,'&lt;')}</text>` : '';
                     return `<svg xmlns="http://www.w3.org/2000/svg" width="620" height="680" viewBox="0 0 620 680" fill="none">
                         <defs>${gradDefs}<clipPath id="expClip"><path d="${bodyPath}"/></clipPath></defs>
                         <path fill="${bodyFill}" d="${bodyPath}" stroke="#334155" stroke-width="2.5" />
                         <g clip-path="url(#expClip)">${patternOverlay()}</g>
                         <path d="M175,230 C195,260 200,320 200,650 L175,650 Z" fill="rgba(0,0,0,0.3)" />
                         <path d="M445,230 C425,260 420,320 420,650 L445,650 Z" fill="rgba(0,0,0,0.3)" />
-                        <line x1="42" y1="140" x2="115" y2="265" stroke="${accent}" stroke-width="6" stroke-linecap="round" />
-                        <line x1="578" y1="140" x2="505" y2="265" stroke="${accent}" stroke-width="6" stroke-linecap="round" />
+                        ${sStripes}
+                        <line x1="42" y1="140" x2="115" y2="265" stroke="${cuffCol}" stroke-width="9" stroke-linecap="round" />
+                        <line x1="578" y1="140" x2="505" y2="265" stroke="${cuffCol}" stroke-width="9" stroke-linecap="round" />
+                        ${sText}
                         ${collar}
                     </svg>`;
                 }
@@ -3139,12 +3500,12 @@ function editorApp() {
             ctx.font = 'bold 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
             ctx.fillText(this.designTitle || 'Custom Campus Merch', 60, 80);
 
-            const pillX = 1170;
+            const pillX = 1090;
             const pillY = 38;
             ctx.fillStyle = 'rgba(30, 41, 59, 0.85)';
             ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
             ctx.lineWidth = 1;
-            this.drawCanvasRoundRect(ctx, pillX, pillY, 210, 36, 18, true, true);
+            this.drawCanvasRoundRect(ctx, pillX, pillY, 290, 36, 18, true, true);
 
             ctx.fillStyle = this.productColor;
             ctx.beginPath();
@@ -3155,8 +3516,8 @@ function editorApp() {
             ctx.stroke();
 
             ctx.fillStyle = '#E2E8F0';
-            ctx.font = 'bold 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-            ctx.fillText(`SIZE: ${(this.garmentSize || 'M').toUpperCase()}  •  ${this.productColor.toUpperCase()}`, pillX + 42, pillY + 23);
+            ctx.font = 'bold 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+            ctx.fillText(`SIZE: ${(this.garmentSize || 'M').toUpperCase()}  •  ${this.cmykLabel(this.productColor).short} (${this.productColor.toUpperCase()})`, pillX + 40, pillY + 22);
 
             const fBadgeX = 290;
             const fBadgeY = 746;
@@ -3360,18 +3721,19 @@ function editorApp() {
                 const titleText = this.designTitle || 'Custom Campus Apparel';
                 doc.text(titleText, 16, 24);
 
-                // Meta Pill on Top Right
+                // Meta Pill on Top Right (CMYK + HEX)
                 doc.setFillColor(30, 41, 59);
-                doc.roundedRect(190, 10, 91, 17, 3, 3, 'F');
+                doc.roundedRect(172, 10, 109, 17, 3, 3, 'F');
                 
                 doc.setTextColor(226, 232, 240);
-                doc.setFontSize(8);
+                doc.setFontSize(7.8);
                 doc.setFont('helvetica', 'bold');
                 const gLabel = (this.garmentType || 'merch').toUpperCase();
                 const sz = (this.garmentSize || 'M').toUpperCase();
                 const colHex = (this.productColor || '#0F172A').toUpperCase();
-                doc.text(`PRODUCT: ${gLabel}   |   SIZE: ${sz}`, 194, 16);
-                doc.text(`COLOR: ${colHex}   |   DATE: ${new Date().toLocaleDateString()}`, 194, 22);
+                const colCmyk = this.cmykLabel(colHex).formatted;
+                doc.text(`PRODUCT: ${gLabel}   |   SIZE: ${sz}   |   HEX: ${colHex}`, 176, 16);
+                doc.text(`${colCmyk}   |   DATE: ${new Date().toLocaleDateString()}`, 176, 22);
 
                 // Divider line below header
                 doc.setDrawColor(51, 65, 85);
@@ -3432,6 +3794,186 @@ function editorApp() {
                 console.error('PDF Export Error:', err);
                 if (typeof window.showToast === 'function') {
                     window.showToast('error', 'Failed to generate PDF: ' + err.message);
+                }
+            }
+        },
+
+        async exportAI() {
+            if (!this.editor) return;
+            if (typeof window.showToast === 'function') {
+                window.showToast('info', 'Generating Adobe Illustrator (.ai) CMYK Vector Pack...');
+            }
+
+            try {
+                const fullConfig = this.editor.exportDesignJSON();
+                const confs = this.layoutConfigs[this.garmentType] || this.layoutConfigs.tshirt;
+                const fCfg = confs.front || this.layoutConfigs.tshirt.front;
+                const bCfg = confs.back || fCfg;
+
+                const frontArt = await this.editor.getViewArtworkAsync('front', 'png', 2, fCfg.width, fCfg.height);
+                const backArt = await this.editor.getViewArtworkAsync('back', 'png', 2, bCfg.width, bCfg.height);
+
+                const res = await fetch("{{ route('editor.export-ai') }}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                    },
+                    body: JSON.stringify({
+                        title: this.designTitle,
+                        garment_type: this.garmentType,
+                        garment_size: this.garmentSize,
+                        fabric_name: this.selectedFabricName,
+                        color_mode: this.colorMode,
+                        product_color: this.productColor,
+                        product_color_secondary: this.productColorSecondary,
+                        gradient_angle: this.gradientAngle,
+                        jersey_pattern: this.jerseyPattern,
+                        jersey_accent_color: this.jerseyAccentColor,
+                        collar_style: this.collarStyle,
+                        collar_color: this.collarColor,
+                        cuff_color: this.cuffColor,
+                        sleeve_stripe: this.sleeveStripe,
+                        sleeve_text: this.sleeveText,
+                        front_canvas: fullConfig.front_canvas,
+                        back_canvas: fullConfig.back_canvas,
+                        preview_front: frontArt,
+                        preview_back: backArt,
+                    })
+                });
+
+                if (!res.ok) {
+                    throw new Error('Server returned HTTP ' + res.status);
+                }
+                const blob = await res.blob();
+                const filename = (this.designTitle.replace(/\s+/g, '_') || 'campusdrop') + '_' + this.garmentType.toUpperCase() + '_CMYK_PRINT.ai';
+                this.triggerBlobDownload(blob, filename);
+
+                if (typeof window.showToast === 'function') {
+                    window.showToast('success', 'Downloaded Adobe Illustrator (.ai) CMYK print file!');
+                }
+            } catch (err) {
+                console.error('AI Export Error:', err);
+                if (typeof window.showToast === 'function') {
+                    window.showToast('error', 'Failed to generate .AI file: ' + err.message);
+                }
+            }
+        },
+
+        async exportAllSectionsPNG() {
+            if (!this.editor) return;
+            if (typeof window.showToast === 'function') {
+                window.showToast('info', 'Rendering All-Sections Pattern Sheet...');
+            }
+
+            try {
+                await this.refreshAllSectionsBoard();
+                const canvas = document.createElement('canvas');
+                canvas.width = 1440;
+                canvas.height = 880;
+                const ctx = canvas.getContext('2d');
+
+                ctx.fillStyle = '#0B0F19';
+                ctx.fillRect(0, 0, 1440, 880);
+
+                // Accent header bar
+                ctx.fillStyle = '#111827';
+                ctx.fillRect(0, 0, 1440, 68);
+                ctx.fillStyle = this.jerseyAccentColor || '#06B6D4';
+                ctx.fillRect(0, 0, 1440, 4);
+
+                ctx.fillStyle = '#F8FAFC';
+                ctx.font = 'bold 20px sans-serif';
+                ctx.fillText((this.designTitle || 'CampusDrop Custom Merch') + ' — ALL-SECTIONS CUT & SEW PATTERN SHEET', 32, 34);
+                ctx.fillStyle = '#38BDF8';
+                ctx.font = 'bold 12px monospace';
+                ctx.fillText(`PRODUCT: ${this.garmentType.toUpperCase()}  |  SIZE: ${this.garmentSize}  |  ${this.cmykLabel(this.productColor).formatted} (${this.productColor})`, 32, 54);
+
+                const frontCanvas = await this.renderSingleMockupCanvas('front', this.sheetFrontPreview);
+                const backCanvas = await this.renderSingleMockupCanvas('back', this.sheetBackPreview);
+
+                // Flat Bodice Cards Left (1 & 2) + Sleeves & Collar Bottom + Assembled Mockups Right
+                const grad = ctx.createLinearGradient(0, 100, 0, 500);
+                grad.addColorStop(0, this.productColor);
+                grad.addColorStop(1, this.colorMode === 'gradient' ? this.productColorSecondary : this.productColor);
+
+                // 01 Front Bodice
+                ctx.fillStyle = '#111827';
+                this.drawCanvasRoundRect(ctx, 32, 92, 430, 460, 16, true, false);
+                ctx.fillStyle = grad;
+                ctx.fillRect(62, 125, 370, 390);
+                if (this.sheetFrontPreview) {
+                    const fi = await this.loadImage(this.sheetFrontPreview);
+                    if (fi) ctx.drawImage(fi, 110, 160, 270, 320);
+                }
+                ctx.fillStyle = '#A78BFA';
+                ctx.font = 'bold 12px sans-serif';
+                ctx.fillText('01. FRONT BODICE PANEL (21" x 29")', 62, 115);
+
+                // 02 Back Bodice
+                ctx.fillStyle = '#111827';
+                this.drawCanvasRoundRect(ctx, 486, 92, 430, 460, 16, true, false);
+                ctx.fillStyle = grad;
+                ctx.fillRect(516, 125, 370, 390);
+                if (this.sheetBackPreview) {
+                    const bi = await this.loadImage(this.sheetBackPreview);
+                    if (bi) ctx.drawImage(bi, 564, 160, 270, 320);
+                }
+                ctx.fillStyle = '#34D399';
+                ctx.font = 'bold 12px sans-serif';
+                ctx.fillText('02. BACK BODICE PANEL (21" x 29")', 516, 115);
+
+                // 03 Left Sleeve & 04 Right Sleeve + 05 Collar
+                ctx.fillStyle = '#111827';
+                this.drawCanvasRoundRect(ctx, 32, 574, 430, 190, 16, true, false);
+                ctx.fillStyle = grad;
+                ctx.fillRect(62, 608, 370, 125);
+                ctx.fillStyle = this.cuffColor || '#06B6D4';
+                ctx.fillRect(62, 712, 370, 21);
+                ctx.fillStyle = '#38BDF8';
+                ctx.font = 'bold 12px sans-serif';
+                ctx.fillText('03. LEFT SLEEVE PANEL (14.5" x 9.5")', 62, 598);
+
+                ctx.fillStyle = '#111827';
+                this.drawCanvasRoundRect(ctx, 486, 574, 430, 190, 16, true, false);
+                ctx.fillStyle = grad;
+                ctx.fillRect(516, 608, 370, 125);
+                ctx.fillStyle = this.cuffColor || '#06B6D4';
+                ctx.fillRect(516, 712, 370, 21);
+                ctx.fillStyle = '#38BDF8';
+                ctx.font = 'bold 12px sans-serif';
+                ctx.fillText('04. RIGHT SLEEVE PANEL (14.5" x 9.5")', 516, 598);
+
+                ctx.fillStyle = this.collarColor || '#0B132B';
+                ctx.fillRect(32, 788, 884, 52);
+                ctx.fillStyle = this.jerseyAccentColor || '#06B6D4';
+                ctx.fillRect(32, 826, 884, 8);
+                ctx.fillStyle = '#FBBF24';
+                ctx.font = 'bold 12px sans-serif';
+                ctx.fillText(`05. COLLAR NECKBAND (${this.collarStyle.toUpperCase()} • ${this.cmykLabel(this.collarColor).short})`, 46, 812);
+
+                // Right Column: Assembled Front + Back Mockups
+                ctx.fillStyle = '#111827';
+                this.drawCanvasRoundRect(ctx, 944, 92, 464, 748, 18, true, false);
+                ctx.drawImage(frontCanvas, 1006, 118, 340, 340);
+                ctx.fillStyle = '#A78BFA';
+                ctx.font = 'bold 13px sans-serif';
+                ctx.fillText('ASSEMBLED FRONT MOCKUP', 1090, 470);
+
+                ctx.drawImage(backCanvas, 1006, 484, 340, 340);
+                ctx.fillStyle = '#34D399';
+                ctx.fillText('ASSEMBLED BACK MOCKUP', 1092, 832);
+
+                const filename = (this.designTitle.replace(/\s+/g, '_') || 'campusdrop') + '_' + this.garmentType.toUpperCase() + '_ALL_SECTIONS.png';
+                this.downloadCanvasAsFile(canvas, filename, 'image/png');
+
+                if (typeof window.showToast === 'function') {
+                    window.showToast('success', 'Downloaded All-Sections Cut & Sew PNG Sheet!');
+                }
+            } catch (err) {
+                console.error(err);
+                if (typeof window.showToast === 'function') {
+                    window.showToast('error', 'Failed to export Pattern Sheet: ' + err.message);
                 }
             }
         },
@@ -3586,6 +4128,7 @@ function editorApp() {
                     },
                     body: JSON.stringify({
                         product_id: this.productId,
+                        garment_type: this.garmentType,
                         customization_id: this.customizationId || '',
                         title: this.designTitle,
                         product_color: this.productColor,
@@ -3593,11 +4136,16 @@ function editorApp() {
                         product_color_secondary: this.productColorSecondary,
                         gradient_angle: this.gradientAngle,
                         garment_size: this.garmentSize,
-                        current_view: this.activeView,
+                        current_view: this.activeView === 'all_sections' ? 'front' : this.activeView,
                         fabric_id: this.selectedFabricId,
                         fabric_name: this.selectedFabricName,
                         jersey_pattern: this.jerseyPattern,
                         jersey_accent_color: this.jerseyAccentColor,
+                        collar_style: this.collarStyle,
+                        collar_color: this.collarColor,
+                        cuff_color: this.cuffColor,
+                        sleeve_stripe: this.sleeveStripe,
+                        sleeve_text: this.sleeveText,
                         template_id: this.activeTemplateId,
                         front_canvas: fullConfig.front_canvas,
                         back_canvas: fullConfig.back_canvas,

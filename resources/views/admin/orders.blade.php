@@ -175,7 +175,7 @@
                                     <div class="font-bold text-slate-900 dark:text-white truncate text-xs" title="{{ $firstItem?->display_title ?? 'Merchandise Item' }}">
                                         {{ $firstItem?->display_title ?? $firstItem?->product?->name ?? 'Merchandise Item' }}
                                     </div>
-                                    <div class="flex items-center gap-1.5 mt-1">
+                                    <div class="flex flex-wrap items-center gap-1.5 mt-1">
                                         @if($isCustom)
                                             <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-cyan-50 text-cyan-700 border border-cyan-200 dark:bg-cyan-500/15 dark:text-cyan-300 dark:border-cyan-500/30">
                                                 🎨 Custom Art
@@ -184,6 +184,13 @@
                                             <span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-slate-100 text-slate-600 border border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700">
                                                 Catalog
                                             </span>
+                                        @endif
+                                        @if($firstItem)
+                                            <a href="{{ route('admin.orders.items.ai-download', ['order' => $ord->id, 'item' => $firstItem->id]) }}"
+                                               title="Download Adobe Illustrator (.AI) CMYK Print File"
+                                               class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 transition">
+                                                ⬇ .AI
+                                            </a>
                                         @endif
                                         @if($ord->items->count() > 1)
                                             <span class="text-[10px] font-bold text-violet-600 dark:text-violet-400">+{{ $ord->items->count() - 1 }}</span>
@@ -209,6 +216,11 @@
                             <div class="text-slate-800 dark:text-slate-200 font-semibold">
                                 Size <span class="text-violet-700 dark:text-violet-400 font-bold">{{ $firstItem?->size ?? 'L' }}</span> &bull; {{ $firstItem?->quantity ?? 1 }} pcs
                             </div>
+                            @if($firstItem)
+                            <div class="text-[10px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">
+                                {{ $firstItem->color_cmyk }}
+                            </div>
+                            @endif
                             <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-[175px] mt-0.5">
                                 {{ $firstItem?->fabric_name ?? 'Standard Fleece' }}
                             </div>

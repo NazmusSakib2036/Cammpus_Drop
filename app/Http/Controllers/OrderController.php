@@ -12,6 +12,8 @@ use App\Models\OrderStatusHistory;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\Setting;
+use App\Services\AiPrintFileGenerator;
+use App\Services\ColorConverter;
 use App\Services\PaymentService;
 use App\Services\QrCodeService;
 use Illuminate\Http\Request;
@@ -239,18 +241,41 @@ class OrderController extends Controller
             'qr_code_url' => $qrUrl,
         ]);
 
-        // Order item
-        $customizationData = null;
+        // Order item & Adobe Illustrator (.ai) CMYK print file persistence
+        $customizationData = [
+            'product_color' => ColorConverter::resolveHex($validated['color']),
+            'cmyk_primary' => ColorConverter::formatCmyk($validated['color']),
+        ];
         if (!empty($validated['customization_id'])) {
             $cust = Customization::find($validated['customization_id']);
             if ($cust) {
-                $customizationData = $cust->config_json ?? [];
+                $customizationData = array_merge($customizationData, $cust->config_json ?? []);
                 $customizationData['customization_id'] = $cust->id;
                 $customizationData['title'] = $cust->title;
                 $customizationData['preview_front'] = $cust->preview_front;
                 $customizationData['preview_back'] = $cust->preview_back;
                 $customizationData['preview_front_url'] = $cust->preview_front_url;
+                if (empty($customizationData['ai_print_file']) || !is_file(public_path(ltrim($customizationData['ai_print_file'], '/')))) {
+                    $customizationData['ai_print_file'] = AiPrintFileGenerator::saveAiFileForSpec(
+                        AiPrintFileGenerator::specFromCustomization($cust),
+                        'order_' . $order->order_number
+                    );
+                }
             }
+        }
+        if (empty($customizationData['ai_print_file'])) {
+            $customizationData['ai_print_file'] = AiPrintFileGenerator::saveAiFileForSpec([
+                'title' => $product->name,
+                'garment_type' => $product->default_model_type ?: 'jersey',
+                'garment_size' => $validated['size'],
+                'fabric_name' => $product->materials()->first()?->name ?? 'Standard Campus Grade',
+                'color_mode' => 'solid',
+                'product_color' => $customizationData['product_color'],
+                'product_color_secondary' => $customizationData['product_color'],
+                'jersey_pattern' => 'solid',
+                'jersey_accent_color' => '#06B6D4',
+                'preview_front' => $product->featured_image_url,
+            ], 'order_' . $order->order_number);
         }
 
         OrderItem::create([

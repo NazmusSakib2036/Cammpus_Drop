@@ -312,8 +312,9 @@
                                 <span>&bull;</span>
                                 <span class="flex items-center gap-1">
                                     Color: 
-                                    <span class="inline-block w-2.5 h-2.5 rounded-full border border-slate-600" style="background-color: {{ str_starts_with($selectedColor, '#') ? $selectedColor : '#0F172A' }}"></span>
-                                    <strong class="text-white">{{ $selectedColor }}</strong>
+                                    <span class="inline-block w-2.5 h-2.5 rounded-full border border-slate-600" style="background-color: {{ \App\Services\ColorConverter::resolveHex($selectedColor) }}"></span>
+                                    <strong class="text-white font-mono">{{ \App\Services\ColorConverter::formatCmyk($selectedColor) }}</strong>
+                                    <span class="text-[10px] text-slate-400 font-mono">({{ \App\Services\ColorConverter::resolveHex($selectedColor) }})</span>
                                 </span>
                             </div>
                             @if(!empty($selectedFabric))

@@ -119,8 +119,9 @@
                                         <span>&bull;</span>
                                         <span class="flex items-center gap-1">
                                             Color: 
-                                            <span class="inline-block w-2.5 h-2.5 rounded-full border border-slate-400 dark:border-slate-600" style="background-color: {{ str_starts_with($item->color, '#') ? $item->color : '#0F172A' }}"></span>
-                                            <strong class="text-slate-900 dark:text-white">{{ $item->color }}</strong>
+                                            <span class="inline-block w-2.5 h-2.5 rounded-full border border-slate-400 dark:border-slate-600" style="background-color: {{ $item->color_hex }}"></span>
+                                            <strong class="text-slate-900 dark:text-white font-mono">{{ $item->color_cmyk }}</strong>
+                                            <span class="text-[10px] text-slate-400 font-mono">({{ $item->color_hex }})</span>
                                         </span>
                                         @if(!empty($item->fabric_name))
                                             <span>&bull;</span>

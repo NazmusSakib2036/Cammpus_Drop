@@ -4,7 +4,7 @@
 @section('page-title', 'Order ' . $order->order_number)
 
 @section('content')
-<div class="space-y-6" x-data="{ previewModal: null }">
+<div class="space-y-6" x-data="{ previewModal: null, aiPreviewModal: null, aiDownloadUrl: null, aiTitle: '' }">
 
     <!-- Top Action & Breadcrumb Header -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -101,13 +101,40 @@
                                 <div class="text-xs text-slate-600 dark:text-slate-300 flex flex-wrap items-center gap-x-2 gap-y-1">
                                     <span>Size: <strong class="text-violet-700 dark:text-violet-400">{{ $item->size }}</strong></span>
                                     <span class="text-slate-300 dark:text-slate-700">&bull;</span>
-                                    <span>Color: <strong class="capitalize text-slate-800 dark:text-slate-200">{{ $item->color }}</strong></span>
+                                    <span class="inline-flex items-center gap-1.5">
+                                        Color:
+                                        <span class="inline-block w-2.5 h-2.5 rounded-full border border-slate-300 dark:border-slate-600" style="background-color: {{ $item->color_hex }}"></span>
+                                        <strong class="text-slate-800 dark:text-slate-200 font-mono">{{ $item->color_cmyk }}</strong>
+                                        <span class="text-[10px] text-slate-400 font-mono">({{ $item->color_hex }})</span>
+                                    </span>
                                     <span class="text-slate-300 dark:text-slate-700">&bull;</span>
                                     <span>Qty: <strong class="text-slate-900 dark:text-white">{{ $item->quantity }} pcs</strong></span>
                                 </div>
 
                                 <div class="text-[11px] text-slate-500 dark:text-slate-400">
-                                    🧵 Fabric: <span class="font-medium text-slate-700 dark:text-slate-300">{{ $item->fabric_name }}</span> &bull; DTF / Silk-Screen Production Ready
+                                    🧵 Fabric: <span class="font-medium text-slate-700 dark:text-slate-300">{{ $item->fabric_name }}</span> &bull; DTF / Sublimation CMYK Ready
+                                </div>
+
+                                <!-- Adobe Illustrator (.ai) Production Actions -->
+                                @php
+                                    $aiPreviewRoute = route('admin.orders.items.ai-preview', ['order' => $order->id, 'item' => $item->id]);
+                                    $aiDownloadRoute = route('admin.orders.items.ai-download', ['order' => $order->id, 'item' => $item->id]);
+                                @endphp
+                                <div class="pt-1.5 flex flex-wrap items-center gap-2">
+                                    <button type="button"
+                                            @click="aiPreviewModal = '{{ $aiPreviewRoute }}'; aiDownloadUrl = '{{ $aiDownloadRoute }}'; aiTitle = {{ Js::from($item->display_title) }};"
+                                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[11px] font-bold transition cursor-pointer">
+                                        <span>👁️</span>
+                                        <span>Direct View (.AI Sheet)</span>
+                                    </button>
+                                    <a href="{{ $aiDownloadRoute }}"
+                                       class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-[11px] font-bold shadow-xs transition">
+                                        <span>⬇️</span>
+                                        <span>Download .AI Print File</span>
+                                    </a>
+                                    @if($item->ai_file_url)
+                                        <span class="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-[10px] font-mono font-bold">.AI Archived</span>
+                                    @endif
                                 </div>
                             </div>
                         </div>
@@ -426,6 +453,32 @@
             </div>
             <div class="bg-slate-100 dark:bg-slate-950 rounded-xl p-4 flex items-center justify-center max-h-[70vh]">
                 <img :src="previewModal" alt="Full Preview" class="max-h-[60vh] object-contain">
+            </div>
+        </div>
+    </div>
+
+    <!-- Adobe Illustrator (.AI) All-Section Pattern Sheet Direct Viewer Modal -->
+    <div x-show="aiPreviewModal" x-cloak x-transition.opacity
+         class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md"
+         @click="aiPreviewModal = null">
+        <div class="relative max-w-6xl w-full bg-white dark:bg-[#0B0F17] rounded-3xl border border-slate-200 dark:border-slate-800 p-5 shadow-2xl space-y-4" @click.stop>
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+                <div class="flex items-center gap-2.5">
+                    <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-400 border border-amber-500/40 text-xs font-black">AI VECTOR PACK</span>
+                    <div>
+                        <div class="text-sm font-black text-slate-900 dark:text-white" x-text="aiTitle || 'Production Pattern Sheet'"></div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400">Front Panel &bull; Back Panel &bull; Left &amp; Right Sleeves &bull; Collar &bull; CMYK Separations</div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <a :href="aiDownloadUrl" class="px-3.5 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1.5">
+                        <span>⬇️ Download .AI File</span>
+                    </a>
+                    <button type="button" @click="aiPreviewModal = null" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700">Close &times;</button>
+                </div>
+            </div>
+            <div class="bg-[#0B0F19] rounded-2xl p-3 border border-slate-800 flex items-center justify-center max-h-[75vh] overflow-auto">
+                <img :src="aiPreviewModal" alt="Adobe Illustrator Pattern Sheet" class="w-full h-auto max-h-[70vh] object-contain rounded-xl">
             </div>
         </div>
     </div>

@@ -193,10 +193,18 @@
                     {{ $product->description }}
                 </p>
 
-                <!-- Color Swatches Selection -->
+                <!-- Color Swatches Selection (with Live CMYK Code) -->
                 <div class="space-y-2">
                     <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">
                         Choose Color: <span class="text-violet-600 dark:text-violet-400" x-text="selectedColor">Obsidian Black</span>
+                        <span class="ml-1.5 px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono text-[10px] text-cyan-600 dark:text-cyan-400"
+                              x-text="({
+                                  'Obsidian Black': 'CMYK(64, 45, 0, 84) • #0F172A',
+                                  'Electric Violet': 'CMYK(48, 76, 0, 7) • #7C3AED',
+                                  'Arctic White': 'CMYK(2, 1, 0, 1) • #F8FAFC',
+                                  'Midnight Indigo': 'CMYK(60, 64, 0, 71) • #1E1B4B',
+                                  'Forest Emerald': 'CMYK(92, 0, 24, 69) • #064E3B'
+                              }[selectedColor] || selectedColor)"></span>
                     </label>
                     <div class="flex items-center gap-2">
                         <button type="button" @click="selectedColor = 'Obsidian Black'" class="w-8 h-8 rounded-full bg-[#0F172A] border-2 transition" :class="selectedColor === 'Obsidian Black' ? 'border-violet-400 scale-110 shadow-lg' : 'border-slate-700'"></button>
