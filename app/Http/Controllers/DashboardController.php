@@ -1132,7 +1132,7 @@ class DashboardController extends Controller
     }
 
     /**
-     * Admin: Live-test Gemini API Key connectivity.
+     * Admin: Live-test Gemini API Key connectivity (supports both Google AI Studio & Vertex AI Express AQ. keys).
      */
     public function testGeminiConnection(Request $request)
     {
@@ -1145,30 +1145,53 @@ class DashboardController extends Controller
         }
 
         try {
+            // 1. Try standard Google AI Studio (generativelanguage.googleapis.com)
             $res = Http::timeout(12)->get('https://generativelanguage.googleapis.com/v1beta/models', [
                 'key' => $apiKey,
             ]);
 
-            if (!$res->successful()) {
-                $errMsg = $res->json('error.message') ?? ('HTTP ' . $res->status());
+            if ($res->successful()) {
+                $models = collect($res->json('models', []))
+                    ->pluck('name')
+                    ->map(fn ($n) => str_replace('models/', '', (string) $n))
+                    ->filter(fn ($n) => str_contains($n, 'gemini') || str_contains($n, 'imagen'))
+                    ->values();
+
                 return response()->json([
-                    'success' => false,
-                    'message' => 'Gemini API rejected the key: ' . $errMsg,
-                ], 400);
+                    'success' => true,
+                    'endpoint' => 'ai_studio',
+                    'message' => 'Google AI Studio Connected! Verified ' . $models->count() . ' available Gemini/Imagen models.',
+                    'models_count' => $models->count(),
+                    'sample_models' => $models->take(6)->all(),
+                ]);
             }
 
-            $models = collect($res->json('models', []))
-                ->pluck('name')
-                ->map(fn ($n) => str_replace('models/', '', (string) $n))
-                ->filter(fn ($n) => str_contains($n, 'gemini') || str_contains($n, 'imagen'))
-                ->values();
+            // 2. Try Vertex AI Express Mode (aiplatform.googleapis.com — commonly uses AQ. keys)
+            $textModel = (string) Setting::get('gemini_text_model', 'gemini-2.5-flash');
+            $vRes = Http::timeout(15)->post(
+                "https://aiplatform.googleapis.com/v1/publishers/google/models/{$textModel}:generateContent?key={$apiKey}",
+                [
+                    'contents' => [[
+                        'role' => 'user',
+                        'parts' => [['text' => 'Reply with OK']],
+                    ]],
+                ]
+            );
 
+            if ($vRes->successful()) {
+                return response()->json([
+                    'success' => true,
+                    'endpoint' => 'vertex_express',
+                    'message' => "Vertex AI Express Mode Connected! Model {$textModel} responded cleanly.",
+                    'models_count' => 1,
+                ]);
+            }
+
+            $errMsg = $vRes->json('error.message') ?? $res->json('error.message') ?? ('HTTP ' . $vRes->status());
             return response()->json([
-                'success' => true,
-                'message' => 'Gemini API Connected! Verified ' . $models->count() . ' available Gemini/Imagen models.',
-                'models_count' => $models->count(),
-                'sample_models' => $models->take(6)->all(),
-            ]);
+                'success' => false,
+                'message' => 'Gemini API rejected the key: ' . $errMsg,
+            ], 400);
         } catch (\Throwable $e) {
             return response()->json([
                 'success' => false,

@@ -65,6 +65,65 @@ class AiAndCustomizerTest extends TestCase
         }
     }
 
+    public function test_vertex_express_aq_key_routes_to_aiplatform_and_synthesizes_svgs(): void
+    {
+        $admin = User::where('role', 'admin')->first();
+        $user = User::where('role', 'customer')->first();
+        $this->assertNotNull($admin);
+        $this->assertNotNull($user);
+        if ($user->aiCredit) {
+            $user->aiCredit->update(['balance' => max(10, $user->aiCredit->balance)]);
+        }
+
+        $prevKey = Setting::get('gemini_api_key', '');
+        $prevEnabled = Setting::get('gemini_api_enabled', true);
+
+        try {
+            $mockSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800"><circle cx="400" cy="400" r="200" fill="#7C3AED"/></svg>';
+
+            Http::fake([
+                'generativelanguage.googleapis.com/*' => Http::response(['error' => ['message' => 'Not an AI Studio key']], 400),
+                'aiplatform.googleapis.com/*' => Http::response([
+                    'candidates' => [[
+                        'content' => [
+                            'parts' => [[
+                                'text' => "===SVG_1===\n{$mockSvg}\n===SVG_END===\n===SVG_2===\n{$mockSvg}\n===SVG_END===\n===SVG_3===\n{$mockSvg}\n===SVG_END===\n===SVG_4===\n{$mockSvg}\n===SVG_END===",
+                            ]],
+                        ],
+                    ]],
+                ], 200),
+            ]);
+
+            $aqTestRes = $this->actingAs($admin)->postJson('/admin-panel/api-settings/test-gemini', [
+                'gemini_api_key' => 'AQ.TestVertexExpressKey53CharsExample1234567890abcdef',
+            ]);
+            $aqTestRes->assertStatus(200)
+                ->assertJson([
+                    'success' => true,
+                    'endpoint' => 'vertex_express',
+                ]);
+
+            Setting::set('gemini_api_key', 'AQ.TestVertexExpressKey53CharsExample1234567890abcdef', 'api', 'Google Gemini API Key');
+            Setting::set('gemini_api_enabled', '1', 'api', 'Enable Google Gemini AI', 'boolean');
+            Setting::set('gemini_image_model', 'imagen-3.0-generate-002', 'api', 'Gemini Image Model');
+
+            $genRes = $this->actingAs($user)->postJson('/api/ai-studio/generate', [
+                'prompt' => 'Vertex Express Cyberpunk Samurai',
+                'category' => 'hoodie',
+                'style' => 'Anime Mecha',
+            ]);
+            $genRes->assertStatus(200)
+                ->assertJson([
+                    'success' => true,
+                    'provider' => 'gemini_vector',
+                ]);
+            $this->assertCount(4, $genRes->json('images'));
+        } finally {
+            Setting::set('gemini_api_key', (string) ($prevKey ?? ''), 'api', 'Google Gemini API Key');
+            Setting::set('gemini_api_enabled', $prevEnabled ? '1' : '0', 'api', 'Enable Google Gemini AI', 'boolean');
+        }
+    }
+
     public function test_ai_studio_generates_different_concepts_per_prompt_and_supports_gemini(): void
     {
         $user = User::where('role', 'customer')->first();
