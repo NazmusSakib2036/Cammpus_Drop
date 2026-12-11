@@ -281,11 +281,16 @@ class AiAndCustomizerTest extends TestCase
         $editRes->assertStatus(200);
         $editRes->assertSee('x-data="adminProductEditApp()"', false);
         $editRes->assertSee('function adminProductEditApp()');
-        $editRes->assertDontSee('frontText: ""', false);
+        $editHtml = $editRes->getContent();
+        $editBeforeHeader = substr($editHtml, 0, strpos($editHtml, 'Back to Products Catalog'));
+        $this->assertStringNotContainsString('mockupConfigJson', $editBeforeHeader);
 
         $createRes = $this->actingAs($admin)->get('/admin-panel/products/create');
         $createRes->assertStatus(200);
         $createRes->assertSee('x-data="adminProductCreateApp()"', false);
         $createRes->assertSee('function adminProductCreateApp()');
+        $createHtml = $createRes->getContent();
+        $createBeforeHeader = substr($createHtml, 0, strpos($createHtml, 'Back to Products Catalog'));
+        $this->assertStringNotContainsString('mockupConfigJson', $createBeforeHeader);
     }
 }
