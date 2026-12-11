@@ -9,14 +9,31 @@
         <!-- Studio Header -->
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-8 border-b border-slate-800">
             <div>
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/10 border border-violet-500/30 text-xs font-semibold text-violet-300 mb-2">
-                    ✨ Neural Vector Engine
+                <div class="flex flex-wrap items-center gap-2 mb-2">
+                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/10 border border-violet-500/30 text-xs font-semibold text-violet-300">
+                        ✨ Neural Vector Engine
+                    </span>
+                    @if($geminiReady ?? false)
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-xs font-bold text-emerald-300">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            Gemini AI Connected
+                        </span>
+                    @else
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-xs font-semibold text-cyan-300">
+                            Prompt Vector Mode
+                        </span>
+                    @endif
+                    @if(auth()->user()?->isAdmin())
+                        <a href="{{ route('admin.api-settings') }}" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-slate-200 transition">
+                            🔑 Admin API Settings
+                        </a>
+                    @endif
                 </div>
                 <h1 class="text-3xl sm:text-4xl font-black font-display text-white">
                     AI Merchandise Design Studio
                 </h1>
                 <p class="text-slate-400 text-sm mt-1">
-                    Describe your university vision, club mascot, or event theme to synthesize high-contrast print-ready concepts.
+                    Describe any mascot, club, or event theme to synthesize 4 distinct print-ready concepts tailored strictly to your prompt.
                 </p>
             </div>
 
@@ -58,7 +75,13 @@
                 <div class="space-y-4">
                     <div>
                         <label class="block text-xs font-bold text-white mb-1.5">Apparel Prompt</label>
-                        <textarea x-model="prompt" rows="3" placeholder="e.g. Futuristic cybernetic eagle mascot for BUET Robotics Society with glowing blue circuits and bold typography..." class="w-full px-4 py-3 rounded-2xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-violet-500 focus:outline-none placeholder-slate-500 leading-relaxed"></textarea>
+                        <textarea x-model="prompt" rows="3" placeholder="e.g. Golden Dragon Esports emblem, Cosmic Nebula Astronaut, Cybernetic Wolf Pack, or Varsity Crown..." class="w-full px-4 py-3 rounded-2xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-violet-500 focus:outline-none placeholder-slate-500 leading-relaxed"></textarea>
+                        <div class="flex flex-wrap gap-1.5 mt-2">
+                            <button type="button" @click="prompt = 'Golden Dragon Esports crest with lightning aura'; theme = 'Champions League 2026'" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[10px] font-semibold text-slate-300 transition">🐉 Dragon Esports</button>
+                            <button type="button" @click="prompt = 'Deep Space Nebula Astronomy Club rocket orbit'; theme = 'Cosmos Explorer'" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[10px] font-semibold text-slate-300 transition">🚀 Space Astronomy</button>
+                            <button type="button" @click="prompt = 'Apex Lion Varsity Athletics shield'; theme = 'Est 2026 Heritage'" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[10px] font-semibold text-slate-300 transition">🦁 Apex Lion</button>
+                            <button type="button" @click="prompt = 'Quantum Bio Pharmacy DNA molecule emblem'; theme = 'Life Science Summit'" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[10px] font-semibold text-slate-300 transition">🧬 DNA Science</button>
+                        </div>
                     </div>
 
                     <!-- Category & Style -->
@@ -137,13 +160,19 @@
                 </div>
 
                 <!-- 4 Concepts Grid -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                    <template x-for="(img, idx) in generatedConcepts" :key="idx">
+                <div x-show="generatedConcepts.length === 0" class="glass-panel rounded-3xl p-10 border border-dashed border-slate-700 text-center space-y-3">
+                    <div class="w-14 h-14 mx-auto rounded-2xl bg-violet-500/15 border border-violet-500/30 flex items-center justify-center text-2xl">✨</div>
+                    <h3 class="text-base font-bold text-white">Enter any prompt &amp; click Generate</h3>
+                    <p class="text-xs text-slate-400 max-w-md mx-auto">Every prompt synthesizes 4 unique visual layouts, motifs, and typographic badges ready to drop into the 2D Studio or 3D Customizer.</p>
+                </div>
+
+                <div x-show="generatedConcepts.length > 0" class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <template x-for="(img, idx) in generatedConcepts" :key="img + '-' + idx">
                         <div class="glass-card rounded-3xl p-5 border border-slate-800 space-y-4 flex flex-col justify-between group">
                             <div>
                                 <div class="flex items-center justify-between mb-2 text-xs">
                                     <span class="font-bold text-white" x-text="'Concept #' + (idx + 1)"></span>
-                                    <span class="text-[10px] text-violet-400 font-mono">PRINT READY</span>
+                                    <span class="text-[10px] text-violet-400 font-mono uppercase" x-text="lastProvider || 'PRINT READY'">PRINT READY</span>
                                 </div>
                                 
                                 <div class="aspect-square rounded-2xl bg-slate-950 border border-slate-800/80 p-4 flex items-center justify-center overflow-hidden relative">
@@ -153,13 +182,13 @@
 
                             <!-- Actions -->
                             <div class="space-y-2 pt-2">
-                                <a :href="'{{ route('editor.index') }}?imported_artwork=' + encodeURIComponent(img) + '&imported_title=' + encodeURIComponent(prompt)" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 font-bold text-white text-xs flex items-center justify-center gap-1.5 shadow-md shadow-violet-600/30 transition">
+                                <a :href="'{{ route('editor.index') }}?product_id=' + resolveProductId() + '&imported_artwork=' + encodeURIComponent(img) + '&imported_title=' + encodeURIComponent(prompt)" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 font-bold text-white text-xs flex items-center justify-center gap-1.5 shadow-md shadow-violet-600/30 transition">
                                     <span>🎨 Send to 2D Design Studio</span>
                                     <span>&rarr;</span>
                                 </a>
 
                                 <div class="grid grid-cols-2 gap-2">
-                                    <a :href="'{{ route('customizer.studio') }}?imported_artwork=' + encodeURIComponent(img) + '&imported_title=' + encodeURIComponent(prompt)" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 font-semibold text-slate-300 hover:text-white text-xs border border-slate-700 flex items-center justify-center gap-1 transition text-center">
+                                    <a :href="'{{ route('customizer.studio') }}?product_id=' + resolveProductId() + '&imported_artwork=' + encodeURIComponent(img) + '&imported_title=' + encodeURIComponent(prompt)" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 font-semibold text-slate-300 hover:text-white text-xs border border-slate-700 flex items-center justify-center gap-1 transition text-center">
                                         <span>👕 3D View</span>
                                     </a>
 
@@ -303,13 +332,15 @@ function aiStudioApp() {
         theme: 'RoboCarnival 2026',
         credits: {{ $userCredits }},
         loading: false,
-        statusMessage: 'Ready to generate concepts.',
-        generatedConcepts: [
-            'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=600&auto=format&fit=crop&q=80',
-            'https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?w=600&auto=format&fit=crop&q=80',
-            'https://images.unsplash.com/photo-1550684848-fac1c5b4e853?w=600&auto=format&fit=crop&q=80',
-            'https://images.unsplash.com/photo-1509967419530-da38b4704bc6?w=600&auto=format&fit=crop&q=80',
-        ],
+        lastProvider: '',
+        statusMessage: 'Ready to synthesize unique artworks for your prompt.',
+        productMap: @json($productMap ?? []),
+        generatedConcepts: @json(($recentGenerations ?? collect())->first()?->generated_images ?? []),
+
+        resolveProductId() {
+            const key = (this.category || 'hoodie').toLowerCase();
+            return this.productMap[key] || Object.values(this.productMap)[0] || 1;
+        },
 
         clubForm: {
             name: 'BUET Robotics Society',
@@ -352,6 +383,7 @@ function aiStudioApp() {
                 if (data.success) {
                     this.generatedConcepts = data.images;
                     this.credits = data.remaining_credits;
+                    this.lastProvider = data.provider || 'procedural';
                     this.statusMessage = data.message;
                     window.showToast('success', 'Generated 4 fresh design concepts!');
                 } else if (data.redirect) {
@@ -382,6 +414,8 @@ function aiStudioApp() {
                         university: this.clubForm.university,
                         event_name: this.clubForm.event,
                         theme: this.clubForm.theme,
+                        primary_color: this.primaryColor,
+                        secondary_color: this.secondaryColor,
                     })
                 });
 
@@ -391,6 +425,8 @@ function aiStudioApp() {
                 if (data.success) {
                     this.generatedConcepts = data.images;
                     this.credits = data.remaining_credits;
+                    this.lastProvider = data.provider || 'procedural';
+                    this.statusMessage = data.message || 'Generated club package!';
                     this.activeTab = 'prompt';
                     window.showToast('success', 'Generated club merchandise package!');
                 } else {

@@ -30,6 +30,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 
 class DashboardController extends Controller
@@ -1068,6 +1069,112 @@ class DashboardController extends Controller
         }
 
         return back()->with('success', 'Marketplace shipping rates, commission fees, and bulk pricing tiers updated live!');
+    }
+
+    /**
+     * Admin: AI & External Integrations API Settings (Gemini / OpenAI).
+     */
+    public function adminApiSettings()
+    {
+        $geminiKey = (string) (Setting::get('gemini_api_key', '') ?: env('GEMINI_API_KEY', ''));
+        $openaiKey = (string) (Setting::get('openai_api_key', '') ?: env('OPENAI_API_KEY', ''));
+
+        $config = [
+            'ai_provider' => (string) Setting::get('ai_provider', 'auto'),
+            'gemini_api_enabled' => (bool) Setting::get('gemini_api_enabled', true),
+            'gemini_api_key' => $geminiKey,
+            'gemini_text_model' => (string) Setting::get('gemini_text_model', 'gemini-2.5-flash'),
+            'gemini_image_model' => (string) Setting::get('gemini_image_model', 'gemini-2.5-flash-image'),
+            'openai_api_key' => $openaiKey,
+        ];
+
+        $maskedGemini = strlen($geminiKey) > 10
+            ? substr($geminiKey, 0, 6) . str_repeat('•', 8) . substr($geminiKey, -4)
+            : ($geminiKey !== '' ? 'Configured' : '');
+
+        return view('admin.api-settings', compact('config', 'maskedGemini'));
+    }
+
+    /**
+     * Admin: Save API Settings & Gemini Key to Database.
+     */
+    public function updateApiSettings(Request $request)
+    {
+        $validated = $request->validate([
+            'ai_provider' => 'required|string|in:auto,gemini,openai,procedural',
+            'gemini_api_enabled' => 'nullable|boolean',
+            'gemini_api_key' => 'nullable|string|max:500',
+            'gemini_text_model' => 'required|string|max:120',
+            'gemini_image_model' => 'required|string|max:120',
+            'openai_api_key' => 'nullable|string|max:500',
+            'clear_gemini_key' => 'nullable|boolean',
+            'clear_openai_key' => 'nullable|boolean',
+        ]);
+
+        Setting::set('ai_provider', $validated['ai_provider'], 'api', 'Active AI Provider Mode');
+        Setting::set('gemini_api_enabled', $request->boolean('gemini_api_enabled') ? '1' : '0', 'api', 'Enable Google Gemini AI', 'boolean');
+        Setting::set('gemini_text_model', trim($validated['gemini_text_model']), 'api', 'Gemini Text / SVG Model');
+        Setting::set('gemini_image_model', trim($validated['gemini_image_model']), 'api', 'Gemini Image Model');
+
+        if ($request->boolean('clear_gemini_key')) {
+            Setting::set('gemini_api_key', '', 'api', 'Google Gemini API Key');
+        } elseif ($request->filled('gemini_api_key')) {
+            Setting::set('gemini_api_key', trim($validated['gemini_api_key']), 'api', 'Google Gemini API Key');
+        }
+
+        if ($request->boolean('clear_openai_key')) {
+            Setting::set('openai_api_key', '', 'api', 'OpenAI API Key');
+        } elseif ($request->filled('openai_api_key')) {
+            Setting::set('openai_api_key', trim($validated['openai_api_key']), 'api', 'OpenAI API Key');
+        }
+
+        return back()->with('success', 'API Settings and Gemini AI configuration updated live!');
+    }
+
+    /**
+     * Admin: Live-test Gemini API Key connectivity.
+     */
+    public function testGeminiConnection(Request $request)
+    {
+        $apiKey = trim((string) ($request->input('gemini_api_key') ?: Setting::get('gemini_api_key', '') ?: env('GEMINI_API_KEY', '')));
+        if ($apiKey === '') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Please enter a Google Gemini API key first.',
+            ], 422);
+        }
+
+        try {
+            $res = Http::timeout(12)->get('https://generativelanguage.googleapis.com/v1beta/models', [
+                'key' => $apiKey,
+            ]);
+
+            if (!$res->successful()) {
+                $errMsg = $res->json('error.message') ?? ('HTTP ' . $res->status());
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Gemini API rejected the key: ' . $errMsg,
+                ], 400);
+            }
+
+            $models = collect($res->json('models', []))
+                ->pluck('name')
+                ->map(fn ($n) => str_replace('models/', '', (string) $n))
+                ->filter(fn ($n) => str_contains($n, 'gemini') || str_contains($n, 'imagen'))
+                ->values();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Gemini API Connected! Verified ' . $models->count() . ' available Gemini/Imagen models.',
+                'models_count' => $models->count(),
+                'sample_models' => $models->take(6)->all(),
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Connection error reaching Google Gemini API: ' . $e->getMessage(),
+            ], 500);
+        }
     }
 
     /**

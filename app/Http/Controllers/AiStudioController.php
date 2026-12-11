@@ -37,7 +37,12 @@ class AiStudioController extends Controller
             $recentGenerations = AiGeneration::where('user_id', $user->id)->latest()->take(6)->get();
         }
 
-        return view('ai-studio.index', compact('categories', 'products', 'userCredits', 'recentGenerations'));
+        $geminiKey = trim((string) (\App\Models\Setting::get('gemini_api_key', '') ?: env('GEMINI_API_KEY', '')));
+        $geminiEnabled = (bool) \App\Models\Setting::get('gemini_api_enabled', true);
+        $geminiReady = $geminiEnabled && $geminiKey !== '';
+        $productMap = $products->mapWithKeys(fn ($p) => [strtolower((string) ($p->default_model_type ?: 'tshirt')) => $p->id])->toArray();
+
+        return view('ai-studio.index', compact('categories', 'products', 'userCredits', 'recentGenerations', 'geminiReady', 'productMap'));
     }
 
     /**

@@ -178,6 +178,11 @@ Route::middleware('auth')->group(function () {
         Route::get('/settings', [DashboardController::class, 'adminSettings'])->name('settings');
         Route::post('/settings', [DashboardController::class, 'updateSettings'])->name('settings.update');
 
+        // API Settings & Gemini AI Setup
+        Route::get('/api-settings', [DashboardController::class, 'adminApiSettings'])->name('api-settings');
+        Route::post('/api-settings', [DashboardController::class, 'updateApiSettings'])->name('api-settings.update');
+        Route::post('/api-settings/test-gemini', [DashboardController::class, 'testGeminiConnection'])->name('api-settings.test-gemini');
+
         // Coupons & Discounts
         Route::get('/coupons', [DashboardController::class, 'adminCoupons'])->name('coupons');
         Route::post('/coupons', [DashboardController::class, 'storeCoupon'])->name('store-coupon');

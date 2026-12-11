@@ -220,6 +220,22 @@
                         </svg>
                         <span>Discount Coupons</span>
                     </a>
+
+                    @php
+                        $hasGeminiKey = !empty(\App\Models\Setting::get('gemini_api_key')) || !empty(env('GEMINI_API_KEY'));
+                    @endphp
+                    <a href="{{ route('admin.api-settings') }}"
+                       class="flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-semibold transition-all {{ request()->routeIs('admin.api-settings*') ? 'bg-violet-600 text-white shadow-md shadow-violet-600/25' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60' }}">
+                        <div class="flex items-center gap-3">
+                            <svg class="w-[18px] h-[18px] shrink-0 {{ request()->routeIs('admin.api-settings*') ? 'text-white' : 'text-slate-400 dark:text-slate-500' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+                            </svg>
+                            <span>API Settings</span>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-full text-[9px] font-black uppercase {{ request()->routeIs('admin.api-settings*') ? 'bg-white/20 text-white' : ($hasGeminiKey ? 'bg-emerald-500/15 text-emerald-500' : 'bg-amber-500/15 text-amber-500') }}">
+                            {{ $hasGeminiKey ? 'Gemini' : 'Setup' }}
+                        </span>
+                    </a>
                 </div>
 
                 <!-- Workspace & Access -->
