@@ -4,98 +4,7 @@
 @section('page-title', 'Create Product')
 
 @section('content')
-<div class="space-y-6 max-w-7xl mx-auto" x-data="{
-    garmentType: 'jersey',
-    productColor: '#0F172A',
-    activeView: 'front',
-    activeControlTab: 'artwork',
-    controlSide: 'front',
-
-    // Artwork State
-    frontArtwork: '',
-    backArtwork: '',
-    frontScale: 100,
-    frontX: 0,
-    frontY: 0,
-    backScale: 100,
-    backX: 0,
-    backY: 0,
-
-    // Custom Typography State
-    frontText: '',
-    frontTextFont: 'Space Grotesk',
-    frontTextSize: 22,
-    frontTextColor: '#FFFFFF',
-    frontTextY: -65,
-    backText: '',
-    backTextFont: 'Space Grotesk',
-    backTextSize: 28,
-    backTextColor: '#FFFFFF',
-    backTextY: -75,
-
-    // Helper methods
-    handleArtworkFile(e, side) {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (event) => {
-            if (side === 'front') {
-                this.frontArtwork = event.target.result;
-                this.frontScale = 100;
-                this.frontX = 0;
-                this.frontY = 0;
-                this.activeView = 'front';
-                this.controlSide = 'front';
-            } else {
-                this.backArtwork = event.target.result;
-                this.backScale = 100;
-                this.backX = 0;
-                this.backY = 0;
-                this.activeView = 'back';
-                this.controlSide = 'back';
-            }
-        };
-        reader.readAsDataURL(file);
-    },
-
-    setPreset(side, preset) {
-        if (side === 'front') {
-            if (preset === 'center') { this.frontX = 0; this.frontY = 0; this.frontScale = 100; }
-            if (preset === 'left_chest') { this.frontX = -50; this.frontY = -60; this.frontScale = 50; }
-            if (preset === 'pocket') { this.frontX = -50; this.frontY = -35; this.frontScale = 45; }
-            if (preset === 'full_front') { this.frontX = 0; this.frontY = 0; this.frontScale = 135; }
-        } else {
-            if (preset === 'center') { this.backX = 0; this.backY = 0; this.backScale = 100; }
-            if (preset === 'upper_back') { this.backX = 0; this.backY = -70; this.backScale = 85; }
-            if (preset === 'full_back') { this.backX = 0; this.backY = 10; this.backScale = 135; }
-        }
-    },
-
-    get mockupConfigJson() {
-        return JSON.stringify({
-            garment_type: this.garmentType,
-            garment_color: this.productColor,
-            front_artwork: this.frontArtwork,
-            back_artwork: this.backArtwork,
-            front_scale: this.frontScale,
-            front_x: this.frontX,
-            front_y: this.frontY,
-            back_scale: this.backScale,
-            back_x: this.backX,
-            back_y: this.backY,
-            front_text: this.frontText,
-            front_text_font: this.frontTextFont,
-            front_text_size: this.frontTextSize,
-            front_text_color: this.frontTextColor,
-            front_text_y: this.frontTextY,
-            back_text: this.backText,
-            back_text_font: this.backTextFont,
-            back_text_size: this.backTextSize,
-            back_text_color: this.backTextColor,
-            back_text_y: this.backTextY
-        });
-    }
-}">
+<div class="space-y-6 max-w-7xl mx-auto" x-data="adminProductCreateApp()">
 
     <div class="flex items-center justify-between gap-4">
         <div>
@@ -637,4 +546,100 @@
     </form>
 
 </div>
+
+@push('scripts')
+<script>
+function adminProductCreateApp() {
+    return {
+        garmentType: 'jersey',
+        productColor: '#0F172A',
+        activeView: 'front',
+        activeControlTab: 'artwork',
+        controlSide: 'front',
+
+        frontArtwork: '',
+        backArtwork: '',
+        frontScale: 100,
+        frontX: 0,
+        frontY: 0,
+        backScale: 100,
+        backX: 0,
+        backY: 0,
+
+        frontText: '',
+        frontTextFont: 'Space Grotesk',
+        frontTextSize: 22,
+        frontTextColor: '#FFFFFF',
+        frontTextY: -65,
+        backText: '',
+        backTextFont: 'Space Grotesk',
+        backTextSize: 28,
+        backTextColor: '#FFFFFF',
+        backTextY: -75,
+
+        handleArtworkFile(e, side) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                if (side === 'front') {
+                    this.frontArtwork = event.target.result;
+                    this.frontScale = 100;
+                    this.frontX = 0;
+                    this.frontY = 0;
+                    this.activeView = 'front';
+                    this.controlSide = 'front';
+                } else {
+                    this.backArtwork = event.target.result;
+                    this.backScale = 100;
+                    this.backX = 0;
+                    this.backY = 0;
+                    this.activeView = 'back';
+                    this.controlSide = 'back';
+                }
+            };
+            reader.readAsDataURL(file);
+        },
+
+        setPreset(side, preset) {
+            if (side === 'front') {
+                if (preset === 'center') { this.frontX = 0; this.frontY = 0; this.frontScale = 100; }
+                if (preset === 'left_chest') { this.frontX = -50; this.frontY = -60; this.frontScale = 50; }
+                if (preset === 'pocket') { this.frontX = -50; this.frontY = -35; this.frontScale = 45; }
+                if (preset === 'full_front') { this.frontX = 0; this.frontY = 0; this.frontScale = 135; }
+            } else {
+                if (preset === 'center') { this.backX = 0; this.backY = 0; this.backScale = 100; }
+                if (preset === 'upper_back') { this.backX = 0; this.backY = -70; this.backScale = 85; }
+                if (preset === 'full_back') { this.backX = 0; this.backY = 10; this.backScale = 135; }
+            }
+        },
+
+        get mockupConfigJson() {
+            return JSON.stringify({
+                garment_type: this.garmentType,
+                garment_color: this.productColor,
+                front_artwork: this.frontArtwork,
+                back_artwork: this.backArtwork,
+                front_scale: this.frontScale,
+                front_x: this.frontX,
+                front_y: this.frontY,
+                back_scale: this.backScale,
+                back_x: this.backX,
+                back_y: this.backY,
+                front_text: this.frontText,
+                front_text_font: this.frontTextFont,
+                front_text_size: this.frontTextSize,
+                front_text_color: this.frontTextColor,
+                front_text_y: this.frontTextY,
+                back_text: this.backText,
+                back_text_font: this.backTextFont,
+                back_text_size: this.backTextSize,
+                back_text_color: this.backTextColor,
+                back_text_y: this.backTextY
+            });
+        }
+    };
+}
+</script>
+@endpush
 @endsection

@@ -269,4 +269,23 @@ class AiAndCustomizerTest extends TestCase
         $this->assertNotEmpty($cust->config_json['ai_print_file'] ?? null);
         $this->assertFileExists(public_path(ltrim($cust->config_json['ai_print_file'], '/')));
     }
+
+    public function test_admin_product_edit_and_create_pages_render_clean_alpine_js_without_attribute_leak(): void
+    {
+        $admin = User::where('role', 'admin')->first();
+        $product = Product::first();
+        $this->assertNotNull($admin);
+        $this->assertNotNull($product);
+
+        $editRes = $this->actingAs($admin)->get('/admin-panel/products/' . $product->id . '/edit');
+        $editRes->assertStatus(200);
+        $editRes->assertSee('x-data="adminProductEditApp()"', false);
+        $editRes->assertSee('function adminProductEditApp()');
+        $editRes->assertDontSee('frontText: ""', false);
+
+        $createRes = $this->actingAs($admin)->get('/admin-panel/products/create');
+        $createRes->assertStatus(200);
+        $createRes->assertSee('x-data="adminProductCreateApp()"', false);
+        $createRes->assertSee('function adminProductCreateApp()');
+    }
 }
