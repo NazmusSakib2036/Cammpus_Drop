@@ -52,6 +52,280 @@ export const READY_THEMES = {
             </svg>
         `)}`
     },
+    nub_robotics: {
+        id: 'nub_robotics',
+        name: 'NUB Robotics Society',
+        subtitle: 'Automation // Mechatronics',
+        color: '#0B132B',
+        secondaryColor: '#1E3A8A',
+        accentColor: '#22D3EE',
+        pattern: 'circuit',
+        textColor: '#22D3EE',
+        fontFamily: "'Space Grotesk', sans-serif",
+        fontSize: 68,
+        textPosition: 'below',
+        defaultText: 'NUB ROBOTICS SOCIETY',
+        scale: 0.72,
+        y: 0.04,
+        iconSvg: '<svg class="w-5 h-5 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/></svg>',
+        graphicSvg: `data:image/svg+xml;utf8,${encodeURIComponent(`
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+                <defs>
+                    <linearGradient id="nubRoboGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#22D3EE"/>
+                        <stop offset="100%" stop-color="#2563EB"/>
+                    </linearGradient>
+                </defs>
+                <polygon points="400,70 690,235 690,565 400,730 110,565 110,235" fill="#070E24" stroke="url(#nubRoboGrad)" stroke-width="14"/>
+                <polygon points="400,115 650,258 650,542 400,685 150,542 150,258" fill="none" stroke="#38BDF8" stroke-width="3" stroke-dasharray="16 8"/>
+                <rect x="260" y="255" width="280" height="200" rx="44" fill="#0F172A" stroke="url(#nubRoboGrad)" stroke-width="10"/>
+                <line x1="400" y1="185" x2="400" y2="255" stroke="#22D3EE" stroke-width="10" stroke-linecap="round"/>
+                <circle cx="400" cy="175" r="22" fill="#22D3EE"/>
+                <rect x="295" y="310" width="210" height="70" rx="22" fill="#020617" stroke="#38BDF8" stroke-width="4"/>
+                <circle cx="350" cy="345" r="18" fill="#22D3EE"/>
+                <circle cx="450" cy="345" r="18" fill="#22D3EE"/>
+                <path d="M335,415 L465,415" stroke="#38BDF8" stroke-width="8" stroke-linecap="round" stroke-dasharray="16 12"/>
+                <text x="400" y="545" font-family="'Space Grotesk', sans-serif" font-size="68" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="8">ROBOTICS</text>
+                <text x="400" y="600" font-family="'Courier New', monospace" font-size="24" font-weight="bold" fill="#22D3EE" text-anchor="middle" letter-spacing="6">NUB // AUTOMATION LAB</text>
+            </svg>
+        `)}`
+    },
+    nub_varsity: {
+        id: 'nub_varsity',
+        name: 'Northern Varsity 2002',
+        subtitle: 'Founders Heritage // Collegiate',
+        color: '#4C0519',
+        secondaryColor: '#881337',
+        accentColor: '#FBBF24',
+        pattern: 'minimal_crest',
+        textColor: '#FDE047',
+        fontFamily: "'Times New Roman', serif",
+        fontSize: 70,
+        textPosition: 'below',
+        defaultText: 'NORTHERN UNIVERSITY // EST. 2002',
+        scale: 0.72,
+        y: 0.04,
+        iconSvg: '<svg class="w-5 h-5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"/></svg>',
+        graphicSvg: `data:image/svg+xml;utf8,${encodeURIComponent(`
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+                <defs>
+                    <linearGradient id="nubVarsityGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#FDE047"/>
+                        <stop offset="100%" stop-color="#D97706"/>
+                    </linearGradient>
+                </defs>
+                <path d="M160,130 L640,130 L620,460 C600,600 400,720 400,720 C400,720 200,600 180,460 Z" fill="#3B0718" stroke="url(#nubVarsityGold)" stroke-width="14"/>
+                <path d="M195,165 L605,165 L588,450 C570,565 400,670 400,670 C400,670 230,565 212,450 Z" fill="none" stroke="#FDE68A" stroke-width="3" stroke-dasharray="10 6"/>
+                <text x="400" y="265" font-family="'Times New Roman', serif" font-size="34" font-weight="bold" fill="#FDE047" text-anchor="middle" letter-spacing="8">NORTHERN</text>
+                <text x="400" y="405" font-family="'Times New Roman', serif" font-size="145" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="10">NUB</text>
+                <rect x="255" y="455" width="290" height="58" rx="10" fill="url(#nubVarsityGold)"/>
+                <text x="400" y="496" font-family="'Space Grotesk', sans-serif" font-size="32" font-weight="900" fill="#3B0718" text-anchor="middle" letter-spacing="8">EST. 2002</text>
+                <text x="400" y="575" font-family="'Times New Roman', serif" font-size="22" font-weight="bold" fill="#FDE68A" text-anchor="middle" letter-spacing="6">KNOWLEDGE • EXCELLENCE</text>
+            </svg>
+        `)}`
+    },
+    nub_wildcats: {
+        id: 'nub_wildcats',
+        name: 'NUB Wildcats Athletics',
+        subtitle: 'Varsity Sports // Track & Field',
+        color: '#064E3B',
+        secondaryColor: '#022C22',
+        accentColor: '#F59E0B',
+        pattern: 'diagonal_slash',
+        textColor: '#FBBF24',
+        fontFamily: "'Space Grotesk', sans-serif",
+        fontSize: 70,
+        textPosition: 'below',
+        defaultText: 'NUB WILDCATS // ATHLETICS',
+        scale: 0.72,
+        y: 0.04,
+        iconSvg: '<svg class="w-5 h-5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>',
+        graphicSvg: `data:image/svg+xml;utf8,${encodeURIComponent(`
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+                <defs>
+                    <linearGradient id="nubWildcatGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#34D399"/>
+                        <stop offset="100%" stop-color="#F59E0B"/>
+                    </linearGradient>
+                </defs>
+                <polygon points="400,75 680,200 620,560 400,725 180,560 120,200" fill="#022C22" stroke="url(#nubWildcatGrad)" stroke-width="14"/>
+                <polygon points="240,210 310,305 260,340" fill="#F59E0B"/>
+                <polygon points="560,210 490,305 540,340" fill="#F59E0B"/>
+                <polygon points="400,250 530,350 480,515 400,560 320,515 270,350" fill="#065F46" stroke="#34D399" stroke-width="8"/>
+                <polygon points="325,355 375,380 335,405" fill="#FDE047"/>
+                <polygon points="475,355 425,380 465,405" fill="#FDE047"/>
+                <polygon points="380,445 420,445 400,480" fill="#F59E0B"/>
+                <text x="400" y="635" font-family="'Space Grotesk', sans-serif" font-size="42" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="8">WILDCATS</text>
+            </svg>
+        `)}`
+    },
+    nub_acm: {
+        id: 'nub_acm',
+        name: 'NUB ACM Coding Guild',
+        subtitle: 'Competitive Programming // ICPC',
+        color: '#1E1B4B',
+        secondaryColor: '#312E81',
+        accentColor: '#A855F7',
+        pattern: 'polygonal_web',
+        textColor: '#C084FC',
+        fontFamily: "'Courier New', monospace",
+        fontSize: 66,
+        textPosition: 'below',
+        defaultText: 'NUB ACM // CODING GUILD',
+        scale: 0.72,
+        y: 0.04,
+        iconSvg: '<svg class="w-5 h-5 text-violet-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>',
+        graphicSvg: `data:image/svg+xml;utf8,${encodeURIComponent(`
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+                <defs>
+                    <linearGradient id="nubAcmGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#A855F7"/>
+                        <stop offset="100%" stop-color="#38BDF8"/>
+                    </linearGradient>
+                </defs>
+                <rect x="135" y="135" width="530" height="530" rx="46" transform="rotate(45 400 400)" fill="#13103A" stroke="url(#nubAcmGrad)" stroke-width="14"/>
+                <rect x="175" y="175" width="450" height="450" rx="34" transform="rotate(45 400 400)" fill="none" stroke="#818CF8" stroke-width="3" stroke-dasharray="14 8"/>
+                <text x="400" y="340" font-family="'Courier New', monospace" font-size="88" font-weight="900" fill="#38BDF8" text-anchor="middle">&lt;ACM/&gt;</text>
+                <text x="400" y="435" font-family="'Space Grotesk', sans-serif" font-size="56" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="8">NUB ICPC</text>
+                <text x="400" y="510" font-family="'Courier New', monospace" font-size="24" font-weight="bold" fill="#C084FC" text-anchor="middle" letter-spacing="4">O(N LOG N) // SOLVE</text>
+            </svg>
+        `)}`
+    },
+    nub_esports: {
+        id: 'nub_esports',
+        name: 'NUB Apex Champions',
+        subtitle: 'Esports Arena // Pro League',
+        color: '#0F172A',
+        secondaryColor: '#1F2937',
+        accentColor: '#F97316',
+        pattern: 'cyber_stripes',
+        textColor: '#FB923C',
+        fontFamily: "'Space Grotesk', sans-serif",
+        fontSize: 70,
+        textPosition: 'below',
+        defaultText: 'NUB ESPORTS // CHAMPIONS',
+        scale: 0.72,
+        y: 0.04,
+        iconSvg: '<svg class="w-5 h-5 text-orange-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>',
+        graphicSvg: `data:image/svg+xml;utf8,${encodeURIComponent(`
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+                <defs>
+                    <linearGradient id="nubEsportsGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#FACC15"/>
+                        <stop offset="100%" stop-color="#EA580C"/>
+                    </linearGradient>
+                </defs>
+                <polygon points="400,70 700,190 645,540 400,730 155,540 100,190" fill="#090D16" stroke="url(#nubEsportsGrad)" stroke-width="14"/>
+                <polygon points="235,390 270,225 350,310 400,180 450,310 530,225 565,390" fill="url(#nubEsportsGrad)" stroke="#FFFFFF" stroke-width="6"/>
+                <rect x="235" y="410" width="330" height="36" rx="8" fill="#F97316"/>
+                <text x="400" y="520" font-family="'Space Grotesk', sans-serif" font-size="68" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="10">APEX</text>
+                <text x="400" y="578" font-family="'Space Grotesk', sans-serif" font-size="24" font-weight="800" fill="#FACC15" text-anchor="middle" letter-spacing="6">NUB PRO GAMING</text>
+            </svg>
+        `)}`
+    },
+    nub_textile: {
+        id: 'nub_textile',
+        name: 'NUB Textile & Fashion',
+        subtitle: 'Dept. of Textile // Couture Lab',
+        color: '#500724',
+        secondaryColor: '#831843',
+        accentColor: '#F472B6',
+        pattern: 'hex_mesh',
+        textColor: '#F9A8D4',
+        fontFamily: "'Plus Jakarta Sans', sans-serif",
+        fontSize: 68,
+        textPosition: 'below',
+        defaultText: 'NUB TEXTILE & FASHION',
+        scale: 0.72,
+        y: 0.04,
+        iconSvg: '<svg class="w-5 h-5 text-pink-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4 4 4 0 014-4c1.1 0 2.1.4 2.8 1.2l6.4-6.4a2 2 0 112.8 2.8l-6.4 6.4c.8.7 1.2 1.7 1.2 2.8a4 4 0 01-4 4z"/></svg>',
+        graphicSvg: `data:image/svg+xml;utf8,${encodeURIComponent(`
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+                <defs>
+                    <linearGradient id="nubTextileGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#F472B6"/>
+                        <stop offset="100%" stop-color="#A855F7"/>
+                    </linearGradient>
+                </defs>
+                <circle cx="400" cy="400" r="340" fill="#2A0818" stroke="url(#nubTextileGrad)" stroke-width="14"/>
+                <circle cx="400" cy="400" r="306" fill="none" stroke="#F9A8D4" stroke-width="3" stroke-dasharray="12 8"/>
+                <path d="M240,360 C310,230 490,230 560,360 C490,490 310,490 240,360 Z" fill="none" stroke="url(#nubTextileGrad)" stroke-width="12"/>
+                <path d="M295,360 C345,280 455,280 505,360 C455,440 345,440 295,360 Z" fill="#831843" stroke="#FDE047" stroke-width="5"/>
+                <circle cx="400" cy="360" r="24" fill="#F472B6"/>
+                <text x="400" y="555" font-family="'Space Grotesk', sans-serif" font-size="48" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="8">TEXTILE</text>
+                <text x="400" y="605" font-family="'Space Grotesk', sans-serif" font-size="22" font-weight="800" fill="#F9A8D4" text-anchor="middle" letter-spacing="5">NUB WEAVE &amp; COUTURE</text>
+            </svg>
+        `)}`
+    },
+    nub_pharmacy: {
+        id: 'nub_pharmacy',
+        name: 'NUB Pharmacy Guild',
+        subtitle: 'Pharma Science // BioHealth',
+        color: '#042F2E',
+        secondaryColor: '#115E59',
+        accentColor: '#2DD4BF',
+        pattern: 'hex_mesh',
+        textColor: '#5EEAD4',
+        fontFamily: "'Space Grotesk', sans-serif",
+        fontSize: 68,
+        textPosition: 'below',
+        defaultText: 'NUB PHARMACY GUILD',
+        scale: 0.72,
+        y: 0.04,
+        iconSvg: '<svg class="w-5 h-5 text-teal-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>',
+        graphicSvg: `data:image/svg+xml;utf8,${encodeURIComponent(`
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+                <defs>
+                    <linearGradient id="nubPharmGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#5EEAD4"/>
+                        <stop offset="100%" stop-color="#0D9488"/>
+                    </linearGradient>
+                </defs>
+                <circle cx="400" cy="400" r="340" fill="#042F2E" stroke="url(#nubPharmGrad)" stroke-width="14"/>
+                <rect x="372" y="185" width="56" height="250" rx="12" fill="url(#nubPharmGrad)"/>
+                <rect x="275" y="282" width="250" height="56" rx="12" fill="url(#nubPharmGrad)"/>
+                <circle cx="400" cy="310" r="145" fill="none" stroke="#99F6E4" stroke-width="5" stroke-dasharray="14 8"/>
+                <text x="400" y="545" font-family="'Space Grotesk', sans-serif" font-size="48" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="8">PHARMACY</text>
+                <text x="400" y="598" font-family="'Space Grotesk', sans-serif" font-size="22" font-weight="800" fill="#5EEAD4" text-anchor="middle" letter-spacing="5">NUB BIO-HEALTH GUILD</text>
+            </svg>
+        `)}`
+    },
+    nub_debate: {
+        id: 'nub_debate',
+        name: 'NUB Debating Club',
+        subtitle: 'Orators Forum // Parliamentary',
+        color: '#0F172A',
+        secondaryColor: '#1E3A8A',
+        accentColor: '#F59E0B',
+        pattern: 'minimal_crest',
+        textColor: '#FBBF24',
+        fontFamily: "'Times New Roman', serif",
+        fontSize: 68,
+        textPosition: 'below',
+        defaultText: 'NUB DEBATING CLUB // ORATORS',
+        scale: 0.72,
+        y: 0.04,
+        iconSvg: '<svg class="w-5 h-5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>',
+        graphicSvg: `data:image/svg+xml;utf8,${encodeURIComponent(`
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+                <defs>
+                    <linearGradient id="nubDebateGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#FDE047"/>
+                        <stop offset="100%" stop-color="#F59E0B"/>
+                    </linearGradient>
+                </defs>
+                <circle cx="400" cy="400" r="340" fill="#0B142B" stroke="url(#nubDebateGrad)" stroke-width="14"/>
+                <path d="M210,490 C185,355 245,220 355,170" fill="none" stroke="url(#nubDebateGrad)" stroke-width="10" stroke-linecap="round"/>
+                <path d="M590,490 C615,355 555,220 445,170" fill="none" stroke="url(#nubDebateGrad)" stroke-width="10" stroke-linecap="round"/>
+                <rect x="358" y="210" width="84" height="150" rx="42" fill="#FFFFFF" stroke="url(#nubDebateGrad)" stroke-width="8"/>
+                <path d="M315,330 C315,395 485,395 485,330" fill="none" stroke="url(#nubDebateGrad)" stroke-width="10" stroke-linecap="round"/>
+                <line x1="400" y1="382" x2="400" y2="455" stroke="url(#nubDebateGrad)" stroke-width="10"/>
+                <line x1="335" y1="455" x2="465" y2="455" stroke="url(#nubDebateGrad)" stroke-width="10" stroke-linecap="round"/>
+                <text x="400" y="545" font-family="'Times New Roman', serif" font-size="52" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="8">DEBATE</text>
+                <text x="400" y="600" font-family="'Space Grotesk', sans-serif" font-size="22" font-weight="800" fill="#FDE047" text-anchor="middle" letter-spacing="6">NUB ORATORS FORUM</text>
+            </svg>
+        `)}`
+    },
     cyber_mecha: {
         id: 'cyber_mecha',
         name: 'Cyber Mecha 2026',

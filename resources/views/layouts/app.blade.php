@@ -120,17 +120,18 @@
     <!-- Flash Messages Listener -->
     <script>
         document.addEventListener('DOMContentLoaded', () => {
+            if (typeof window.showToast !== 'function') return;
             @if(session('success'))
-                window.showToast('success', "{{ session('success') }}");
+                window.showToast('success', @json(session('success')));
             @endif
             @if(session('error'))
-                window.showToast('error', "{{ session('error') }}");
+                window.showToast('error', @json(session('error')));
             @endif
             @if(session('info'))
-                window.showToast('info', "{{ session('info') }}");
+                window.showToast('info', @json(session('info')));
             @endif
             @if(session('warning'))
-                window.showToast('warning', "{{ session('warning') }}");
+                window.showToast('warning', @json(session('warning')));
             @endif
         });
     </script>

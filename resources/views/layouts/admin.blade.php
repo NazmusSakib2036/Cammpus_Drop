@@ -388,26 +388,6 @@
             <main id="admin-main-scroll" class="flex-1 overflow-y-auto admin-scrollbar p-4 sm:p-6 lg:p-8">
                 <div class="max-w-[1440px] mx-auto space-y-6 pb-8">
 
-                    @if(session('success'))
-                    <div x-data="{ show: true }" x-show="show" class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs font-semibold flex items-center justify-between gap-3 shadow-xs">
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[11px] shrink-0">✓</span>
-                            <span>{{ session('success') }}</span>
-                        </div>
-                        <button type="button" @click="show = false" class="text-emerald-600 dark:text-emerald-400 hover:opacity-75 font-bold px-1">&times;</button>
-                    </div>
-                    @endif
-
-                    @if(session('error'))
-                    <div x-data="{ show: true }" x-show="show" class="p-4 rounded-2xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 text-rose-800 dark:text-rose-300 text-xs font-semibold flex items-center justify-between gap-3 shadow-xs">
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-5 h-5 rounded-full bg-rose-500 text-white flex items-center justify-center text-[11px] shrink-0">!</span>
-                            <span>{{ session('error') }}</span>
-                        </div>
-                        <button type="button" @click="show = false" class="text-rose-600 dark:text-rose-400 hover:opacity-75 font-bold px-1">&times;</button>
-                    </div>
-                    @endif
-
                     @yield('content')
 
                 </div>
@@ -420,15 +400,18 @@
     <!-- Flash Toast Listener -->
     <script>
         document.addEventListener('DOMContentLoaded', () => {
+            if (typeof window.showToast !== 'function') return;
             @if(session('success'))
-                if (typeof window.showToast === 'function') {
-                    window.showToast('success', @json(session('success')));
-                }
+                window.showToast('success', @json(session('success')));
             @endif
             @if(session('error'))
-                if (typeof window.showToast === 'function') {
-                    window.showToast('error', @json(session('error')));
-                }
+                window.showToast('error', @json(session('error')));
+            @endif
+            @if(session('info'))
+                window.showToast('info', @json(session('info')));
+            @endif
+            @if(session('warning'))
+                window.showToast('warning', @json(session('warning')));
             @endif
         });
     </script>

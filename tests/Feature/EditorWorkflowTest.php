@@ -492,4 +492,32 @@ class EditorWorkflowTest extends TestCase
             }
         }
     }
+
+    public function test_compact_bottom_right_notifications_and_all_sample_graphics_defined(): void
+    {
+        $appJs = file_get_contents(resource_path('js/app.js'));
+        $appCss = file_get_contents(resource_path('css/app.css'));
+        $adminLayout = file_get_contents(resource_path('views/layouts/admin.blade.php'));
+        $themesJs = file_get_contents(resource_path('js/customizer-3d.js'));
+
+        // Compact bottom-right notification stack across the website
+        $this->assertStringContainsString("id = 'cd-toast-stack'", $appJs);
+        $this->assertStringNotContainsString("position: 'top-end'", $appJs);
+        $this->assertStringContainsString('.cd-toast-stack', $appCss);
+        $this->assertStringContainsString('bottom: 1rem;', $appCss);
+        $this->assertStringContainsString('right: 1rem;', $appCss);
+        $this->assertStringNotContainsString('x-data="{ show: true }" x-show="show" class="p-4 rounded-2xl', $adminLayout);
+
+        // Every sample graphic referenced by 2D Studio exists in READY_THEMES with valid SVG data URI
+        $expectedThemeKeys = [
+            'nub_cseday', 'nub_robotics', 'nub_varsity', 'nub_wildcats',
+            'nub_acm', 'nub_esports', 'nub_textile', 'nub_pharmacy',
+            'nub_debate', 'cyber_mecha', 'apex_esports', 'du_varsity',
+            'nsu_cyberfest', 'urban_minimal', 'cse_matrix',
+        ];
+        foreach ($expectedThemeKeys as $key) {
+            $this->assertStringContainsString("    {$key}: {", $themesJs);
+        }
+        $this->assertGreaterThanOrEqual(15, substr_count($themesJs, 'data:image/svg+xml;utf8,'));
+    }
 }

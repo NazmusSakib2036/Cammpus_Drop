@@ -2213,23 +2213,31 @@ function editorApp() {
 
         readyThemes: window.READY_THEMES || {},
 
-        sampleGraphics: [
-            { name: 'NUB CSE Day 2026', svg: window.READY_THEMES?.nub_cseday?.graphicSvg },
-            { name: 'NUB Robotics Society', svg: window.READY_THEMES?.nub_robotics?.graphicSvg },
-            { name: 'Northern Varsity 2002', svg: window.READY_THEMES?.nub_varsity?.graphicSvg },
-            { name: 'NUB Wildcats Athletics', svg: window.READY_THEMES?.nub_wildcats?.graphicSvg },
-            { name: 'NUB ACM Coding Guild', svg: window.READY_THEMES?.nub_acm?.graphicSvg },
-            { name: 'NUB Apex Champions', svg: window.READY_THEMES?.nub_esports?.graphicSvg },
-            { name: 'NUB Textile & Fashion', svg: window.READY_THEMES?.nub_textile?.graphicSvg },
-            { name: 'NUB Pharmacy Guild', svg: window.READY_THEMES?.nub_pharmacy?.graphicSvg },
-            { name: 'NUB Debating Club', svg: window.READY_THEMES?.nub_debate?.graphicSvg },
-            { name: 'Cyber Mecha 2026', svg: window.READY_THEMES?.cyber_mecha?.graphicSvg },
-            { name: 'Apex Esports Pro', svg: window.READY_THEMES?.apex_esports?.graphicSvg },
-            { name: 'DU 1921 Heritage', svg: window.READY_THEMES?.du_varsity?.graphicSvg },
-            { name: 'NSU CyberFest', svg: window.READY_THEMES?.nsu_cyberfest?.graphicSvg },
-            { name: 'Urban Minimal', svg: window.READY_THEMES?.urban_minimal?.graphicSvg },
-            { name: 'CSE Matrix', svg: window.READY_THEMES?.cse_matrix?.graphicSvg },
-        ],
+        sampleGraphics: [],
+
+        buildSampleGraphics() {
+            const themes = window.READY_THEMES || {};
+            const defs = [
+                ['nub_cseday', 'NUB CSE Day 2026'],
+                ['nub_robotics', 'NUB Robotics Society'],
+                ['nub_varsity', 'Northern Varsity 2002'],
+                ['nub_wildcats', 'NUB Wildcats Athletics'],
+                ['nub_acm', 'NUB ACM Coding Guild'],
+                ['nub_esports', 'NUB Apex Champions'],
+                ['nub_textile', 'NUB Textile & Fashion'],
+                ['nub_pharmacy', 'NUB Pharmacy Guild'],
+                ['nub_debate', 'NUB Debating Club'],
+                ['cyber_mecha', 'Cyber Mecha 2026'],
+                ['apex_esports', 'Apex Esports Pro'],
+                ['du_varsity', 'DU 1921 Heritage'],
+                ['nsu_cyberfest', 'NSU CyberFest'],
+                ['urban_minimal', 'Urban Minimal'],
+                ['cse_matrix', 'CSE Matrix'],
+            ];
+            return defs
+                .map(([key, name]) => ({ name, svg: themes[key]?.graphicSvg }))
+                .filter(item => Boolean(item.svg));
+        },
 
         activeBoundaryLabel: 'Printable Area',
 
@@ -2332,23 +2340,7 @@ function editorApp() {
 
                 if (window.READY_THEMES) {
                     this.readyThemes = window.READY_THEMES;
-                    this.sampleGraphics = [
-                        { name: 'NUB CSE Day 2026', svg: window.READY_THEMES.nub_cseday?.graphicSvg },
-                        { name: 'NUB Robotics Society', svg: window.READY_THEMES.nub_robotics?.graphicSvg },
-                        { name: 'Northern Varsity 2002', svg: window.READY_THEMES.nub_varsity?.graphicSvg },
-                        { name: 'NUB Wildcats Athletics', svg: window.READY_THEMES.nub_wildcats?.graphicSvg },
-                        { name: 'NUB ACM Coding Guild', svg: window.READY_THEMES.nub_acm?.graphicSvg },
-                        { name: 'NUB Apex Champions', svg: window.READY_THEMES.nub_esports?.graphicSvg },
-                        { name: 'NUB Textile & Fashion', svg: window.READY_THEMES.nub_textile?.graphicSvg },
-                        { name: 'NUB Pharmacy Guild', svg: window.READY_THEMES.nub_pharmacy?.graphicSvg },
-                        { name: 'NUB Debating Club', svg: window.READY_THEMES.nub_debate?.graphicSvg },
-                        { name: 'Cyber Mecha 2026', svg: window.READY_THEMES.cyber_mecha?.graphicSvg },
-                        { name: 'Apex Esports Pro', svg: window.READY_THEMES.apex_esports?.graphicSvg },
-                        { name: 'DU 1921 Heritage', svg: window.READY_THEMES.du_varsity?.graphicSvg },
-                        { name: 'NSU CyberFest', svg: window.READY_THEMES.nsu_cyberfest?.graphicSvg },
-                        { name: 'Urban Minimal', svg: window.READY_THEMES.urban_minimal?.graphicSvg },
-                        { name: 'CSE Matrix', svg: window.READY_THEMES.cse_matrix?.graphicSvg },
-                    ];
+                    this.sampleGraphics = this.buildSampleGraphics();
                 }
 
                 const initialConf = (this.layoutConfigs[this.garmentType] || this.layoutConfigs.tshirt).front;
